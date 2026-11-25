@@ -1,26 +1,154 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Design tokens — the single place to rebrand the site.
+ * Dark values are the defaults (below); light values live in the LIGHT block further down.
+ * Change a color in both places to rebrand both modes.
+ */
+@theme {
+  --color-canvas: #1f1d1e;       /* page background */
+  --color-surface: #2a2829;      /* cards */
+  --color-surface-2: #353334;    /* raised cards / hover */
+  --color-line: #3f3d3e;         /* borders */
+  --color-ink: #ffffff;          /* primary text */
+  --color-muted: #c9c6c7;        /* secondary text */
+  --color-subtle: #9a9697;       /* tertiary text */
+  --color-accent: #8dc8e8;       /* buttons, links, eyebrows */
+  --color-accent-ink: #10222d;   /* text on accent buttons */
+  --color-accent-hover: #ffffff; /* button hover */
+  --color-header: #1a1819;       /* top bar */
+  --color-menu: #242223;         /* dropdown panels */
+  --color-danger: #fca5a5;       /* form errors */
+  --color-glow-a: rgb(44 110 105 / 0.55);
+  --color-glow-b: rgb(29 79 154 / 0.35);
+  /* Fixed brand surfaces — identical in both modes */
+  --color-brand: #0f6cbd;        /* strong highlight tile */
+  --color-brand-soft: #8dc8e8;   /* soft highlight tile */
+  --color-feature: #253f6a;      /* featured story panel */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --radius-card: 0.5rem;
+  --radius-media: 2.5rem;        /* the one rounded "signature" corner */
+
+  --animate-drift: drift 24s ease-in-out infinite alternate;
+  --animate-spin-slow: spin 60s linear infinite;
+
+  @keyframes drift {
+    0% { transform: translate3d(-4%, -2%, 0) scale(1); }
+    100% { transform: translate3d(4%, 3%, 0) scale(1.08); }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/*
+ * Theme selection. Follows the visitor's system setting by default;
+ * the header toggle sets <html data-theme="light|dark"> to override it.
+ * The LIGHT block appears twice (system + manual) because CSS can't share it — keep them in sync.
+ */
+:root { color-scheme: dark; }
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    /* LIGHT (system) */
+    --color-canvas: #ffffff;
+    --color-surface: #f4f3f2;
+    --color-surface-2: #eae8e7;
+    --color-line: #dedbd9;
+    --color-ink: #1b1a19;
+    --color-muted: #4b4948;
+    --color-subtle: #6e6b69;
+    --color-accent: #0f5fa8;
+    --color-accent-ink: #ffffff;
+    --color-accent-hover: #0b4a85;
+    --color-header: #ffffff;
+    --color-menu: #ffffff;
+    --color-danger: #b42318;
+    --color-glow-a: rgb(44 110 105 / 0.16);
+    --color-glow-b: rgb(29 79 154 / 0.12);
+  }
 }
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  /* LIGHT (manual) */
+  --color-canvas: #ffffff;
+  --color-surface: #f4f3f2;
+  --color-surface-2: #eae8e7;
+  --color-line: #dedbd9;
+  --color-ink: #1b1a19;
+  --color-muted: #4b4948;
+  --color-subtle: #6e6b69;
+  --color-accent: #0f5fa8;
+  --color-accent-ink: #ffffff;
+  --color-accent-hover: #0b4a85;
+  --color-header: #ffffff;
+  --color-menu: #ffffff;
+  --color-danger: #b42318;
+  --color-glow-a: rgb(44 110 105 / 0.16);
+  --color-glow-b: rgb(29 79 154 / 0.12);
+}
+
+/* Sections that always render dark (over imagery or brand colors), in both themes. */
+.theme-dark,
+.theme-brand {
+  color-scheme: dark;
+  --color-ink: #ffffff;
+  --color-muted: #c9c6c7;
+  --color-subtle: #9a9697;
+  --color-accent: #8dc8e8;
+  --color-accent-ink: #10222d;
+  --color-accent-hover: #ffffff;
+  color: var(--color-ink);
+}
+.theme-brand { --color-accent: #ffffff; }
+.theme-soft {
+  color-scheme: light;
+  --color-ink: #10222d;
+  --color-muted: #10222d;
+  --color-accent: #10222d;
+  color: var(--color-ink);
+}
+
+html {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Long-form text (news articles, legal pages) */
+.prose-site { max-width: 68ch; color: var(--color-muted); line-height: 1.75; }
+.prose-site h2 { color: var(--color-ink); font-size: 1.75rem; font-weight: 600; margin: 2.5rem 0 1rem; line-height: 1.25; }
+.prose-site h3 { color: var(--color-ink); font-size: 1.25rem; font-weight: 600; margin: 2rem 0 0.75rem; }
+.prose-site p { margin: 0 0 1.25rem; }
+.prose-site a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+.prose-site ul { list-style: disc; padding-left: 1.25rem; margin: 0 0 1.25rem; }
+.prose-site ol { list-style: decimal; padding-left: 1.25rem; margin: 0 0 1.25rem; }
+.prose-site li { margin: 0.35rem 0; }
+.prose-site blockquote { border-left: 3px solid var(--color-accent); padding-left: 1rem; color: var(--color-ink); font-style: italic; margin: 1.5rem 0; }
+.prose-site strong { color: var(--color-ink); }

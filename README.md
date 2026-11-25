@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Quantum Forward — organization website
 
-## Getting Started
+Next.js 16 (App Router, Cache Components) + Tailwind CSS 4. All content is placeholder; swap in your own.
 
-First, run the development server:
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # production build check
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where to edit things
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| What | File |
+|---|---|
+| Org name, email, nav menus, footer links | `src/config/site.ts` |
+| Colors, fonts, corner radius (brand theme) | `src/app/globals.css` — dark values in `@theme`, light values in the two `LIGHT` blocks |
+| Landing page text, links, images | `src/content/home.ts` |
+| Logo | `src/components/layout/Logo.tsx` |
+| Inner pages | `src/app/<page>/page.tsx` |
+| Privacy policy (template — get it reviewed) | `src/app/privacy/page.tsx` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Light / dark mode
+The site follows each visitor's system setting; the sun/moon button in the header overrides it
+(saved in the browser). Sections over imagery — the hero, the featured news panel, the blue tile —
+stay dark in both modes via the `theme-dark` / `theme-brand` classes.
 
-## Learn More
+### Images and video
+Put files in `public/images/` and set `src: "/images/your-file.jpg"` on any `media` entry in
+`src/content/home.ts`. Without `src`, an abstract placeholder is drawn. For the hero video, put an
+`.mp4` in `public/video/` and set `hero.video`.
 
-To learn more about Next.js, take a look at the following resources:
+### Publishing a news post
+1. Create `src/content/news/<slug>.mdx` with the article body in Markdown.
+2. Add an entry with the same `slug` to `src/content/news/index.ts`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Contact form
+Submissions are validated on the server (`src/app/contact/actions.ts`) and include a spam honeypot.
+Email delivery is **not connected yet**: in development, messages are printed to the terminal; in
+production the form reports an error until a provider is wired up in `src/lib/mail.ts`.

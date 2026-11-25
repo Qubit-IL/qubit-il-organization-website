@@ -1,0 +1,35 @@
+import type { Metadata } from "next";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { Container } from "@/components/ui/primitives";
+import { site } from "@/config/site";
+
+export const metadata: Metadata = { title: "Privacy policy" };
+
+/** Template only — have this reviewed for your jurisdiction before launch. */
+export default function PrivacyPage() {
+  return (
+    <>
+      <PageHeader title="Privacy policy" intro="Last updated: November 2026" />
+      <Container className="py-14">
+        <div className="prose-site">
+          <p>
+            This template explains how {site.name} handles personal information. Replace it with a policy reviewed for
+            your organization and jurisdiction before launch.
+          </p>
+          <h2>What we collect</h2>
+          <p>
+            When you use our contact form we collect your name, email address and message. We use them only to respond to
+            you.
+          </p>
+          <h2>How long we keep it</h2>
+          <p>Messages are kept for as long as needed to handle your request, and no longer than 24 months.</p>
+          <h2>Your rights</h2>
+          <p>
+            You can ask us to access, correct or delete your data at any time by writing to{" "}
+            <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
+          </p>
+        </div>
+      </Container>
+    </>
+  );
+}
