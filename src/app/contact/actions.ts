@@ -9,7 +9,7 @@ export type ContactState = {
   values?: { name: string; email: string; topic: string; message: string };
 };
 
-const TOPICS = ["General", "Membership", "Grants & fellowships", "Partnerships", "Press"];
+const TOPICS = ["General", "Join the community", "Membership & partnerships", "Leap launchpad", "Quantum Fellows", "Workshops & school lectures", "Ecosystem directory", "Press"];
 
 export async function sendContact(_prev: ContactState, formData: FormData): Promise<ContactState> {
   const values = {

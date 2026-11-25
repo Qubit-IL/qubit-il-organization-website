@@ -1,6 +1,5 @@
 /**
  * Site-wide settings: organization identity, navigation, footer.
- * Everything here is placeholder content — replace with your organization's details.
  */
 
 export type NavLink = { label: string; href: string; external?: boolean };
@@ -8,18 +7,19 @@ export type NavGroup = { label: string; columns: { title: string; links: NavLink
 export type NavItem = NavLink | NavGroup;
 
 export const site = {
-  name: "Quantum Forward",
-  shortName: "QF",
-  tagline: "Advancing quantum research for the public good",
+  name: "Qubit-IL",
+  shortName: "Qubit",
+  tagline: "Israel's Quantum Tech Association",
   description:
-    "A non-profit organization promoting research, education and collaboration in quantum technologies.",
-  url: "https://example.org",
-  contactEmail: "hello@example.org",
+    "Israel's quantum association, connecting companies, researchers, investors and government through events, programs and a thriving community.",
+  url: "https://qubit-il.com",
+  contactEmail: "contact@qubit-il.com",
+  newsletterUrl: "https://qubitil.substack.com/subscribe",
   copyrightYear: 2026,
   social: [
-    { label: "LinkedIn", href: "https://www.linkedin.com" },
-    { label: "YouTube", href: "https://www.youtube.com" },
-    { label: "GitHub", href: "https://github.com" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/company/qubit-il" },
+    { label: "Facebook", href: "https://www.facebook.com/groups/393170438101896" },
+    { label: "YouTube", href: "https://www.youtube.com/@QubitIL" },
   ] satisfies NavLink[],
 };
 
@@ -38,21 +38,21 @@ export const mainNav: NavItem[] = [
     ],
   },
   {
-    label: "Research",
+    label: "Ecosystem",
     columns: [
       {
         title: "Focus areas",
         links: [
-          { label: "Quantum computing", href: "/research#computing" },
-          { label: "Quantum sensing", href: "/research#sensing" },
-          { label: "Quantum communication", href: "/research#communication" },
+          { label: "Quantum computing", href: "/ecosystem#computing" },
+          { label: "Quantum sensing", href: "/ecosystem#sensing" },
+          { label: "Quantum communication", href: "/ecosystem#communication" },
         ],
       },
       {
-        title: "Output",
+        title: "Who's building it",
         links: [
-          { label: "Publications", href: "/research#publications" },
-          { label: "Open datasets", href: "/research#data" },
+          { label: "Ecosystem companies", href: "/ecosystem#companies" },
+          { label: "Academic institutions", href: "/ecosystem#academia" },
         ],
       },
     ],
@@ -64,22 +64,22 @@ export const mainNav: NavItem[] = [
         title: "Get involved",
         links: [
           { label: "All programs", href: "/programs" },
-          { label: "Research grants", href: "/programs#grants" },
-          { label: "Student fellowships", href: "/programs#fellowships" },
-          { label: "Events", href: "/events" },
+          { label: "Leap: Startups Launchpad", href: "/programs#launchpad" },
+          { label: "Quantum Fellows", href: "/programs#fellows" },
+          { label: "Workshops & school lectures", href: "/programs#education" },
         ],
       },
     ],
   },
   {
-    label: "Resources",
+    label: "Learn",
     columns: [
       {
-        title: "Learn",
+        title: "Stay informed",
         links: [
-          { label: "Quantum fundamentals", href: "/programs#education" },
-          { label: "Lecture series", href: "/events#series" },
-          { label: "News & insights", href: "/news" },
+          { label: "News", href: "/news" },
+          { label: "Weekly quantum newsletter", href: site.newsletterUrl, external: true },
+          { label: "Talks on YouTube", href: "https://www.youtube.com/@QubitIL", external: true },
         ],
       },
     ],
@@ -100,24 +100,27 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
     ],
   },
   {
-    title: "Research",
+    title: "Ecosystem",
     links: [
-      { label: "Focus areas", href: "/research" },
-      { label: "Publications", href: "/research#publications" },
+      { label: "Companies", href: "/ecosystem#companies" },
+      { label: "Academic institutions", href: "/ecosystem#academia" },
       { label: "News", href: "/news" },
     ],
   },
   {
     title: "Programs",
     links: [
-      { label: "Grants", href: "/programs#grants" },
-      { label: "Fellowships", href: "/programs#fellowships" },
+      { label: "Leap launchpad", href: "/programs#launchpad" },
+      { label: "Quantum Fellows", href: "/programs#fellows" },
       { label: "Events", href: "/events" },
     ],
   },
   {
     title: "Connect",
-    links: site.social.map((s) => ({ ...s, external: true })),
+    links: [
+      ...site.social.map((s) => ({ ...s, external: true })),
+      { label: "Newsletter", href: site.newsletterUrl, external: true },
+    ],
   },
 ];
 

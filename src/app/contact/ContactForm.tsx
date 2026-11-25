@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { sendContact, type ContactState } from "./actions";
 import { cx } from "@/components/ui/primitives";
 
-const TOPICS = ["General", "Membership", "Grants & fellowships", "Partnerships", "Press"];
+const TOPICS = ["General", "Join the community", "Membership & partnerships", "Leap launchpad", "Quantum Fellows", "Workshops & school lectures", "Ecosystem directory", "Press"];
 const initial: ContactState = { status: "idle" };
 
 const field =

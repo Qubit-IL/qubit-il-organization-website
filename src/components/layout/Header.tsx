@@ -102,6 +102,7 @@ export function Header() {
                                 <Link
                                   href={link.href}
                                   onClick={closeAll}
+                                  {...(link.external ? { target: "_blank", rel: "noreferrer" } : {})}
                                   className="text-sm text-ink/90 hover:text-accent"
                                 >
                                   {link.label}
@@ -174,7 +175,12 @@ export function Header() {
                     <ul className="space-y-1 pb-3 pl-3">
                       {item.columns.flatMap((c) => c.links).map((link) => (
                         <li key={link.href}>
-                          <Link href={link.href} onClick={closeAll} className="block py-2 text-muted hover:text-ink">
+                          <Link
+                            href={link.href}
+                            onClick={closeAll}
+                            {...(link.external ? { target: "_blank", rel: "noreferrer" } : {})}
+                            className="block py-2 text-muted hover:text-ink"
+                          >
                             {link.label}
                           </Link>
                         </li>

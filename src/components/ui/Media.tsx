@@ -10,6 +10,10 @@ export type MediaSpec = {
   alt: string;
   motif?: Motif;
   tone?: Tone;
+  /** "contain" shows the whole image (use for banners with text); default "cover" fills and crops. */
+  fit?: "cover" | "contain";
+  /** CSS object-position for cropped images, e.g. "top" for portraits. */
+  position?: string;
 };
 
 const tones: Record<Tone, [string, string, string]> = {
@@ -47,7 +51,15 @@ export function Media({
   return (
     <div className={cx("relative overflow-hidden bg-surface", radius, className)}>
       {media.src ? (
-        <Image src={media.src} alt={media.alt} fill sizes={sizes} priority={priority} className="object-cover" />
+        <Image
+          src={media.src}
+          alt={media.alt}
+          fill
+          sizes={sizes}
+          priority={priority}
+          className={media.fit === "contain" ? "object-contain" : "object-cover"}
+          style={media.position ? { objectPosition: media.position } : undefined}
+        />
       ) : (
         <Placeholder motif={media.motif ?? "sphere"} tone={media.tone ?? "blue"} label={media.alt} />
       )}

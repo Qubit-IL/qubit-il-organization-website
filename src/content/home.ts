@@ -4,45 +4,52 @@
  * Without `src`, an abstract placeholder (motif + tone) is drawn instead.
  */
 import type { MediaSpec } from "@/components/ui/Media";
+import { site } from "@/config/site";
 
 export type LinkSpec = { label: string; href: string };
 
 export const hero = {
-  title: "Quantum Forward",
-  /** Optional background video in /public (e.g. "/video/hero.mp4"). Leave undefined for the animated placeholder. */
-  video: undefined as string | undefined,
-  poster: undefined as string | undefined,
+  title: "Israel's Quantum Leap Starts Here",
+  /** Background video in /public. Leave undefined for the animated placeholder. */
+  video: "/video/hero.mp4" as string | undefined,
+  poster: "/video/hero-poster.jpg" as string | undefined,
   feature: {
-    title: "Announcing our 2027 Research Grants",
-    body: "We are funding early-career researchers working on quantum computing, sensing and communication. Applications are open until March 31.",
-    link: { label: "Learn more", href: "/programs#grants" },
+    title: "Leap Cycle 2 is open. Apply by 30.11.2026.",
+    body: "Leap is the quantum startup launchpad of Qubit-IL and Harel GUTS: mentorship, exposure and strategic connections for early-stage Israeli quantum ventures. It is free and takes no equity.",
+    link: { label: "See the program", href: "/programs#launchpad" },
   },
 };
 
 export const mission = {
-  eyebrow: "Our mission",
-  title: "To make quantum research open, connected and impactful",
-  body: "We bring together universities, industry and the public to accelerate discoveries in quantum technologies. Through grants, education and open collaboration, we help ideas move from the lab to real-world impact.",
-  media: { alt: "Researchers working together in a quantum lab", motif: "waves", tone: "teal" } satisfies MediaSpec,
+  eyebrow: "About Qubit-IL",
+  title: "Building Israel's quantum future, together",
+  body: "Qubit-IL is the central hub for Israel's quantum computing ecosystem, bridging the gap between academia, industry, and government to accelerate quantum innovation. We connect researchers, entrepreneurs, students, and enthusiasts through events, education, and a thriving community.",
+  media: {
+    src: "/images/photos/tel-aviv-quantum.jpg",
+    alt: "Tel Aviv skyline at night with a quantum circuit diagram glowing above it",
+  } satisfies MediaSpec,
 };
 
 export const platform = {
-  title: "What we do",
-  lead: "From first principles to field trials, one community built to grow.",
-  body: "We connect researchers, students and partners across the quantum ecosystem — funding promising work, sharing knowledge openly and building bridges between academia and industry.",
-  cta: { label: "Discover our work", href: "/research" },
+  title: "The power of the community",
+  lead: "25+ ecosystem companies · 7 academic institutes · 50+ events hosted · 5,000+ community members.",
+  body: "Our members and partners share the conviction that quantum technology is a national opportunity. Together they invest in the ecosystem, supporting programs, opening doors and connecting the dots between research, industry and government.",
+  cta: { label: "Explore the ecosystem", href: "/ecosystem" },
   cards: [
     {
-      title: "Research support",
-      body: "Grants, fellowships and shared infrastructure for teams pushing the boundaries of quantum science.",
-      links: [{ label: "Explore research areas", href: "/research" }],
+      title: "Members & partners",
+      body: "Companies and organizations investing in Israel's quantum ecosystem: co-building programs, opening doors and supporting the community.",
+      links: [
+        { label: "Ecosystem companies", href: "/ecosystem#companies" },
+        { label: "Become a member or partner", href: "/contact" },
+      ],
     },
     {
-      title: "A collaborative approach",
-      body: "We work across qubit modalities and disciplines through open partnerships.",
+      title: "Academia, industry & government",
+      body: "We bring together researchers, founders, investors, corporates and policymakers across sensing, communication and compute.",
       links: [
+        { label: "Academic institutions", href: "/ecosystem#academia" },
         { label: "Our partners", href: "/about#partners" },
-        { label: "Open datasets", href: "/research#data" },
       ],
     },
   ] satisfies { title: string; body: string; links: LinkSpec[] }[],
@@ -51,81 +58,110 @@ export const platform = {
 export const whatsNew = {
   title: "What's new",
   featured: {
-    title: "Our new community lab opens its doors",
-    body: "Together with partner universities, we have opened a shared space where students and researchers can get hands-on experience with quantum hardware.",
-    link: { label: "Learn more", href: "/news/community-lab-opens" },
-    media: { alt: "Exterior of the community quantum lab", motif: "chip", tone: "blue" } satisfies MediaSpec,
+    title: "Quantum Fellows go to Zurich: Follow the Qubits",
+    body: "Israeli CEOs and C-level executives spent three days at IBM Research Zurich and the ETH Zurich Quantum Center, looking at how quantum moves from physics to organizational reality.",
+    link: { label: "Read more", href: "/news/quantum-fellows-zurich" },
+    media: {
+      src: "/images/photos/zurich-chandelier.jpg",
+      alt: "Close-up of a gold dilution refrigerator inside a quantum computing lab",
+    } satisfies MediaSpec,
   },
   tiles: {
-    media: { alt: "Array of qubits arranged in a grid", motif: "lattice", tone: "blue" } satisfies MediaSpec,
+    media: {
+      src: "/images/launchpad/launch-event.jpg",
+      alt: "The Leap first-cohort slide on screen at the launch event, showing the five startups",
+    } satisfies MediaSpec,
     strong: {
-      title: "Why error correction is the key to useful quantum computers",
-      link: { label: "Read more", href: "/news/why-error-correction-matters" },
+      title: "Five startups. One cohort. Leap's first cycle.",
+      link: { label: "Read more", href: "/news/leap-first-cycle" },
     },
     soft: {
-      title: "Fellowship cohort announced",
-      body: "Meet the twelve students joining this year's quantum fellowship program from eight countries.",
-      link: { label: "Meet the fellows", href: "/news/fellowship-cohort-2026" },
+      title: "Weekly Quantum News",
+      body: "Our curated newsletter covering the latest in quantum technology, research and innovation.",
+      link: { label: "Subscribe", href: site.newsletterUrl },
     },
   },
 };
 
 export const series = {
-  eyebrow: "Featured series",
-  title: "Quantum Foundations: a public lecture series",
+  eyebrow: "Programs",
+  title: "Programs for every part of the ecosystem",
   intro:
-    "A series of talks by leading researchers presenting a clear, high-level view of where quantum technology is heading and what it will take to get there.",
-  cta: { label: "View the series", href: "/events#series" },
+    "From early-stage founders to C-level executives and high-school students, our programs help people take part in leading Israel into the quantum era.",
+  cta: { label: "All programs", href: "/programs" },
   items: [
     {
-      title: "Part 1: What makes quantum different",
-      body: "Superposition, entanglement and interference — the three ideas behind every quantum technology.",
-      link: { label: "Watch now", href: "/events#series" },
-      media: { alt: "Diagram of entangled particles", motif: "orbit", tone: "slate" } satisfies MediaSpec,
+      title: "Leap: Startups Launchpad",
+      body: "Eight working sessions over about four months, with mentors from academia and industry, for early-stage quantum ventures.",
+      link: { label: "Learn more", href: "/programs#launchpad" },
+      media: {
+        src: "/images/launchpad/cohort-session.jpg",
+        alt: "Founders and mentors around the table during a Leap storytelling session",
+      } satisfies MediaSpec,
     },
     {
-      title: "Part 2: Building a quantum computer",
-      body: "From physical qubits to logical ones: a tour of the hardware and control stack.",
-      link: { label: "Watch now", href: "/events#series" },
-      media: { alt: "Illustration of quantum hardware", motif: "chip", tone: "violet" } satisfies MediaSpec,
+      title: "Quantum Fellows",
+      body: "Israel's quantum forum for senior decision-makers: ten high-level meetings a year, for CEOs and C-level executives only.",
+      link: { label: "Learn more", href: "/programs#fellows" },
+      media: {
+        src: "/images/photos/quantum-fellows.jpg",
+        alt: "Israel Quantum Fellows program artwork",
+        position: "center 10%",
+      } satisfies MediaSpec,
     },
     {
-      title: "Part 3: Quantum beyond computing",
-      body: "How quantum sensors and secure communication are already changing science and industry.",
-      link: { label: "Watch now", href: "/events#series" },
-      media: { alt: "Bloch sphere representing a qubit state", motif: "sphere", tone: "slate" } satisfies MediaSpec,
+      title: "Workshops & school lectures",
+      body: "Quantum workshops for companies, and free Hebrew lectures for grades 7–12.",
+      link: { label: "Learn more", href: "/programs#education" },
+      media: {
+        src: "/images/photos/education.jpg",
+        alt: "Students in a classroom exploring a holographic quantum model",
+        position: "center 30%",
+      } satisfies MediaSpec,
     },
   ],
 };
 
 export const spotlight = {
-  title: "Quantum Summit 2027: three days, one community",
-  body: "Our annual summit brings together hundreds of researchers, students and industry partners for talks, workshops and a hands-on hackathon.",
-  cta: { label: "Explore the summit", href: "/events" },
-  media: { alt: "Audience at the annual quantum summit", motif: "grid", tone: "amber" } satisfies MediaSpec,
+  title: "Golden Qubit 2026: Annual Gala & Qubit Awards",
+  body: "Save the date: December 14, 2026. Qubit-IL's annual gala, with the Qubit Awards and an evening of networking for Israel's quantum community. Venue and registration to be announced.",
+  cta: { label: "See all events", href: "/events" },
+  media: {
+    src: "/images/events/2026-12-14-golden-qubit.jpg",
+    alt: "Golden Qubit 2026 save-the-date banner, 14.12.2026",
+  } satisfies MediaSpec,
 };
 
 export const nextSteps = {
-  title: "Take your next step in quantum",
-  intro: "Choose your path to build your knowledge, support research, or put quantum ideas into action.",
+  title: "Join the quantum revolution",
+  intro: "Israel's quantum future is built by people like you. Come be part of it.",
   items: [
     {
-      title: "Start with the fundamentals",
-      body: "Articles and videos that break down core concepts — from qubits and superposition to how quantum computers solve problems beyond classical machines.",
-      link: { label: "Start learning", href: "/programs#education" },
-      media: { alt: "Abstract sphere illustrating quantum geometry", motif: "sphere", tone: "blue" } satisfies MediaSpec,
-    },
-    {
-      title: "Become a member",
-      body: "Join a growing network of researchers, students and supporters, and get early access to events and programs.",
+      title: "Join the community",
+      body: "Register as a member and be part of Israel's quantum movement, with early access to events, meetups and programs.",
       link: { label: "Get involved", href: "/contact" },
-      media: { alt: "Members of the community in conversation", motif: "waves", tone: "violet" } satisfies MediaSpec,
+      media: {
+        src: "/images/photos/collaboration.jpg",
+        alt: "Hands reaching together around a glowing quantum cube",
+      } satisfies MediaSpec,
     },
     {
-      title: "Apply for a grant",
-      body: "Put your ideas to the test with funding and mentorship from our research grants program.",
-      link: { label: "Learn more", href: "/programs#grants" },
-      media: { alt: "Quantum hardware with cryogenic components", motif: "chip", tone: "amber" } satisfies MediaSpec,
+      title: "Subscribe to the newsletter",
+      body: "Quantum news and insights delivered to your inbox every week.",
+      link: { label: "Subscribe", href: site.newsletterUrl },
+      media: {
+        src: "/images/photos/quantum-network.jpg",
+        alt: "A glowing network of connected quantum nodes",
+      } satisfies MediaSpec,
+    },
+    {
+      title: "Become a member or partner",
+      body: "Join as an organization and invest in Israel's quantum future: co-build programs and support the community.",
+      link: { label: "Get in touch", href: "/contact" },
+      media: {
+        src: "/images/photos/quantum-computer.jpg",
+        alt: "A gold quantum computer chandelier under soft lighting",
+      } satisfies MediaSpec,
     },
   ],
 };

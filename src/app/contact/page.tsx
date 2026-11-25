@@ -7,7 +7,7 @@ import { ContactForm } from "./ContactForm";
 
 export const metadata: Metadata = {
   title: "Contact us",
-  description: "Get in touch about membership, grants, partnerships or press.",
+  description: "Join the community, become a member or partner, apply to our programs, or get in touch.",
 };
 
 export default function ContactPage() {
@@ -15,8 +15,8 @@ export default function ContactPage() {
     <>
       <PageHeader
         eyebrow="Get involved"
-        title="Let's build the quantum future together"
-        intro="Questions about membership, grants, partnerships or press? Send us a message and we'll reply within a few working days."
+        title="Get involved"
+        intro="There are many ways to be part of Israel's quantum community: join as a member, partner with us, apply to Leap or Quantum Fellows, or request a workshop. Send us a message and we'll get back to you."
       />
       <Container className="grid gap-12 py-16 sm:py-20 lg:grid-cols-[1fr_2fr] lg:gap-20">
         <aside className="space-y-8 text-muted">
@@ -37,6 +37,12 @@ export default function ContactPage() {
                 </li>
               ))}
             </ul>
+          </div>
+          <div>
+            <h2 className="text-sm font-semibold text-ink">Newsletter</h2>
+            <a href={site.newsletterUrl} target="_blank" rel="noreferrer" className="mt-1 block text-accent hover:underline">
+              Subscribe to Weekly Quantum News
+            </a>
           </div>
           <p className="text-sm">
             We only use your details to reply. See our <Link href="/privacy" className="text-accent underline">privacy policy</Link>.

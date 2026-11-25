@@ -51,7 +51,7 @@ export function Hero() {
         <AnimatedBackdrop paused={!playing} />
       )}
       {/* Legibility gradient */}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
 
       <button
         type="button"

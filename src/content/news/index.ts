@@ -19,33 +19,34 @@ export type Post = {
 
 const posts: Post[] = [
   {
-    slug: "community-lab-opens",
-    title: "Our new community lab opens its doors",
-    date: "2026-11-02",
+    slug: "quantum-fellows-zurich",
+    title: "Quantum Fellows go to Zurich: Follow the Qubits",
+    date: "2026-11-05",
+    category: "Community",
+    excerpt:
+      "Israeli CEOs and C-level executives spent three days at IBM Research Zurich and the ETH Zurich Quantum Center, asking one question: is our organization ready for the quantum era?",
+    author: "Qubit-IL",
+    media: { src: "/images/events/2026-11-02-fellows-zurich.jpg", alt: "Israel's Quantum Fellows: Follow the Qubits, Zurich 2–4 November 2026" },
+  },
+  {
+    slug: "leap-cycle-2-open",
+    title: "Leap Cycle 2 is open. Apply by 30.11.2026.",
+    date: "2026-10-20",
     category: "Announcement",
     excerpt:
-      "A shared space where students and researchers can get hands-on experience with quantum hardware, built together with partner universities.",
-    author: "Communications team",
-    media: { alt: "Inside the community quantum lab", motif: "chip", tone: "blue" },
+      "Applications for the second cycle of Leap, the quantum startup launchpad of Qubit-IL and Harel GUTS, are open until 30.11.2026. Leap is free and takes no equity.",
+    author: "Qubit-IL",
+    media: { src: "/images/launchpad/whiteboard-session.jpg", alt: "A founder working through the value case on a whiteboard in front of the cohort", position: "center 35%" },
   },
   {
-    slug: "why-error-correction-matters",
-    title: "Why error correction is the key to useful quantum computers",
-    date: "2026-10-14",
-    category: "Research",
-    excerpt:
-      "Physical qubits are noisy. Here is an accessible look at how logical qubits and error correction make large-scale quantum computing possible.",
-    author: "Research committee",
-    media: { alt: "Array of qubits", motif: "lattice", tone: "blue" },
-  },
-  {
-    slug: "fellowship-cohort-2026",
-    title: "Meet our 2026 fellowship cohort",
-    date: "2026-09-20",
+    slug: "leap-first-cycle",
+    title: "Five startups. One cohort. Leap's first cycle.",
+    date: "2026-10-19",
     category: "Community",
-    excerpt: "Twelve students from eight countries join this year's quantum fellowship program.",
-    author: "Programs team",
-    media: { alt: "Fellows gathered at orientation", motif: "waves", tone: "violet" },
+    excerpt:
+      "Eight working sessions across roughly four months at the Harel-GUTS Innovation Hub, with founders, physicists, investors and operators in the same room.",
+    author: "Qubit-IL",
+    media: { src: "/images/launchpad/launch-event.jpg", alt: "The Leap first-cohort slide on screen at the launch event, showing the five startups" },
   },
 ];
 

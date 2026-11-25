@@ -1,6 +1,6 @@
-# Quantum Forward — organization website
+# Qubit-IL — organization website
 
-Next.js 16 (App Router, Cache Components) + Tailwind CSS 4. All content is placeholder; swap in your own.
+Next.js 16 (App Router, Cache Components) + Tailwind CSS 4. Content, links and assets were migrated from the previous qubit-il.com site (qubit-home-spark).
 
 ## Run locally
 
@@ -17,8 +17,10 @@ npm run build      # production build check
 | Org name, email, nav menus, footer links | `src/config/site.ts` |
 | Colors, fonts, corner radius (brand theme) | `src/app/globals.css` — dark values in `@theme`, light values in the two `LIGHT` blocks |
 | Landing page text, links, images | `src/content/home.ts` |
-| Logo | `src/components/layout/Logo.tsx` |
-| Inner pages | `src/app/<page>/page.tsx` |
+| Logo | `src/components/layout/Logo.tsx` (files in `public/brand/`: dark lettering for light mode, white for dark mode) |
+| Ecosystem / partner / member logos | `src/content/ecosystem.ts` (white artwork in `public/images/ecosystem/`) |
+| Old-site URL redirects | `next.config.ts` → `redirects()` |
+| Inner pages (About, Ecosystem, Programs, Events) | `src/app/<page>/page.tsx` |
 | Privacy policy (template — get it reviewed) | `src/app/privacy/page.tsx` |
 
 ### Light / dark mode
@@ -28,8 +30,8 @@ stay dark in both modes via the `theme-dark` / `theme-brand` classes.
 
 ### Images and video
 Put files in `public/images/` and set `src: "/images/your-file.jpg"` on any `media` entry in
-`src/content/home.ts`. Without `src`, an abstract placeholder is drawn. For the hero video, put an
-`.mp4` in `public/video/` and set `hero.video`.
+`src/content/home.ts`. Without `src`, an abstract placeholder is drawn. Set `fit: "contain"` for banners with text, or
+`position` to adjust cropping. The hero video is `public/video/hero.mp4`, set via `hero.video`.
 
 ### Publishing a news post
 1. Create `src/content/news/<slug>.mdx` with the article body in Markdown.

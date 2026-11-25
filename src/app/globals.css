@@ -89,6 +89,15 @@
   --color-glow-b: rgb(29 79 154 / 0.12);
 }
 
+/* Theme-specific artwork (e.g. the logo): .on-dark shows in dark mode, .on-light in light mode. */
+.on-light { display: none; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .on-light { display: revert; }
+  :root:not([data-theme="dark"]) .on-dark { display: none; }
+}
+:root[data-theme="light"] .on-light { display: revert; }
+:root[data-theme="light"] .on-dark { display: none; }
+
 /* Sections that always render dark (over imagery or brand colors), in both themes. */
 .theme-dark,
 .theme-brand {
