@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { hero } from "@/content/home";
 import { Button, cx, type } from "@/components/ui/primitives";
+import { FieldBackdrop } from "./FieldBackdrop";
 
 /**
  * Full-viewport hero: background video (or an animated placeholder), huge title bottom-left,
@@ -30,12 +31,20 @@ export function Hero() {
     setPlaying(!playing);
   };
 
+  const field = hero.background === "field";
+
   return (
     <section
       aria-labelledby="hero-title"
-      className="theme-dark relative isolate flex min-h-[600px] items-end overflow-hidden bg-[#090c1c] lg:h-[calc(100svh-3.5rem)] lg:max-h-[900px]"
+      className={cx(
+        "relative isolate flex min-h-[600px] items-end overflow-hidden lg:h-[calc(100svh-3.5rem)] lg:max-h-[900px]",
+        // The field follows the site theme; the video is always shown on dark.
+        field ? "bg-canvas text-ink" : "theme-dark bg-[#090c1c]",
+      )}
     >
-      {hero.video ? (
+      {field ? (
+        <FieldBackdrop paused={!playing} />
+      ) : hero.video ? (
         <video
           ref={videoRef}
           className="absolute inset-0 -z-10 h-full w-full object-cover"
@@ -51,13 +60,21 @@ export function Hero() {
         <AnimatedBackdrop paused={!playing} />
       )}
       {/* Legibility gradient */}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#090c1c] via-[#090c1c]/70 to-[#090c1c]/10 lg:from-[#090c1c]/90 lg:via-[#090c1c]/30" />
+      <div
+        aria-hidden
+        className={cx(
+          "pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t",
+          field
+            ? "from-canvas/80 via-canvas/20 to-transparent lg:from-canvas/60 lg:via-transparent"
+            : "from-[#090c1c] via-[#090c1c]/70 to-[#090c1c]/10 lg:from-[#090c1c]/90 lg:via-[#090c1c]/30",
+        )}
+      />
 
       <button
         type="button"
         onClick={toggle}
         aria-label={playing ? "Pause background animation" : "Play background animation"}
-        className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white/30 sm:right-8 lg:right-12"
+        className="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full bg-ink/10 text-ink backdrop-blur hover:bg-ink/20 sm:right-8 lg:right-12"
       >
         <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden>
           {playing ? (

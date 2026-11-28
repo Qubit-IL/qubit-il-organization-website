@@ -46,7 +46,17 @@
  * the header toggle sets <html data-theme="light|dark"> to override it.
  * The LIGHT block appears twice (system + manual) because CSS can't share it — keep them in sync.
  */
-:root { color-scheme: dark; }
+:root {
+  color-scheme: dark;
+  /* Hero field (FieldBackdrop): backdrop gradient, net colors, and how the net is composited.
+     Dark: cyan light added onto navy ("add"). Light: teal ink laid over white ("normal"). */
+  --field-glow: #14284a;
+  --field-mid: #0c1430;
+  --field-line: #12bfe3;
+  --field-hot: #9af5ee;
+  --field-blend: add;
+  --field-gain: 1;
+}
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
@@ -67,6 +77,12 @@
     --color-danger: #b42318;
     --color-glow-a: rgb(18 191 227 / 0.14);
     --color-glow-b: rgb(108 92 231 / 0.10);
+    --field-glow: #dcf1f8;
+    --field-mid: #f2f8fb;
+    --field-line: #0a7491;
+    --field-hot: #04364a;
+    --field-blend: normal;
+    --field-gain: 1.5;
   }
 }
 
@@ -88,6 +104,12 @@
   --color-danger: #b42318;
   --color-glow-a: rgb(18 191 227 / 0.14);
   --color-glow-b: rgb(108 92 231 / 0.10);
+  --field-glow: #dcf1f8;
+  --field-mid: #f2f8fb;
+  --field-line: #0a7491;
+  --field-hot: #04364a;
+  --field-blend: normal;
+  --field-gain: 1.5;
 }
 
 /* Theme-specific artwork (e.g. the logo): .on-dark shows in dark mode, .on-light in light mode. */

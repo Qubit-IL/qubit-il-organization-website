@@ -10,6 +10,8 @@ export type LinkSpec = { label: string; href: string };
 
 export const hero = {
   title: "Israel's Quantum Leap Starts Here",
+  /** "field" = interactive generative net (FieldBackdrop); "video" = the clip below. */
+  background: "field" as "field" | "video",
   /** Background video in /public. Leave undefined for the animated placeholder. */
   video: "/video/hero.mp4" as string | undefined,
   poster: "/video/hero-poster.jpg" as string | undefined,
