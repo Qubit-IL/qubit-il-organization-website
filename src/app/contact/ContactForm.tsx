@@ -8,7 +8,7 @@ const TOPICS = ["General", "Join the community", "Membership & partnerships", "L
 const initial: ContactState = { status: "idle" };
 
 const field =
-  "mt-2 w-full rounded-[3px] border bg-surface px-3.5 py-2.5 text-ink placeholder:text-subtle focus:border-accent focus:outline-none";
+  "mt-2 w-full rounded-card border bg-surface px-4 py-2.5 text-ink placeholder:text-subtle focus:border-accent focus:outline-none";
 
 export function ContactForm() {
   const [state, action, pending] = useActionState(sendContact, initial);
@@ -28,13 +28,13 @@ export function ContactForm() {
   return (
     <form action={action} noValidate className="space-y-5">
       {state.status === "error" && state.message && (
-        <p role="alert" className="rounded-[3px] border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
+        <p role="alert" className="rounded-card border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
           {state.message}
         </p>
       )}
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <label className="block text-sm font-semibold">
+        <label className="block text-sm font-medium">
           Name
           <input
             name="name"
@@ -46,7 +46,7 @@ export function ContactForm() {
           />
           {err.name && <span id="name-error" className="mt-1 block text-xs font-normal text-danger">{err.name}</span>}
         </label>
-        <label className="block text-sm font-semibold">
+        <label className="block text-sm font-medium">
           Email
           <input
             name="email"
@@ -61,7 +61,7 @@ export function ContactForm() {
         </label>
       </div>
 
-      <label className="block text-sm font-semibold">
+      <label className="block text-sm font-medium">
         Topic
         <select
           name="topic"
@@ -75,7 +75,7 @@ export function ContactForm() {
         </select>
       </label>
 
-      <label className="block text-sm font-semibold">
+      <label className="block text-sm font-medium">
         Message
         <textarea
           name="message"
@@ -101,7 +101,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex items-center gap-2 rounded-[3px] bg-accent px-5 py-2.5 font-semibold text-accent-ink hover:bg-accent-hover disabled:opacity-60"
+        className="inline-flex items-center gap-2 rounded-card bg-accent px-5 py-2.5 font-semibold text-accent-ink hover:bg-accent-hover disabled:opacity-60"
       >
         {pending ? "Sending…" : "Send message"}
       </button>

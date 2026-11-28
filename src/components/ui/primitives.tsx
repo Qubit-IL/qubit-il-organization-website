@@ -27,6 +27,22 @@ export function ExternalIcon({ className }: { className?: string }) {
 
 const isExternal = (href: string) => /^https?:\/\//.test(href);
 
+/*
+ * Design skeleton — every page is built from these few pieces, so the rhythm stays consistent.
+ *
+ *   Type scale   display (hero) · h1 (page title) · h2 (section title) · h3 (card title) · body · small
+ *   Spacing      sections: py-16 / sm:py-20 · section header → content: mt-12 · card grids: gap-6
+ *   Shape        cards and buttons: rounded-card (8px) · images and featured panels: rounded-media (16px)
+ *   Color        neutral surfaces; the accent is reserved for buttons, links and small labels
+ */
+export const type = {
+  display: "text-balance text-5xl font-semibold leading-[1.05] sm:text-7xl lg:text-[5.25rem]",
+  h1: "text-balance text-4xl font-semibold leading-[1.1] sm:text-6xl",
+  h2: "text-balance text-3xl font-semibold leading-tight sm:text-[2.5rem]",
+  h3: "text-lg font-semibold leading-snug sm:text-xl",
+  lead: "text-pretty text-lg leading-relaxed text-muted",
+};
+
 type ButtonProps = {
   href: string;
   children: ReactNode;
@@ -34,30 +50,30 @@ type ButtonProps = {
   className?: string;
 };
 
-/** Light-blue filled button with a trailing chevron (the original's primary CTA). */
+/** Filled (primary) or outlined (ghost) button with a trailing chevron. */
 export function Button({ href, children, variant = "primary", className }: ButtonProps) {
   const styles =
     variant === "primary"
       ? "bg-accent text-accent-ink hover:bg-accent-hover"
-      : "border border-ink/40 text-ink hover:border-ink hover:bg-ink/5";
+      : "border border-ink/35 text-ink hover:border-ink hover:bg-ink/5";
   const ext = isExternal(href);
   return (
     <Link
       href={href}
       {...(ext ? { target: "_blank", rel: "noreferrer" } : {})}
       className={cx(
-        "inline-flex items-center gap-2 rounded-[3px] px-3.5 py-2 text-sm font-semibold transition-colors",
+        "group inline-flex items-center gap-2 rounded-card px-5 py-2.5 text-sm font-semibold transition-colors",
         styles,
         className,
       )}
     >
       {children}
-      <Chevron />
+      {ext ? <ExternalIcon /> : <Chevron className="transition-transform group-hover:translate-x-0.5" />}
     </Link>
   );
 }
 
-/** Small accent text link with chevron ("Learn more >"). */
+/** Accent text link with a chevron ("Learn more >"). */
 export function TextLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
   const ext = isExternal(href);
   return (
@@ -70,43 +86,80 @@ export function TextLink({ href, children, className }: { href: string; children
       )}
     >
       {children}
-      <Chevron className="transition-transform group-hover:translate-x-0.5" />
+      {ext ? <ExternalIcon /> : <Chevron className="transition-transform group-hover:translate-x-0.5" />}
     </Link>
   );
 }
 
+/** Small accent label above a title. Use sparingly: page headers and the hero only. */
 export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
+  return <p className={cx("text-sm font-semibold text-accent", className)}>{children}</p>;
+}
+
+/** Title + intro, with an optional action (button or link) aligned to the right on wide screens. */
+export function SectionHeader({
+  title,
+  intro,
+  action,
+  id,
+  align = "left",
+  className,
+}: {
+  title: string;
+  intro?: string;
+  action?: ReactNode;
+  id?: string;
+  align?: "left" | "center";
+  className?: string;
+}) {
+  if (align === "center") {
+    return (
+      <div className={cx("mx-auto max-w-3xl text-center", className)}>
+        <h2 id={id} className={type.h2}>
+          {title}
+        </h2>
+        {intro && <p className={cx("mt-5", type.lead)}>{intro}</p>}
+        {action && <div className="mt-8 flex justify-center">{action}</div>}
+      </div>
+    );
+  }
   return (
-    <p className={cx("text-xs font-semibold uppercase tracking-[0.12em] text-accent", className)}>{children}</p>
+    <div className={cx("flex flex-wrap items-end justify-between gap-x-10 gap-y-6", className)}>
+      <div className="max-w-3xl">
+        <h2 id={id} className={type.h2}>
+          {title}
+        </h2>
+        {intro && <p className={cx("mt-4", type.lead)}>{intro}</p>}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
+    </div>
   );
 }
 
-/** Eyebrow + title + intro paragraph, used at the top of most sections. */
-export function SectionHeader({
-  eyebrow,
+/** The standard page section: consistent vertical rhythm, a header, then content. */
+export function Section({
+  id,
   title,
   intro,
-  align = "left",
-  as: Heading = "h2",
-  className,
+  action,
+  align,
+  tone = "canvas",
   children,
 }: {
-  eyebrow?: string;
+  id: string;
   title: string;
   intro?: string;
+  action?: ReactNode;
   align?: "left" | "center";
-  as?: "h1" | "h2";
-  className?: string;
+  tone?: "canvas" | "surface";
   children?: ReactNode;
 }) {
   return (
-    <div className={cx(align === "center" ? "mx-auto max-w-4xl text-center" : "max-w-3xl", className)}>
-      {eyebrow && <Eyebrow className="mb-3">{eyebrow}</Eyebrow>}
-      <Heading className="text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-[2.75rem]">
-        {title}
-      </Heading>
-      {intro && <p className="mt-4 text-pretty text-base leading-relaxed text-muted sm:text-lg">{intro}</p>}
-      {children && <div className="mt-6">{children}</div>}
-    </div>
+    <section id={id} aria-labelledby={`${id}-title`} className={cx("scroll-mt-20 py-16 sm:py-20", tone === "surface" && "bg-surface")}>
+      <Container>
+        <SectionHeader id={`${id}-title`} title={title} intro={intro} action={action} align={align} />
+        {children && <div className="mt-12">{children}</div>}
+      </Container>
+    </section>
   );
 }

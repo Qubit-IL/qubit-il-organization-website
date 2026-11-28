@@ -43,7 +43,7 @@ export function Media({
 }) {
   const radius =
     rounded === "signature"
-      ? "rounded-card rounded-br-media"
+      ? "rounded-media"
       : rounded === "card"
         ? "rounded-card"
         : "";

@@ -46,7 +46,7 @@ async function PostContent({ params }: { params: PageProps<"/news/[slug]">["para
     <>
       <Container className="pb-10 pt-8">
         <Eyebrow>{post.category}</Eyebrow>
-        <h1 className="mt-3 max-w-4xl text-balance text-4xl font-semibold leading-[1.1] tracking-tight sm:text-5xl">
+        <h1 className="mt-3 max-w-4xl text-balance text-4xl font-semibold leading-[1.1] sm:text-5xl">
           {post.title}
         </h1>
         <p className="mt-5 text-sm text-subtle">

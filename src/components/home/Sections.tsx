@@ -1,157 +1,161 @@
-import { mission, nextSteps, platform, series, spotlight, whatsNew } from "@/content/home";
-import { Button, Container, SectionHeader, TextLink } from "@/components/ui/primitives";
+import Link from "next/link";
+import { mission, nextSteps, platform, series, spotlight, stats, whatsNew } from "@/content/home";
+import { Button, Chevron, ExternalIcon, Section, TextLink, type } from "@/components/ui/primitives";
 import { Media } from "@/components/ui/Media";
 import { MediaCard } from "@/components/ui/MediaCard";
 
+/*
+ * Every home section uses the same skeleton: <Section> (title, intro, optional action) followed by
+ * one content block. Card grids are always 3 columns with gap-6.
+ */
+
+const isExternal = (href: string) => /^https?:\/\//.test(href);
+const extProps = (href: string) => (isExternal(href) ? { target: "_blank", rel: "noreferrer" } : {});
+
+/** Link label at the bottom of a tile, matching TextLink but rendered inside an already-clickable tile. */
+function TileLink({ label, href }: { label: string; href: string }) {
+  return (
+    <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-semibold text-accent">
+      {label}
+      {isExternal(href) ? <ExternalIcon /> : <Chevron className="transition-transform group-hover:translate-x-0.5" />}
+    </span>
+  );
+}
+
 export function Mission() {
   return (
-    <section aria-labelledby="mission-title" className="py-20 sm:py-28">
-      <Container>
-        <div className="mx-auto max-w-4xl text-center">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-accent">{mission.eyebrow}</p>
-          <h2 id="mission-title" className="text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-[2.75rem]">
-            {mission.title}
-          </h2>
-          <p className="mt-5 text-pretty leading-relaxed text-muted">{mission.body}</p>
-        </div>
-        <Media media={mission.media} className="mt-14 aspect-[16/9] sm:aspect-[2.4/1]" sizes="(min-width: 1200px) 1140px, 100vw" />
-      </Container>
-    </section>
+    <Section
+      id="mission"
+      align="center"
+      title={mission.title}
+      intro={mission.body}
+      action={<TextLink href="/about">About Qubit-IL</TextLink>}
+    >
+      <Media media={mission.media} className="aspect-[16/9] sm:aspect-[2.4/1]" sizes="(min-width: 1360px) 1280px, 100vw" />
+    </Section>
   );
 }
 
 export function Platform() {
   return (
-    <section aria-labelledby="platform-title" className="pb-20 sm:pb-28">
-      <Container className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-        <div>
-          <h2 id="platform-title" className="text-3xl font-semibold leading-tight tracking-tight sm:text-[2.5rem]">
-            {platform.title}
-          </h2>
-          <p className="mt-4 font-medium">{platform.lead}</p>
-          <p className="mt-4 max-w-lg leading-relaxed text-muted">{platform.body}</p>
-          <Button href={platform.cta.href} className="mt-7">
-            {platform.cta.label}
-          </Button>
-        </div>
-        <div className="grid content-start gap-4 sm:grid-cols-2">
-          {platform.cards.map((card) => (
-            <article key={card.title} className="rounded-card bg-surface p-6">
-              <h3 className="font-semibold">{card.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{card.body}</p>
-              <ul className="mt-5 space-y-1.5">
-                {card.links.map((l) => (
-                  <li key={l.href}>
-                    <TextLink href={l.href} className="text-[13px] font-medium">
-                      {l.label}
-                    </TextLink>
-                  </li>
-                ))}
-              </ul>
-            </article>
-          ))}
-        </div>
-      </Container>
-    </section>
+    <Section
+      id="platform"
+      title={platform.title}
+      intro={platform.body}
+      action={<Button href={platform.cta.href}>{platform.cta.label}</Button>}
+    >
+      <dl className="grid grid-cols-2 gap-6 lg:grid-cols-4">
+        {stats.map(([value, label]) => (
+          <div key={label} className="flex flex-col border-t border-line pt-5">
+            <dt className="text-sm text-muted">{label}</dt>
+            <dd className="order-first text-4xl font-semibold tracking-tight sm:text-5xl">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-12 grid gap-6 md:grid-cols-2">
+        {platform.cards.map((card) => (
+          <article key={card.title} className="rounded-card bg-surface p-8">
+            <h3 className={type.h3}>{card.title}</h3>
+            <p className="mt-2 leading-relaxed text-muted">{card.body}</p>
+            <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+              {card.links.map((l) => (
+                <li key={l.href}>
+                  <TextLink href={l.href}>{l.label}</TextLink>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </Section>
   );
 }
 
 export function WhatsNew() {
   const { featured, tiles } = whatsNew;
   return (
-    <section aria-labelledby="news-title" className="pb-20 sm:pb-28">
-      <Container>
-        <h2 id="news-title" className="mb-10 text-3xl font-semibold tracking-tight sm:text-[2.5rem]">
-          {whatsNew.title}
-        </h2>
-
-        <article className="grid overflow-hidden lg:grid-cols-[5fr_7fr]">
-          <div className="theme-dark flex flex-col justify-center bg-feature p-8 sm:p-12">
-            <h3 className="text-balance text-2xl font-semibold leading-snug sm:text-3xl">{featured.title}</h3>
-            <p className="mt-4 text-sm leading-relaxed text-ink/85">{featured.body}</p>
-            <Button href={featured.link.href} className="mt-7 self-start">
-              {featured.link.label}
-            </Button>
-          </div>
-          <Media media={featured.media} rounded="none" className="min-h-64 lg:min-h-[400px]" />
-        </article>
-
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
-          <Media media={tiles.media} rounded="none" className="min-h-56" sizes="(min-width: 768px) 33vw, 100vw" />
-          <article className="theme-brand flex min-h-56 flex-col justify-center bg-brand p-8">
-            <h3 className="text-balance text-xl font-semibold leading-snug">{tiles.strong.title}</h3>
-            <TextLink href={tiles.strong.link.href} className="mt-5">
-              {tiles.strong.link.label}
-            </TextLink>
-          </article>
-          <article className="theme-soft flex min-h-56 flex-col justify-center bg-brand-soft p-8">
-            <h3 className="text-xl font-semibold">{tiles.soft.title}</h3>
-            <p className="mt-4 text-sm leading-relaxed">{tiles.soft.body}</p>
-            <TextLink href={tiles.soft.link.href} className="mt-5">
-              {tiles.soft.link.label}
-            </TextLink>
-          </article>
+    <Section id="news" title={whatsNew.title} action={<TextLink href="/news">All news</TextLink>}>
+      <Link href={featured.link.href} className="group grid overflow-hidden rounded-media lg:grid-cols-[5fr_7fr]">
+        <div className="theme-dark flex flex-col justify-center bg-feature p-8 sm:p-12">
+          <h3 className="text-balance text-2xl font-semibold leading-snug sm:text-3xl">{featured.title}</h3>
+          <p className="mt-4 leading-relaxed text-muted">{featured.body}</p>
+          <TileLink label={featured.link.label} href={featured.link.href} />
         </div>
-      </Container>
-    </section>
+        <Media media={featured.media} rounded="none" className="min-h-64 lg:min-h-[420px]" />
+      </Link>
+
+      <div className="mt-6 grid gap-6 md:grid-cols-3">
+        <Media media={tiles.media} rounded="card" className="min-h-64" sizes="(min-width: 768px) 33vw, 100vw" />
+        <Link href={tiles.strong.link.href} className="theme-brand group flex min-h-64 flex-col rounded-card bg-brand p-8">
+          <h3 className={type.h3}>{tiles.strong.title}</h3>
+          <TileLink label={tiles.strong.link.label} href={tiles.strong.link.href} />
+        </Link>
+        <Link
+          href={tiles.soft.link.href}
+          {...extProps(tiles.soft.link.href)}
+          className="theme-soft group flex min-h-64 flex-col rounded-card bg-brand-soft p-8"
+        >
+          <h3 className={type.h3}>{tiles.soft.title}</h3>
+          <p className="mt-2 text-sm leading-relaxed">{tiles.soft.body}</p>
+          <TileLink label={tiles.soft.link.label} href={tiles.soft.link.href} />
+        </Link>
+      </div>
+    </Section>
   );
 }
 
 export function Series() {
   return (
-    <section aria-labelledby="series-title" className="pb-20 sm:pb-28">
-      <Container>
-        <SectionHeader eyebrow={series.eyebrow} title={series.title} intro={series.intro}>
-          <Button href={series.cta.href}>{series.cta.label}</Button>
-        </SectionHeader>
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
-          {series.items.map((item) => (
-            <MediaCard key={item.title} {...item} />
-          ))}
-        </div>
-      </Container>
-    </section>
+    <Section
+      id="series"
+      title={series.title}
+      intro={series.intro}
+      action={
+        <Button href={series.cta.href} variant="ghost">
+          {series.cta.label}
+        </Button>
+      }
+    >
+      <div className="grid gap-6 md:grid-cols-3">
+        {series.items.map((item) => (
+          <MediaCard key={item.title} {...item} />
+        ))}
+      </div>
+    </Section>
   );
 }
 
 export function Spotlight() {
   return (
-    <section aria-labelledby="spotlight-title" className="pb-20 sm:pb-28">
-      <Container>
-        <Media media={spotlight.media} className="aspect-[16/9] sm:aspect-[2.6/1]" sizes="(min-width: 1200px) 1140px, 100vw" />
-        <div className="mt-10 grid gap-8 lg:grid-cols-2 lg:items-start">
-          <div className="order-2 lg:order-1">
-            <p className="max-w-md leading-relaxed text-muted">{spotlight.body}</p>
-            <Button href={spotlight.cta.href} className="mt-7">
-              {spotlight.cta.label}
-            </Button>
-          </div>
-          <h2
-            id="spotlight-title"
-            className="order-1 text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-[2.5rem] lg:order-2"
-          >
-            {spotlight.title}
-          </h2>
-        </div>
-      </Container>
-    </section>
+    <Section
+      id="spotlight"
+      title={spotlight.title}
+      intro={spotlight.body}
+      action={<Button href={spotlight.cta.href}>{spotlight.cta.label}</Button>}
+    >
+      <div className="grid gap-6 lg:grid-cols-[7fr_5fr]">
+        <Media media={spotlight.media} className="aspect-[16/9]" sizes="(min-width: 1024px) 60vw, 100vw" />
+        <dl className="grid content-start divide-y divide-line rounded-media bg-surface px-8">
+          {spotlight.details.map(([k, v]) => (
+            <div key={k} className="py-6">
+              <dt className="text-sm text-subtle">{k}</dt>
+              <dd className="mt-1 text-lg font-semibold">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </Section>
   );
 }
 
 export function NextSteps() {
   return (
-    <section aria-labelledby="next-title" className="pb-20 sm:pb-28">
-      <Container>
-        <h2 id="next-title" className="text-3xl font-semibold tracking-tight sm:text-[2.5rem]">
-          {nextSteps.title}
-        </h2>
-        <p className="mt-3 max-w-2xl text-muted">{nextSteps.intro}</p>
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
-          {nextSteps.items.map((item) => (
-            <MediaCard key={item.title} {...item} />
-          ))}
-        </div>
-      </Container>
-    </section>
+    <Section id="next" title={nextSteps.title} intro={nextSteps.intro}>
+      <div className="grid gap-6 md:grid-cols-3">
+        {nextSteps.items.map((item) => (
+          <MediaCard key={item.title} {...item} />
+        ))}
+      </div>
+    </Section>
   );
 }

@@ -21,13 +21,13 @@ export default function ContactPage() {
       <Container className="grid gap-12 py-16 sm:py-20 lg:grid-cols-[1fr_2fr] lg:gap-20">
         <aside className="space-y-8 text-muted">
           <div>
-            <h2 className="text-sm font-semibold text-ink">Email</h2>
+            <h2 className="text-sm font-medium text-ink">Email</h2>
             <a href={`mailto:${site.contactEmail}`} className="mt-1 block text-accent hover:underline">
               {site.contactEmail}
             </a>
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-ink">Follow us</h2>
+            <h2 className="text-sm font-medium text-ink">Follow us</h2>
             <ul className="mt-1 space-y-1">
               {site.social.map((s) => (
                 <li key={s.href}>
@@ -39,7 +39,7 @@ export default function ContactPage() {
             </ul>
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-ink">Newsletter</h2>
+            <h2 className="text-sm font-medium text-ink">Newsletter</h2>
             <a href={site.newsletterUrl} target="_blank" rel="noreferrer" className="mt-1 block text-accent hover:underline">
               Subscribe to Weekly Quantum News
             </a>

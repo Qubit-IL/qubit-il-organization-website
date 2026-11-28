@@ -1,7 +1,8 @@
+import Link from "next/link";
 import { Media, type MediaSpec } from "./Media";
-import { TextLink } from "./primitives";
+import { Chevron, ExternalIcon, cx, type } from "./primitives";
 
-/** Image on top (signature corner), title, text, and a CTA pinned to the bottom. */
+/** The one card used across the site: image on top, meta, title, text, and a link label pinned to the bottom. */
 export function MediaCard({
   title,
   body,
@@ -15,17 +16,27 @@ export function MediaCard({
   media: MediaSpec;
   meta?: string;
 }) {
+  const ext = /^https?:\/\//.test(link.href);
   return (
-    <article className="flex flex-col overflow-hidden rounded-card bg-surface shadow-[0_2px_12px_rgba(0,0,0,0.25)]">
-      <Media media={media} className="aspect-[16/10]" sizes="(min-width: 768px) 33vw, 100vw" />
+    <Link
+      href={link.href}
+      {...(ext ? { target: "_blank", rel: "noreferrer" } : {})}
+      className="group flex flex-col overflow-hidden rounded-card bg-surface transition-colors hover:bg-surface-2"
+    >
+      <Media media={media} rounded="none" className="aspect-[16/10]" sizes="(min-width: 768px) 33vw, 100vw" />
       <div className="flex flex-1 flex-col p-6">
-        {meta && <p className="mb-2 text-xs text-subtle">{meta}</p>}
-        <h3 className="text-lg font-semibold leading-snug">{title}</h3>
+        {meta && <p className="mb-2 text-sm text-subtle">{meta}</p>}
+        <h3 className={type.h3}>{title}</h3>
         <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
-        <TextLink href={link.href} className="mt-auto pt-6">
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-semibold text-accent">
           {link.label}
-        </TextLink>
+          {ext ? (
+            <ExternalIcon />
+          ) : (
+            <Chevron className={cx("transition-transform group-hover:translate-x-0.5")} />
+          )}
+        </span>
       </div>
-    </article>
+    </Link>
   );
 }

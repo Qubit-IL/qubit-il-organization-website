@@ -6,30 +6,31 @@
  * Change a color in both places to rebrand both modes.
  */
 @theme {
-  --color-canvas: #1f1d1e;       /* page background */
-  --color-surface: #2a2829;      /* cards */
-  --color-surface-2: #353334;    /* raised cards / hover */
-  --color-line: #3f3d3e;         /* borders */
-  --color-ink: #ffffff;          /* primary text */
-  --color-muted: #c9c6c7;        /* secondary text */
-  --color-subtle: #9a9697;       /* tertiary text */
-  --color-accent: #8dc8e8;       /* buttons, links, eyebrows */
-  --color-accent-ink: #10222d;   /* text on accent buttons */
-  --color-accent-hover: #ffffff; /* button hover */
-  --color-header: #1a1819;       /* top bar */
-  --color-menu: #242223;         /* dropdown panels */
+  /* Qubit-IL palette: deep navy canvas, signal cyan, aqua highlights. */
+  --color-canvas: #090c1c;       /* page background */
+  --color-surface: #10142a;      /* cards */
+  --color-surface-2: #181d38;    /* raised cards / hover */
+  --color-line: #232a4a;         /* hairlines and borders */
+  --color-ink: #f3f5fb;          /* primary text */
+  --color-muted: #b3b9d2;        /* secondary text */
+  --color-subtle: #8189aa;       /* tertiary text, labels */
+  --color-accent: #12bfe3;       /* buttons, links, labels */
+  --color-accent-ink: #04121a;   /* text on accent buttons */
+  --color-accent-hover: #7fe3f5; /* button hover */
+  --color-header: #090c1c;       /* top bar */
+  --color-menu: #10142a;         /* dropdown panels */
   --color-danger: #fca5a5;       /* form errors */
-  --color-glow-a: rgb(44 110 105 / 0.55);
-  --color-glow-b: rgb(29 79 154 / 0.35);
+  --color-glow-a: rgb(18 191 227 / 0.16);
+  --color-glow-b: rgb(108 92 231 / 0.16);
   /* Fixed brand surfaces — identical in both modes */
-  --color-brand: #0f6cbd;        /* strong highlight tile */
-  --color-brand-soft: #8dc8e8;   /* soft highlight tile */
-  --color-feature: #253f6a;      /* featured story panel */
+  --color-brand: #0c5d78;        /* strong highlight tile */
+  --color-brand-soft: #9af5ee;   /* soft highlight tile */
+  --color-feature: #1a1f3c;      /* featured panels, logo bands */
 
-  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  --radius-card: 0.5rem;
-  --radius-media: 2.5rem;        /* the one rounded "signature" corner */
+  --radius-card: 0.5rem;         /* cards, tiles, inputs */
+  --radius-media: 1rem;          /* images and featured panels */
 
   --animate-drift: drift 24s ease-in-out infinite alternate;
   --animate-spin-slow: spin 60s linear infinite;
@@ -52,20 +53,20 @@
     color-scheme: light;
     /* LIGHT (system) */
     --color-canvas: #ffffff;
-    --color-surface: #f4f3f2;
-    --color-surface-2: #eae8e7;
-    --color-line: #dedbd9;
-    --color-ink: #1b1a19;
-    --color-muted: #4b4948;
-    --color-subtle: #6e6b69;
-    --color-accent: #0f5fa8;
+    --color-surface: #f3f5fa;
+    --color-surface-2: #e7ebf4;
+    --color-line: #d9deeb;
+    --color-ink: #0b0e20;
+    --color-muted: #40465f;
+    --color-subtle: #5f6682;
+    --color-accent: #0a7491;
     --color-accent-ink: #ffffff;
-    --color-accent-hover: #0b4a85;
+    --color-accent-hover: #075a71;
     --color-header: #ffffff;
     --color-menu: #ffffff;
     --color-danger: #b42318;
-    --color-glow-a: rgb(44 110 105 / 0.16);
-    --color-glow-b: rgb(29 79 154 / 0.12);
+    --color-glow-a: rgb(18 191 227 / 0.14);
+    --color-glow-b: rgb(108 92 231 / 0.10);
   }
 }
 
@@ -73,20 +74,20 @@
   color-scheme: light;
   /* LIGHT (manual) */
   --color-canvas: #ffffff;
-  --color-surface: #f4f3f2;
-  --color-surface-2: #eae8e7;
-  --color-line: #dedbd9;
-  --color-ink: #1b1a19;
-  --color-muted: #4b4948;
-  --color-subtle: #6e6b69;
-  --color-accent: #0f5fa8;
+  --color-surface: #f3f5fa;
+  --color-surface-2: #e7ebf4;
+  --color-line: #d9deeb;
+  --color-ink: #0b0e20;
+  --color-muted: #40465f;
+  --color-subtle: #5f6682;
+  --color-accent: #0a7491;
   --color-accent-ink: #ffffff;
-  --color-accent-hover: #0b4a85;
+  --color-accent-hover: #075a71;
   --color-header: #ffffff;
   --color-menu: #ffffff;
   --color-danger: #b42318;
-  --color-glow-a: rgb(44 110 105 / 0.16);
-  --color-glow-b: rgb(29 79 154 / 0.12);
+  --color-glow-a: rgb(18 191 227 / 0.14);
+  --color-glow-b: rgb(108 92 231 / 0.10);
 }
 
 /* Theme-specific artwork (e.g. the logo): .on-dark shows in dark mode, .on-light in light mode. */
@@ -102,20 +103,23 @@
 .theme-dark,
 .theme-brand {
   color-scheme: dark;
-  --color-ink: #ffffff;
-  --color-muted: #c9c6c7;
-  --color-subtle: #9a9697;
-  --color-accent: #8dc8e8;
-  --color-accent-ink: #10222d;
-  --color-accent-hover: #ffffff;
+  --color-ink: #f3f5fb;
+  --color-muted: #c3c8de;
+  --color-subtle: #959cbb;
+  --color-line: rgb(255 255 255 / 0.14);
+  --color-accent: #12bfe3;
+  --color-accent-ink: #04121a;
+  --color-accent-hover: #7fe3f5;
   color: var(--color-ink);
 }
 .theme-brand { --color-accent: #ffffff; }
 .theme-soft {
   color-scheme: light;
-  --color-ink: #10222d;
-  --color-muted: #10222d;
-  --color-accent: #10222d;
+  --color-ink: #071a22;
+  --color-muted: #0d2a33;
+  --color-subtle: #0d2a33;
+  --color-line: rgb(7 26 34 / 0.2);
+  --color-accent: #071a22;
   color: var(--color-ink);
 }
 
@@ -161,3 +165,8 @@ body {
 .prose-site li { margin: 0.35rem 0; }
 .prose-site blockquote { border-left: 3px solid var(--color-accent); padding-left: 1rem; color: var(--color-ink); font-style: italic; margin: 1.5rem 0; }
 .prose-site strong { color: var(--color-ink); }
+
+/* Headings: one family (Inter), semibold, slightly tightened. */
+@layer base {
+  h1, h2, h3 { letter-spacing: -0.02em; }
+}

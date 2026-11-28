@@ -28,7 +28,7 @@ export function Footer() {
           ))}
         </nav>
         <div className="max-w-xs">
-          <p className="text-xl font-semibold leading-snug">Join the quantum revolution</p>
+          <p className="text-xl font-semibold leading-snug">Let&apos;s build Israel&apos;s quantum future</p>
           <Button href="/contact" className="mt-4">
             Contact us
           </Button>

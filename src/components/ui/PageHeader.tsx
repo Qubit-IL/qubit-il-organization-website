@@ -1,6 +1,6 @@
-import { Container, Eyebrow } from "./primitives";
+import { Container, Eyebrow, type } from "./primitives";
 
-/** Top banner for inner pages: eyebrow, H1 and intro over a soft quantum-teal glow. */
+/** Top banner for inner pages: eyebrow, H1 and intro over a soft glow. */
 export function PageHeader({ eyebrow, title, intro }: { eyebrow?: string; title: string; intro?: string }) {
   return (
     <section className="relative isolate overflow-hidden border-b border-line">
@@ -10,8 +10,8 @@ export function PageHeader({ eyebrow, title, intro }: { eyebrow?: string; title:
       />
       <Container className="py-20 sm:py-28">
         {eyebrow && <Eyebrow className="mb-4">{eyebrow}</Eyebrow>}
-        <h1 className="max-w-4xl text-balance text-4xl font-semibold leading-[1.1] tracking-tight sm:text-6xl">{title}</h1>
-        {intro && <p className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-muted">{intro}</p>}
+        <h1 className={`max-w-4xl ${type.h1}`}>{title}</h1>
+        {intro && <p className={`mt-6 max-w-2xl ${type.lead}`}>{intro}</p>}
       </Container>
     </section>
   );
@@ -28,9 +28,9 @@ export function SplitSection({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-20 border-b border-line py-16 sm:py-20">
+    <section id={id} className="scroll-mt-20 border-b border-line py-20 sm:py-24">
       <Container className="grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16">
-        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h2>
+        <h2 className="text-2xl font-semibold leading-tight sm:text-3xl">{title}</h2>
         <div className="text-muted">{children}</div>
       </Container>
     </section>

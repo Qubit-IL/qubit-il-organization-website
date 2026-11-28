@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader, SplitSection } from "@/components/ui/PageHeader";
-import { Container } from "@/components/ui/primitives";
+import { Section } from "@/components/ui/primitives";
 import { MediaCard } from "@/components/ui/MediaCard";
 import type { MediaSpec } from "@/components/ui/Media";
 
@@ -90,11 +90,11 @@ function EventList({ items }: { items: EventItem[] }) {
           <span className="text-sm font-semibold text-accent">{e.date}</span>
           <span>
             {e.href ? (
-              <a href={e.href} target="_blank" rel="noreferrer" className="block font-semibold text-ink hover:underline">
+              <a href={e.href} target="_blank" rel="noreferrer" className="block font-medium text-ink hover:underline">
                 {e.title}
               </a>
             ) : (
-              <span className="block font-semibold text-ink">{e.title}</span>
+              <span className="block font-medium text-ink">{e.title}</span>
             )}
             <span className="text-sm">{e.place}</span>
           </span>
@@ -125,17 +125,13 @@ export default function EventsPage() {
         </p>
       </SplitSection>
 
-      <section id="series" className="scroll-mt-20 border-b border-line py-16 sm:py-20">
-        <Container>
-          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Recent highlights</h2>
-          <p className="mt-3 max-w-2xl text-muted">A look at where the community has been gathering.</p>
-          <div className="mt-10 grid gap-4 md:grid-cols-3">
-            {highlights.map((item) => (
-              <MediaCard key={item.title} {...item} />
-            ))}
-          </div>
-        </Container>
-      </section>
+      <Section id="series" title="Recent highlights" intro="A look at where the community has been gathering.">
+        <div className="grid gap-6 md:grid-cols-3">
+          {highlights.map((item) => (
+            <MediaCard key={item.title} {...item} />
+          ))}
+        </div>
+      </Section>
 
       <SplitSection id="past" title="Past events">
         <EventList items={past} />

@@ -20,6 +20,14 @@ export const hero = {
   },
 };
 
+/** Headline numbers shown in the community section. */
+export const stats: [value: string, label: string][] = [
+  ["25+", "Ecosystem companies"],
+  ["7", "Academic institutes"],
+  ["50+", "Events hosted"],
+  ["5,000+", "Community members"],
+];
+
 export const mission = {
   eyebrow: "About Qubit-IL",
   title: "Building Israel's quantum future, together",
@@ -32,7 +40,6 @@ export const mission = {
 
 export const platform = {
   title: "The power of the community",
-  lead: "25+ ecosystem companies · 7 academic institutes · 50+ events hosted · 5,000+ community members.",
   body: "Our members and partners share the conviction that quantum technology is a national opportunity. Together they invest in the ecosystem, supporting programs, opening doors and connecting the dots between research, industry and government.",
   cta: { label: "Explore the ecosystem", href: "/ecosystem" },
   cards: [
@@ -124,8 +131,14 @@ export const series = {
 
 export const spotlight = {
   title: "Golden Qubit 2026: Annual Gala & Qubit Awards",
-  body: "Save the date: December 14, 2026. Qubit-IL's annual gala, with the Qubit Awards and an evening of networking for Israel's quantum community. Venue and registration to be announced.",
+  body: "Qubit-IL's annual gala: the Qubit Awards and an evening of networking for Israel's quantum community.",
   cta: { label: "See all events", href: "/events" },
+  details: [
+    ["Date", "December 14, 2026"],
+    ["Program", "Annual gala & Qubit Awards"],
+    ["Venue", "To be announced"],
+    ["Registration", "Opens soon"],
+  ] as [string, string][],
   media: {
     src: "/images/events/2026-12-14-golden-qubit.jpg",
     alt: "Golden Qubit 2026 save-the-date banner, 14.12.2026",

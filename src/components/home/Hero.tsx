@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { hero } from "@/content/home";
-import { TextLink, cx } from "@/components/ui/primitives";
+import { Button, cx, type } from "@/components/ui/primitives";
 
 /**
  * Full-viewport hero: background video (or an animated placeholder), huge title bottom-left,
@@ -33,7 +33,7 @@ export function Hero() {
   return (
     <section
       aria-labelledby="hero-title"
-      className="theme-dark relative isolate flex min-h-[560px] items-end overflow-hidden bg-[#0f2b2c] lg:h-[calc(100svh-3.5rem)] lg:max-h-[900px]"
+      className="theme-dark relative isolate flex min-h-[600px] items-end overflow-hidden bg-[#090c1c] lg:h-[calc(100svh-3.5rem)] lg:max-h-[900px]"
     >
       {hero.video ? (
         <video
@@ -51,7 +51,7 @@ export function Hero() {
         <AnimatedBackdrop paused={!playing} />
       )}
       {/* Legibility gradient */}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-[#090c1c] via-[#090c1c]/70 to-[#090c1c]/10 lg:from-[#090c1c]/90 lg:via-[#090c1c]/30" />
 
       <button
         type="button"
@@ -68,19 +68,16 @@ export function Hero() {
         </svg>
       </button>
 
-      <div className="mx-auto grid w-full max-w-[1440px] gap-8 px-5 pb-12 pt-40 sm:px-8 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:px-24 lg:pb-16">
-        <h1
-          id="hero-title"
-          className="text-balance text-5xl font-semibold leading-[1.05] tracking-tight sm:text-7xl lg:text-[5.25rem]"
-        >
+      <div className="mx-auto grid w-full max-w-[1360px] gap-10 px-5 pb-14 pt-40 sm:px-8 lg:grid-cols-[1.5fr_1fr] lg:items-end lg:px-12 lg:pb-20">
+        <h1 id="hero-title" className={type.display}>
           {hero.title}
         </h1>
         <div className="max-w-sm lg:justify-self-end lg:pb-2">
           <h2 className="text-lg font-semibold">{hero.feature.title}</h2>
-          <p className="mt-3 text-sm leading-relaxed text-ink/90">{hero.feature.body}</p>
-          <TextLink href={hero.feature.link.href} className="mt-6">
+          <p className="mt-3 text-sm leading-relaxed text-ink/85">{hero.feature.body}</p>
+          <Button href={hero.feature.link.href} className="mt-6">
             {hero.feature.link.label}
-          </TextLink>
+          </Button>
         </div>
       </div>
     </section>

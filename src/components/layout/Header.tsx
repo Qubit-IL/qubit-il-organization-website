@@ -55,7 +55,7 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-header/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-line bg-header/90 backdrop-blur-md">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:bg-accent focus:px-3 focus:py-2 focus:text-accent-ink"
@@ -80,7 +80,7 @@ export function Header() {
                     onClick={() => setOpenMenu(openMenu === item.label ? null : item.label)}
                     className={cx(
                       "flex h-full items-center gap-1.5 px-3 text-[13px] text-ink/90 hover:text-ink",
-                      openMenu === item.label && "text-ink underline decoration-accent decoration-2 underline-offset-[18px]",
+                      openMenu === item.label && "text-ink shadow-[inset_0_-2px_0_var(--color-accent)]",
                     )}
                   >
                     {item.label}
@@ -93,7 +93,7 @@ export function Header() {
                     >
                       {item.columns.map((col) => (
                         <div key={col.title} className="min-w-44">
-                          <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-subtle">
+                          <p className="mb-3 text-sm font-semibold text-subtle">
                             {col.title}
                           </p>
                           <ul className="space-y-2.5">
@@ -131,7 +131,7 @@ export function Header() {
           <Link
             href={headerCta.href}
             onClick={closeAll}
-            className="hidden rounded-[3px] bg-accent px-3 py-1.5 text-[13px] font-semibold text-accent-ink hover:bg-accent-hover sm:inline-block"
+            className="hidden h-9 items-center rounded-card bg-accent px-4 text-[13px] font-semibold text-accent-ink hover:bg-accent-hover sm:inline-flex"
           >
             {headerCta.label}
           </Link>
@@ -200,7 +200,7 @@ export function Header() {
           <Link
             href={headerCta.href}
             onClick={closeAll}
-            className="mt-6 inline-block rounded-[3px] bg-accent px-4 py-2.5 font-semibold text-accent-ink"
+            className="mt-6 inline-block rounded-card bg-accent px-5 py-2.5 font-semibold text-accent-ink"
           >
             {headerCta.label}
           </Link>
