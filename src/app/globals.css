@@ -16,7 +16,7 @@
   }
 }
 
-/* Theme-specific artwork (e.g. the logo): .on-dark shows in dark mode, .on-light in light mode. */
+/* Theme-specific artwork (e.g. illustrations): .on-dark shows in dark mode, .on-light in light mode. */
 .on-light { display: none; }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) .on-light { display: revert; }
