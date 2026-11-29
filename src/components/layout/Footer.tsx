@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { footerColumns, legalLinks, site } from "@/config/site";
-import { Button, Container, ExternalIcon } from "@/components/ui/primitives";
+import { Button, Container, ExternalIcon, cx, type } from "@/components/ui/primitives";
 
 export function Footer() {
   return (
@@ -9,14 +9,14 @@ export function Footer() {
         <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-4">
           {footerColumns.map((col) => (
             <div key={col.title}>
-              <h2 className="mb-4 text-xs font-semibold">{col.title}</h2>
+              <h2 className={cx("mb-4", type.label)}>{col.title}</h2>
               <ul className="space-y-3">
                 {col.links.map((link) => (
                   <li key={link.href + link.label}>
                     <Link
                       href={link.href}
                       {...(link.external ? { target: "_blank", rel: "noreferrer" } : {})}
-                      className="inline-flex items-center gap-1 text-xs text-muted hover:text-ink hover:underline"
+                      className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink hover:underline"
                     >
                       {link.label}
                       {link.external && <ExternalIcon />}
@@ -28,14 +28,14 @@ export function Footer() {
           ))}
         </nav>
         <div className="max-w-xs">
-          <p className="text-xl font-semibold leading-snug">Let&apos;s build Israel&apos;s quantum future</p>
+          <p className={type.h3}>Let&apos;s build Israel&apos;s quantum future</p>
           <Button href="/contact" className="mt-4">
             Contact us
           </Button>
         </div>
       </Container>
       <div className="border-t border-line">
-        <Container className="flex flex-col gap-3 py-5 text-[11px] text-subtle sm:flex-row sm:items-center sm:justify-between">
+        <Container className="flex flex-col gap-3 py-5 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
           <p>{site.description}</p>
           <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
             {legalLinks.map((l) => (

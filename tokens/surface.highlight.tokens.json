@@ -1,0 +1,22 @@
+{
+  "$description": "On the teal highlight tile (.theme-highlight). Applied after surface.dark.",
+  "color": {
+    "$type": "color",
+    "muted": {
+      "$value": "{palette.neutral.125}",
+      "$description": "Greys are too faint on teal; use this lighter one"
+    },
+    "subtle": {
+      "$value": "{palette.neutral.125}"
+    },
+    "accent": {
+      "$value": "{palette.neutral.0}"
+    },
+    "accent-ink": {
+      "$value": "{palette.teal.600}"
+    },
+    "accent-hover": {
+      "$value": "{palette.neutral.125}"
+    }
+  }
+}

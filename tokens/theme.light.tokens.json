@@ -1,0 +1,98 @@
+{
+  "$description": "Semantic roles, light theme. Only the roles that differ from dark.",
+  "color": {
+    "$type": "color",
+    "canvas": {
+      "$value": "{palette.neutral.0}"
+    },
+    "surface": {
+      "$value": "{palette.neutral.50}"
+    },
+    "surface-2": {
+      "$value": "{palette.neutral.100}"
+    },
+    "line": {
+      "$value": "{palette.neutral.150}"
+    },
+    "line-strong": {
+      "$value": "{palette.neutral.500}"
+    },
+    "ink": {
+      "$value": "{palette.neutral.950}"
+    },
+    "muted": {
+      "$value": "{palette.neutral.700}"
+    },
+    "subtle": {
+      "$value": "{palette.neutral.600}"
+    },
+    "accent": {
+      "$value": "{palette.cyan.700}"
+    },
+    "accent-ink": {
+      "$value": "{palette.neutral.0}"
+    },
+    "accent-hover": {
+      "$value": "{palette.cyan.800}"
+    },
+    "danger": {
+      "$value": "{palette.red.700}"
+    },
+    "glow-start": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0706,
+          0.749,
+          0.8902
+        ],
+        "hex": "#12bfe3",
+        "alpha": 0.14
+      }
+    },
+    "glow-end": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0471,
+          0.3647,
+          0.4706
+        ],
+        "hex": "#0c5d78",
+        "alpha": 0.08
+      }
+    },
+    "header": {
+      "$value": "{palette.neutral.0}"
+    },
+    "menu": {
+      "$value": "{palette.neutral.0}"
+    }
+  },
+  "field": {
+    "glow": {
+      "$type": "color",
+      "$value": "{palette.cyan.100}"
+    },
+    "mid": {
+      "$type": "color",
+      "$value": "{palette.cyan.50}"
+    },
+    "line": {
+      "$type": "color",
+      "$value": "{palette.cyan.700}"
+    },
+    "hot": {
+      "$type": "color",
+      "$value": "{palette.teal.900}"
+    },
+    "additive": {
+      "$type": "number",
+      "$value": 0
+    },
+    "gain": {
+      "$type": "number",
+      "$value": 1.5
+    }
+  }
+}

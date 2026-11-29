@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader, SplitSection } from "@/components/ui/PageHeader";
-import { Button } from "@/components/ui/primitives";
+import { Button, cx, type } from "@/components/ui/primitives";
 import { Media } from "@/components/ui/Media";
 
 export const metadata: Metadata = {
@@ -55,7 +55,7 @@ export default function ProgramsPage() {
         </p>
         <Facts items={[["Applications", "Cycle 2 open until 30.11.2026"], ["Format", "8 working sessions, ~4 months"], ["Cost", "Free, no equity"]]} />
 
-        <h3 className="mt-10 font-medium text-ink">Who we&apos;re looking for</h3>
+        <h3 className={cx("mt-10", type.h4)}>Who we&apos;re looking for</h3>
         <Checklist
           items={[
             "Develop quantum technologies from all domains (sensing, communication and compute), hardware and software",
@@ -64,7 +64,7 @@ export default function ProgramsPage() {
             "Want to take part in leading Israel into the quantum era",
           ]}
         />
-        <h3 className="mt-8 font-medium text-ink">What selected startups receive</h3>
+        <h3 className={cx("mt-8", type.h4)}>What selected startups receive</h3>
         <Checklist
           items={[
             "Consultancy on legal, IP and business aspects",
@@ -93,7 +93,7 @@ export default function ProgramsPage() {
             />
           ))}
         </div>
-        <h3 className="mb-4 mt-10 font-medium text-ink">The first cohort</h3>
+        <h3 className={cx("mb-4 mt-10", type.h4)}>The first cohort</h3>
         <ul className="grid gap-3 sm:grid-cols-2">
           {leapCohort.map(([name, founders, domain]) => (
             <li key={name} className="rounded-card bg-surface p-5">
@@ -137,7 +137,7 @@ export default function ProgramsPage() {
             aria-label="Israel Quantum Fellows program video"
           />
         </div>
-        <h3 className="mt-10 font-medium text-ink">Ten high-level meetings a year</h3>
+        <h3 className={cx("mt-10", type.h4)}>Ten high-level meetings a year</h3>
         <ul className="mt-4 grid gap-4 sm:grid-cols-3">
           {[
             ["Lab visits", "On-site visits to leading quantum labs and companies: seeing the technology in action, not just hearing about it."],
@@ -160,7 +160,7 @@ export default function ProgramsPage() {
       </SplitSection>
 
       <SplitSection id="education" title="Workshops & school lectures">
-        <h3 className="font-medium text-ink">Executive workshop for companies</h3>
+        <h3 className={type.h4}>Executive workshop for companies</h3>
         <p className="mt-2 leading-relaxed">
           Deloitte and Qubit-IL have partnered on a professional workshop that helps organizations enter the quantum
           field with confidence and plan their first steps toward quantum readiness. Four stages, one learning journey:
@@ -173,7 +173,7 @@ export default function ProgramsPage() {
         </ol>
         <Facts items={[["Where", "Deloitte, Tel Aviv"], ["Group size", "5–25 participants"], ["Language", "Hebrew & English"]]} />
 
-        <h3 className="mt-12 font-medium text-ink">Free quantum lectures for schools</h3>
+        <h3 className={cx("mt-12", type.h4)}>Free quantum lectures for schools</h3>
         <div className="mt-2 grid gap-6 sm:grid-cols-[1.4fr_1fr] sm:items-start">
           <div>
             <p className="leading-relaxed">

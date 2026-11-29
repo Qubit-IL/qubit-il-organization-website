@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { mission, nextSteps, platform, series, spotlight, stats, whatsNew } from "@/content/home";
-import { Button, Chevron, ExternalIcon, Section, TextLink, type } from "@/components/ui/primitives";
+import { mission, nextSteps, platform, series, spotlight, whatsNew } from "@/content/home";
+import { Button, Chevron, ExternalIcon, Section, TextLink, cx, type } from "@/components/ui/primitives";
 import { Media } from "@/components/ui/Media";
 import { MediaCard } from "@/components/ui/MediaCard";
 
@@ -44,19 +44,11 @@ export function Platform() {
       intro={platform.body}
       action={<Button href={platform.cta.href}>{platform.cta.label}</Button>}
     >
-      <dl className="grid grid-cols-2 gap-6 lg:grid-cols-4">
-        {stats.map(([value, label]) => (
-          <div key={label} className="flex flex-col border-t border-line pt-5">
-            <dt className="text-sm text-muted">{label}</dt>
-            <dd className="order-first text-4xl font-semibold tracking-tight sm:text-5xl">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <div className="mt-12 grid gap-6 md:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-2">
         {platform.cards.map((card) => (
           <article key={card.title} className="rounded-card bg-surface p-8">
             <h3 className={type.h3}>{card.title}</h3>
-            <p className="mt-2 leading-relaxed text-muted">{card.body}</p>
+            <p className={cx("mt-2", type.body)}>{card.body}</p>
             <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
               {card.links.map((l) => (
                 <li key={l.href}>
@@ -76,9 +68,9 @@ export function WhatsNew() {
   return (
     <Section id="news" title={whatsNew.title} action={<TextLink href="/news">All news</TextLink>}>
       <Link href={featured.link.href} className="group grid overflow-hidden rounded-media lg:grid-cols-[5fr_7fr]">
-        <div className="theme-dark flex flex-col justify-center bg-feature p-8 sm:p-12">
-          <h3 className="text-balance text-2xl font-semibold leading-snug sm:text-3xl">{featured.title}</h3>
-          <p className="mt-4 leading-relaxed text-muted">{featured.body}</p>
+        <div className="theme-dark flex flex-col justify-center bg-panel p-8 sm:p-12">
+          <h3 className={type.h2}>{featured.title}</h3>
+          <p className={cx("mt-4", type.body)}>{featured.body}</p>
           <TileLink label={featured.link.label} href={featured.link.href} />
         </div>
         <Media media={featured.media} rounded="none" className="min-h-64 lg:min-h-[420px]" />
@@ -86,17 +78,17 @@ export function WhatsNew() {
 
       <div className="mt-6 grid gap-6 md:grid-cols-3">
         <Media media={tiles.media} rounded="card" className="min-h-64" sizes="(min-width: 768px) 33vw, 100vw" />
-        <Link href={tiles.strong.link.href} className="theme-brand group flex min-h-64 flex-col rounded-card bg-brand p-8">
+        <Link href={tiles.strong.link.href} className="theme-highlight group flex min-h-64 flex-col rounded-card bg-highlight p-8">
           <h3 className={type.h3}>{tiles.strong.title}</h3>
           <TileLink label={tiles.strong.link.label} href={tiles.strong.link.href} />
         </Link>
         <Link
           href={tiles.soft.link.href}
           {...extProps(tiles.soft.link.href)}
-          className="theme-soft group flex min-h-64 flex-col rounded-card bg-brand-soft p-8"
+          className="theme-highlight-soft group flex min-h-64 flex-col rounded-card bg-highlight-soft p-8"
         >
           <h3 className={type.h3}>{tiles.soft.title}</h3>
-          <p className="mt-2 text-sm leading-relaxed">{tiles.soft.body}</p>
+          <p className={cx("mt-2", type.small)}>{tiles.soft.body}</p>
           <TileLink label={tiles.soft.link.label} href={tiles.soft.link.href} />
         </Link>
       </div>
@@ -138,7 +130,7 @@ export function Spotlight() {
         <dl className="grid content-start divide-y divide-line rounded-media bg-surface px-8">
           {spotlight.details.map(([k, v]) => (
             <div key={k} className="py-6">
-              <dt className="text-sm text-subtle">{k}</dt>
+              <dt className={type.label}>{k}</dt>
               <dd className="mt-1 text-lg font-semibold">{v}</dd>
             </div>
           ))}

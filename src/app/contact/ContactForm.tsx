@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { sendContact, type ContactState } from "./actions";
-import { cx } from "@/components/ui/primitives";
+import { cx, type } from "@/components/ui/primitives";
 
 const TOPICS = ["General", "Join the community", "Membership & partnerships", "Leap launchpad", "Quantum Fellows", "Workshops & school lectures", "Ecosystem directory", "Press"];
 const initial: ContactState = { status: "idle" };
@@ -16,7 +16,7 @@ export function ContactForm() {
   if (state.status === "success") {
     return (
       <div role="status" className="rounded-card border border-accent/40 bg-surface p-8">
-        <p className="text-xl font-semibold">Message sent</p>
+        <p className={type.h3}>Message sent</p>
         <p className="mt-2 text-muted">{state.message}</p>
       </div>
     );
@@ -42,7 +42,7 @@ export function ContactForm() {
             defaultValue={v?.name}
             aria-invalid={!!err.name}
             aria-describedby={err.name ? "name-error" : undefined}
-            className={cx(field, err.name ? "border-danger" : "border-line")}
+            className={cx(field, err.name ? "border-danger" : "border-line-strong")}
           />
           {err.name && <span id="name-error" className="mt-1 block text-xs font-normal text-danger">{err.name}</span>}
         </label>
@@ -55,7 +55,7 @@ export function ContactForm() {
             defaultValue={v?.email}
             aria-invalid={!!err.email}
             aria-describedby={err.email ? "email-error" : undefined}
-            className={cx(field, err.email ? "border-danger" : "border-line")}
+            className={cx(field, err.email ? "border-danger" : "border-line-strong")}
           />
           {err.email && <span id="email-error" className="mt-1 block text-xs font-normal text-danger">{err.email}</span>}
         </label>
@@ -67,7 +67,7 @@ export function ContactForm() {
           name="topic"
           defaultValue={v?.topic ?? "General"}
           aria-invalid={!!err.topic}
-          className={cx(field, err.topic ? "border-danger" : "border-line")}
+          className={cx(field, err.topic ? "border-danger" : "border-line-strong")}
         >
           {TOPICS.map((t) => (
             <option key={t}>{t}</option>
@@ -83,7 +83,7 @@ export function ContactForm() {
           defaultValue={v?.message}
           aria-invalid={!!err.message}
           aria-describedby={err.message ? "message-error" : undefined}
-          className={cx(field, "resize-y", err.message ? "border-danger" : "border-line")}
+          className={cx(field, "resize-y", err.message ? "border-danger" : "border-line-strong")}
         />
         {err.message && (
           <span id="message-error" className="mt-1 block text-xs font-normal text-danger">{err.message}</span>

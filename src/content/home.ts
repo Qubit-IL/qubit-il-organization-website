@@ -1,7 +1,7 @@
 /**
  * Landing page content. Edit text, links and images here — the layout updates automatically.
  * For images: put a file in /public/images and set `src: "/images/your-file.jpg"`.
- * Without `src`, an abstract placeholder (motif + tone) is drawn instead.
+ * Without `src`, an abstract on-brand placeholder (motif + tone) is drawn instead.
  */
 import type { MediaSpec } from "@/components/ui/Media";
 import { site } from "@/config/site";
@@ -21,14 +21,6 @@ export const hero = {
     link: { label: "See the program", href: "/programs#launchpad" },
   },
 };
-
-/** Headline numbers shown in the community section. */
-export const stats: [value: string, label: string][] = [
-  ["25+", "Ecosystem companies"],
-  ["7", "Academic institutes"],
-  ["50+", "Events hosted"],
-  ["5,000+", "Community members"],
-];
 
 export const mission = {
   eyebrow: "About Qubit-IL",

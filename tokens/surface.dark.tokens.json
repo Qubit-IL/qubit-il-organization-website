@@ -1,0 +1,51 @@
+{
+  "$description": "Sections that stay dark in both themes (.theme-dark): over photos, video, and navy panels.",
+  "color": {
+    "$type": "color",
+    "canvas": {
+      "$value": "{palette.navy.950}"
+    },
+    "surface": {
+      "$value": "{palette.navy.900}"
+    },
+    "surface-2": {
+      "$value": "{palette.navy.850}"
+    },
+    "line": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#ffffff",
+        "alpha": 0.14
+      }
+    },
+    "line-strong": {
+      "$value": "{palette.neutral.550}"
+    },
+    "ink": {
+      "$value": "{palette.neutral.50}"
+    },
+    "muted": {
+      "$value": "{palette.neutral.300}"
+    },
+    "subtle": {
+      "$value": "{palette.neutral.400}"
+    },
+    "accent": {
+      "$value": "{palette.cyan.400}"
+    },
+    "accent-ink": {
+      "$value": "{palette.teal.950}"
+    },
+    "accent-hover": {
+      "$value": "{palette.cyan.200}"
+    },
+    "danger": {
+      "$value": "{palette.red.300}"
+    }
+  }
+}

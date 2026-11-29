@@ -1,8 +1,9 @@
 import Image from "next/image";
 import { cx } from "./primitives";
+import { tokens } from "@/design/tokens";
 
-export type Motif = "sphere" | "lattice" | "waves" | "orbit" | "chip" | "grid";
-export type Tone = "teal" | "blue" | "violet" | "amber" | "slate";
+export type Motif = "sphere" | "lattice" | "waves" | "orbit" | "chip";
+export type Tone = "navy" | "teal" | "aqua";
 
 export type MediaSpec = {
   /** Path in /public (e.g. "/images/lab.jpg"). When omitted a generated placeholder is shown. */
@@ -16,14 +17,13 @@ export type MediaSpec = {
   position?: string;
 };
 
+const { navy, teal, cyan, aqua } = tokens.palette;
+/** Placeholder colors, brand palette only: [background, gradient end, line + glow]. */
 const tones: Record<Tone, [string, string, string]> = {
-  teal: ["#0d3b3a", "#2c6e69", "#8fe3d2"],
-  blue: ["#0b1d3f", "#1d4f9a", "#8dc8e8"],
-  violet: ["#1d1640", "#4b3a9a", "#c3b5ff"],
-  amber: ["#2b1a07", "#8a5a1c", "#ffd58a"],
-  slate: ["#16181d", "#3a4150", "#cfd6e4"],
+  navy: [navy["950"], navy["800"], cyan["400"]],
+  teal: [navy["900"], teal["600"], aqua["300"]],
+  aqua: [teal["600"], cyan["700"], aqua["300"]],
 };
-
 /**
  * An image slot. With `src` it renders an optimized image; without, it draws an
  * abstract quantum-themed illustration so the layout reads correctly before real assets exist.
@@ -61,7 +61,7 @@ export function Media({
           style={media.position ? { objectPosition: media.position } : undefined}
         />
       ) : (
-        <Placeholder motif={media.motif ?? "sphere"} tone={media.tone ?? "blue"} label={media.alt} />
+        <Placeholder motif={media.motif ?? "sphere"} tone={media.tone ?? "navy"} label={media.alt} />
       )}
     </div>
   );
@@ -139,26 +139,6 @@ function Placeholder({ motif, tone, label }: { motif: Motif; tone: Tone; label: 
                 <line x1={145 + i * 22} y1="70" x2={145 + i * 22} y2="40" />
                 <line x1={145 + i * 22} y1="190" x2={145 + i * 22} y2="220" />
               </g>
-            ))}
-          </>
-        )}
-        {motif === "grid" && (
-          <>
-            {Array.from({ length: 11 }).map((_, i) => (
-              <line key={`v${i}`} x1={i * 40} y1="0" x2={i * 40} y2="260" strokeOpacity="0.2" />
-            ))}
-            {Array.from({ length: 7 }).map((_, i) => (
-              <line key={`h${i}`} x1="0" y1={i * 40} x2="400" y2={i * 40} strokeOpacity="0.2" />
-            ))}
-            <path d="M40 200 L120 160 L200 180 L280 90 L360 60" strokeWidth="2" />
-            {[
-              [40, 200],
-              [120, 160],
-              [200, 180],
-              [280, 90],
-              [360, 60],
-            ].map(([x, y]) => (
-              <circle key={`${x}`} cx={x} cy={y} r="4" fill={light} />
             ))}
           </>
         )}

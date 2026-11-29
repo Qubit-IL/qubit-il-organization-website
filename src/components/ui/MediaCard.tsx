@@ -25,9 +25,9 @@ export function MediaCard({
     >
       <Media media={media} rounded="none" className="aspect-[16/10]" sizes="(min-width: 768px) 33vw, 100vw" />
       <div className="flex flex-1 flex-col p-6">
-        {meta && <p className="mb-2 text-sm text-subtle">{meta}</p>}
+        {meta && <p className={cx("mb-2", type.meta)}>{meta}</p>}
         <h3 className={type.h3}>{title}</h3>
-        <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
+        <p className={cx("mt-2", type.small)}>{body}</p>
         <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-semibold text-accent">
           {link.label}
           {ext ? (

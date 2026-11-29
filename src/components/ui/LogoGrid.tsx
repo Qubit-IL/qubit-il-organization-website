@@ -8,7 +8,7 @@ import { cx } from "./primitives";
  */
 export function LogoGrid({ orgs, className }: { orgs: Org[]; className?: string }) {
   return (
-    <ul className={cx("theme-dark grid grid-cols-2 gap-px overflow-hidden rounded-card bg-white/10 sm:grid-cols-3", className)}>
+    <ul className={cx("theme-dark grid grid-cols-2 gap-px overflow-hidden rounded-card bg-line sm:grid-cols-3", className)}>
       {orgs.map((org) => {
         const img = (
           <Image
@@ -20,7 +20,7 @@ export function LogoGrid({ orgs, className }: { orgs: Org[]; className?: string 
           />
         );
         return (
-          <li key={org.name} className="bg-feature">
+          <li key={org.name} className="bg-panel">
             {org.href ? (
               <a
                 href={org.href}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageHeader, SplitSection } from "@/components/ui/PageHeader";
 import { Media } from "@/components/ui/Media";
 import { LogoGrid } from "@/components/ui/LogoGrid";
+import { cx, type } from "@/components/ui/primitives";
 import { companies, partners } from "@/content/ecosystem";
 
 export const metadata: Metadata = {
@@ -93,9 +94,9 @@ export default function AboutPage() {
 
       <SplitSection id="team" title="Team & board">
         <p className="mb-6">The dedicated minds working together to shape and grow our community.</p>
-        <h3 className="mb-4 text-sm font-semibold text-subtle">Our team</h3>
+        <h3 className={cx("mb-4", type.label)}>Our team</h3>
         <People people={team} />
-        <h3 className="mb-4 mt-10 text-sm font-semibold text-subtle">Board members</h3>
+        <h3 className={cx("mb-4 mt-10", type.label)}>Board members</h3>
         <People people={board} />
       </SplitSection>
 
@@ -104,9 +105,9 @@ export default function AboutPage() {
           Our members and partners share the conviction that quantum technology is a national opportunity. They invest
           in the ecosystem: supporting programs, opening doors, and helping connect research, industry, and government.
         </p>
-        <h3 className="mb-4 text-sm font-semibold text-subtle">Partners</h3>
+        <h3 className={cx("mb-4", type.label)}>Partners</h3>
         <LogoGrid orgs={partners} />
-        <h3 className="mb-4 mt-10 text-sm font-semibold text-subtle">Members</h3>
+        <h3 className={cx("mb-4 mt-10", type.label)}>Members</h3>
         <LogoGrid orgs={companies.filter((c) => c.member)} />
       </SplitSection>
     </>

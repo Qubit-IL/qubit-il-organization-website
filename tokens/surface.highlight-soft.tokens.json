@@ -1,0 +1,30 @@
+{
+  "$description": "On the aqua highlight tile (.theme-highlight-soft).",
+  "color": {
+    "$type": "color",
+    "ink": {
+      "$value": "{palette.teal.975}"
+    },
+    "muted": {
+      "$value": "{palette.teal.925}"
+    },
+    "subtle": {
+      "$value": "{palette.teal.925}"
+    },
+    "line": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0275,
+          0.102,
+          0.1333
+        ],
+        "hex": "#071a22",
+        "alpha": 0.2
+      }
+    },
+    "accent": {
+      "$value": "{palette.teal.975}"
+    }
+  }
+}

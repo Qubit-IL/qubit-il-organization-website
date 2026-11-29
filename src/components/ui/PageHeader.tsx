@@ -1,4 +1,4 @@
-import { Container, Eyebrow, type } from "./primitives";
+import { Container, Eyebrow, cx, layout, type } from "./primitives";
 
 /** Top banner for inner pages: eyebrow, H1 and intro over a soft glow. */
 export function PageHeader({ eyebrow, title, intro }: { eyebrow?: string; title: string; intro?: string }) {
@@ -6,12 +6,12 @@ export function PageHeader({ eyebrow, title, intro }: { eyebrow?: string; title:
     <section className="relative isolate overflow-hidden border-b border-line">
       <div
         aria-hidden
-        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_15%_0%,var(--color-glow-a),transparent_55%),radial-gradient(ellipse_at_90%_100%,var(--color-glow-b),transparent_50%)]"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_15%_0%,var(--color-glow-start),transparent_55%),radial-gradient(ellipse_at_90%_100%,var(--color-glow-end),transparent_50%)]"
       />
       <Container className="py-20 sm:py-28">
         {eyebrow && <Eyebrow className="mb-4">{eyebrow}</Eyebrow>}
-        <h1 className={`max-w-4xl ${type.h1}`}>{title}</h1>
-        {intro && <p className={`mt-6 max-w-2xl ${type.lead}`}>{intro}</p>}
+        <h1 className={cx("max-w-4xl", type.h1)}>{title}</h1>
+        {intro && <p className={cx("mt-6 max-w-2xl", type.lead)}>{intro}</p>}
       </Container>
     </section>
   );
@@ -28,10 +28,10 @@ export function SplitSection({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-20 border-b border-line py-20 sm:py-24">
+    <section id={id} className={cx("scroll-mt-20 border-b border-line", layout.section)}>
       <Container className="grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16">
-        <h2 className="text-2xl font-semibold leading-tight sm:text-3xl">{title}</h2>
-        <div className="text-muted">{children}</div>
+        <h2 className={type.h2}>{title}</h2>
+        <div className={type.body}>{children}</div>
       </Container>
     </section>
   );

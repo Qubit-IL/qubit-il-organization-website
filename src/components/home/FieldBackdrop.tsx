@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { tokens } from "@/design/tokens";
 
 /**
  * "Field" hero backdrop: a luminous net receding to a horizon. The net is a massive scalar field
@@ -206,18 +207,18 @@ export function FieldBackdrop({ paused }: { paused: boolean }) {
     const uMVP = u("uMVP"), uPointSize = u("uPointSize"), uAlpha = u("uAlpha"), uIsPoint = u("uIsPoint");
     gl.enable(gl.BLEND);
 
-    /** Reads the --field-* tokens for the active theme: colors, gain and blend mode. */
+    /** Reads the --field-* tokens for the active theme: colors, gain and whether light is additive. */
     const hex = (v: string) => {
       const h = v.trim().replace("#", "");
       return [0, 2, 4].map((o) => parseInt(h.slice(o, o + 2), 16) / 255);
     };
     const applyTheme = () => {
       const cs = getComputedStyle(canvas);
-      gl.uniform3fv(u("uBase"), hex(cs.getPropertyValue("--field-line") || "#12bfe3"));
-      gl.uniform3fv(u("uHot"), hex(cs.getPropertyValue("--field-hot") || "#9af5ee"));
+      gl.uniform3fv(u("uBase"), hex(cs.getPropertyValue("--field-line") || tokens.field.dark.line));
+      gl.uniform3fv(u("uHot"), hex(cs.getPropertyValue("--field-hot") || tokens.field.dark.hot));
       gl.uniform1f(u("uGain"), parseFloat(cs.getPropertyValue("--field-gain")) || 1);
       // Dark: add light onto navy. Light: premultiplied "over", so the net reads as ink on white.
-      if (cs.getPropertyValue("--field-blend").trim() === "normal") gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      if (parseFloat(cs.getPropertyValue("--field-additive")) === 0) gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       else gl.blendFunc(gl.ONE, gl.ONE);
     };
     applyTheme();

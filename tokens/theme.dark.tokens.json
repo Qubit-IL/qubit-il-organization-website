@@ -1,0 +1,129 @@
+{
+  "$description": "Semantic roles, dark theme (the default).",
+  "color": {
+    "$type": "color",
+    "canvas": {
+      "$value": "{palette.navy.950}",
+      "$description": "Page background"
+    },
+    "surface": {
+      "$value": "{palette.navy.900}",
+      "$description": "Cards"
+    },
+    "surface-2": {
+      "$value": "{palette.navy.850}",
+      "$description": "Raised cards, hover"
+    },
+    "line": {
+      "$value": "{palette.navy.700}",
+      "$description": "Hairlines and dividers (decorative)"
+    },
+    "line-strong": {
+      "$value": "{palette.neutral.550}",
+      "$description": "Borders that must be seen: inputs, outline buttons (3:1)"
+    },
+    "ink": {
+      "$value": "{palette.neutral.50}",
+      "$description": "Primary text"
+    },
+    "muted": {
+      "$value": "{palette.neutral.300}",
+      "$description": "Secondary text"
+    },
+    "subtle": {
+      "$value": "{palette.neutral.400}",
+      "$description": "Tertiary text: labels, dates"
+    },
+    "accent": {
+      "$value": "{palette.cyan.400}",
+      "$description": "Buttons, links, small labels"
+    },
+    "accent-ink": {
+      "$value": "{palette.teal.950}",
+      "$description": "Text on accent buttons"
+    },
+    "accent-hover": {
+      "$value": "{palette.cyan.200}",
+      "$description": "Button hover"
+    },
+    "danger": {
+      "$value": "{palette.red.300}",
+      "$description": "Form errors"
+    },
+    "panel": {
+      "$value": "{palette.navy.800}",
+      "$description": "Always-dark featured panels and logo bands"
+    },
+    "highlight": {
+      "$value": "{palette.teal.600}",
+      "$description": "Strong highlight tile"
+    },
+    "highlight-soft": {
+      "$value": "{palette.aqua.300}",
+      "$description": "Soft highlight tile"
+    },
+    "glow-start": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0706,
+          0.749,
+          0.8902
+        ],
+        "hex": "#12bfe3",
+        "alpha": 0.16
+      },
+      "$description": "Page header glow, top left"
+    },
+    "glow-end": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6039,
+          0.9608,
+          0.9333
+        ],
+        "hex": "#9af5ee",
+        "alpha": 0.1
+      },
+      "$description": "Page header glow, bottom right"
+    },
+    "header": {
+      "$value": "{color.canvas}",
+      "$description": "Top bar"
+    },
+    "menu": {
+      "$value": "{color.surface}",
+      "$description": "Dropdown panels"
+    }
+  },
+  "field": {
+    "$description": "Hero quantum field (FieldBackdrop).",
+    "glow": {
+      "$type": "color",
+      "$value": "{palette.navy.750}"
+    },
+    "mid": {
+      "$type": "color",
+      "$value": "{palette.navy.925}"
+    },
+    "line": {
+      "$type": "color",
+      "$value": "{palette.cyan.400}"
+    },
+    "hot": {
+      "$type": "color",
+      "$value": "{palette.aqua.300}"
+    },
+    "additive": {
+      "$type": "number",
+      "$value": 1,
+      "$description": "1 = light added onto the canvas (dark); 0 = ink laid over it (light)"
+    },
+    "gain": {
+      "$type": "number",
+      "$value": 1,
+      "$description": "Net brightness multiplier"
+    }
+  }
+}

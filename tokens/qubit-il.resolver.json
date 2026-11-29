@@ -1,0 +1,72 @@
+{
+  "name": "Qubit-IL",
+  "version": "2025-10-01",
+  "description": "How the token files combine. theme = light/dark; surface = an always-dark or highlight section that overrides the theme.",
+  "sets": {
+    "primitives": {
+      "sources": [
+        {
+          "$ref": "primitives.tokens.json"
+        }
+      ]
+    },
+    "base": {
+      "sources": [
+        {
+          "$ref": "theme.dark.tokens.json"
+        }
+      ]
+    }
+  },
+  "modifiers": {
+    "theme": {
+      "default": "dark",
+      "contexts": {
+        "dark": [],
+        "light": [
+          {
+            "$ref": "theme.light.tokens.json"
+          }
+        ]
+      }
+    },
+    "surface": {
+      "default": "none",
+      "contexts": {
+        "none": [],
+        "dark": [
+          {
+            "$ref": "surface.dark.tokens.json"
+          }
+        ],
+        "highlight": [
+          {
+            "$ref": "surface.dark.tokens.json"
+          },
+          {
+            "$ref": "surface.highlight.tokens.json"
+          }
+        ],
+        "highlight-soft": [
+          {
+            "$ref": "surface.highlight-soft.tokens.json"
+          }
+        ]
+      }
+    }
+  },
+  "resolutionOrder": [
+    {
+      "$ref": "#/sets/primitives"
+    },
+    {
+      "$ref": "#/sets/base"
+    },
+    {
+      "$ref": "#/modifiers/theme"
+    },
+    {
+      "$ref": "#/modifiers/surface"
+    }
+  ]
+}

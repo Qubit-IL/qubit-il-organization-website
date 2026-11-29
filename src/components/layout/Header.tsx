@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { headerCta, mainNav, site, type NavGroup, type NavItem } from "@/config/site";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
-import { cx } from "@/components/ui/primitives";
+import { Container, cx, type } from "@/components/ui/primitives";
 
 const isGroup = (item: NavItem): item is NavGroup => "columns" in item;
 
@@ -62,7 +62,7 @@ export function Header() {
       >
         Skip to main content
       </a>
-      <div ref={navRef} className="mx-auto flex h-14 max-w-[1440px] items-center gap-6 px-5 sm:px-8 lg:px-12">
+      <Container ref={navRef} className="flex h-14 items-center gap-6">
         <Link href="/" onClick={closeAll} className="flex items-center gap-3" aria-label={`${site.name} home`}>
           <Logo />
         </Link>
@@ -79,7 +79,7 @@ export function Header() {
                     aria-controls={`menu-${item.label}`}
                     onClick={() => setOpenMenu(openMenu === item.label ? null : item.label)}
                     className={cx(
-                      "flex h-full items-center gap-1.5 px-3 text-[13px] text-ink/90 hover:text-ink",
+                      "flex h-full items-center gap-1.5 px-3 text-sm text-ink/90 hover:text-ink",
                       openMenu === item.label && "text-ink shadow-[inset_0_-2px_0_var(--color-accent)]",
                     )}
                   >
@@ -93,7 +93,7 @@ export function Header() {
                     >
                       {item.columns.map((col) => (
                         <div key={col.title} className="min-w-44">
-                          <p className="mb-3 text-sm font-semibold text-subtle">
+                          <p className={cx("mb-3", type.label)}>
                             {col.title}
                           </p>
                           <ul className="space-y-2.5">
@@ -117,7 +117,7 @@ export function Header() {
                 </li>
               ) : (
                 <li key={item.label}>
-                  <Link href={item.href} onClick={closeAll} className="px-3 text-[13px] text-ink/90 hover:text-ink">
+                  <Link href={item.href} onClick={closeAll} className="px-3 text-sm text-ink/90 hover:text-ink">
                     {item.label}
                   </Link>
                 </li>
@@ -131,7 +131,7 @@ export function Header() {
           <Link
             href={headerCta.href}
             onClick={closeAll}
-            className="hidden h-9 items-center rounded-card bg-accent px-4 text-[13px] font-semibold text-accent-ink hover:bg-accent-hover sm:inline-flex"
+            className="hidden h-9 items-center rounded-card bg-accent px-4 text-sm font-semibold text-accent-ink hover:bg-accent-hover sm:inline-flex"
           >
             {headerCta.label}
           </Link>
@@ -152,7 +152,7 @@ export function Header() {
             </svg>
           </button>
         </div>
-      </div>
+      </Container>
 
       {/* Mobile navigation */}
       {mobileOpen && (

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { formatDate, getAllPosts } from "@/content/news";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Container } from "@/components/ui/primitives";
+import { Container, layout } from "@/components/ui/primitives";
 import { MediaCard } from "@/components/ui/MediaCard";
 
 export const metadata: Metadata = {
@@ -18,8 +18,8 @@ export default function NewsPage() {
         title="What's happening in our community"
         intro="Announcements, research explainers and stories from the people moving quantum technology forward."
       />
-      <Container className="py-16 sm:py-20">
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <Container className={layout.section}>
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {posts.map((post) => (
             <MediaCard
               key={post.slug}

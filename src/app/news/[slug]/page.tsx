@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { formatDate, getAllPosts, getPost } from "@/content/news";
-import { Container, Eyebrow, TextLink } from "@/components/ui/primitives";
+import { Container, Eyebrow, TextLink, cx, layout, type } from "@/components/ui/primitives";
 import { Media } from "@/components/ui/Media";
 
 export function generateStaticParams() {
@@ -46,17 +46,17 @@ async function PostContent({ params }: { params: PageProps<"/news/[slug]">["para
     <>
       <Container className="pb-10 pt-8">
         <Eyebrow>{post.category}</Eyebrow>
-        <h1 className="mt-3 max-w-4xl text-balance text-4xl font-semibold leading-[1.1] sm:text-5xl">
+        <h1 className={cx("mt-3 max-w-4xl", type.h1)}>
           {post.title}
         </h1>
-        <p className="mt-5 text-sm text-subtle">
+        <p className={cx("mt-5", type.meta)}>
           {formatDate(post.date)} · {post.author}
         </p>
       </Container>
       <Container>
         <Media media={post.media} priority className="aspect-[16/9] sm:aspect-[2.6/1]" sizes="100vw" />
       </Container>
-      <Container className="py-14 sm:py-20">
+      <Container className={layout.section}>
         <div className="prose-site mx-auto text-lg">
           <Body />
         </div>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Container } from "@/components/ui/primitives";
+import { Container, cx, layout, type } from "@/components/ui/primitives";
 import { site } from "@/config/site";
 import { ContactForm } from "./ContactForm";
 
@@ -18,16 +18,16 @@ export default function ContactPage() {
         title="Get involved"
         intro="There are many ways to be part of Israel's quantum community: join as a member, partner with us, apply to Leap or Quantum Fellows, or request a workshop. Send us a message and we'll get back to you."
       />
-      <Container className="grid gap-12 py-16 sm:py-20 lg:grid-cols-[1fr_2fr] lg:gap-20">
+      <Container className={cx("grid gap-12 lg:grid-cols-[1fr_2fr] lg:gap-20", layout.section)}>
         <aside className="space-y-8 text-muted">
           <div>
-            <h2 className="text-sm font-medium text-ink">Email</h2>
+            <h2 className={type.label}>Email</h2>
             <a href={`mailto:${site.contactEmail}`} className="mt-1 block text-accent hover:underline">
               {site.contactEmail}
             </a>
           </div>
           <div>
-            <h2 className="text-sm font-medium text-ink">Follow us</h2>
+            <h2 className={type.label}>Follow us</h2>
             <ul className="mt-1 space-y-1">
               {site.social.map((s) => (
                 <li key={s.href}>
@@ -39,7 +39,7 @@ export default function ContactPage() {
             </ul>
           </div>
           <div>
-            <h2 className="text-sm font-medium text-ink">Newsletter</h2>
+            <h2 className={type.label}>Newsletter</h2>
             <a href={site.newsletterUrl} target="_blank" rel="noreferrer" className="mt-1 block text-accent hover:underline">
               Subscribe to Weekly Quantum News
             </a>

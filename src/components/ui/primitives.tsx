@@ -5,8 +5,9 @@ export function cx(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
 }
 
+/** Page width and side gutters. Everything — header, hero, sections, footer — lines up on this. */
 export function Container({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cx("mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-12", className)} {...props} />;
+  return <div className={cx(layout.container, className)} {...props} />;
 }
 
 export function Chevron({ className }: { className?: string }) {
@@ -29,9 +30,13 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
 
 /*
  * Design skeleton — every page is built from these few pieces, so the rhythm stays consistent.
+ * Colors, radii and the font come from /tokens (generated into src/app/tokens.css).
  *
- *   Type scale   display (hero) · h1 (page title) · h2 (section title) · h3 (card title) · body · small
- *   Spacing      sections: py-16 / sm:py-20 · section header → content: mt-12 · card grids: gap-6
+ *   Type scale   display (hero) · h1 (page title) · h2 (section title) · h3 (card title) · h4 (sub-heading)
+ *                lead (intro) · body · small · label (small headings above lists) · meta (dates, authors)
+ *                Never size text by hand: pick one of these.
+ *   Layout       one container (1360px, see `layout.container`) · sections: `layout.section`
+ *                section header → content: mt-12 · card grids: gap-6
  *   Shape        cards and buttons: rounded-card (8px) · images and featured panels: rounded-media (16px)
  *   Color        neutral surfaces; the accent is reserved for buttons, links and small labels
  */
@@ -40,7 +45,17 @@ export const type = {
   h1: "text-balance text-4xl font-semibold leading-[1.1] sm:text-6xl",
   h2: "text-balance text-3xl font-semibold leading-tight sm:text-[2.5rem]",
   h3: "text-lg font-semibold leading-snug sm:text-xl",
+  h4: "text-base font-semibold text-ink",
   lead: "text-pretty text-lg leading-relaxed text-muted",
+  body: "leading-relaxed text-muted",
+  small: "text-sm leading-relaxed text-muted",
+  label: "text-sm font-semibold text-subtle",
+  meta: "text-sm text-subtle",
+};
+
+export const layout = {
+  container: "mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-12",
+  section: "py-16 sm:py-20",
 };
 
 type ButtonProps = {
@@ -55,7 +70,7 @@ export function Button({ href, children, variant = "primary", className }: Butto
   const styles =
     variant === "primary"
       ? "bg-accent text-accent-ink hover:bg-accent-hover"
-      : "border border-ink/35 text-ink hover:border-ink hover:bg-ink/5";
+      : "border border-line-strong text-ink hover:border-ink hover:bg-ink/5";
   const ext = isExternal(href);
   return (
     <Link
@@ -155,7 +170,7 @@ export function Section({
   children?: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={cx("scroll-mt-20 py-16 sm:py-20", tone === "surface" && "bg-surface")}>
+    <section id={id} aria-labelledby={`${id}-title`} className={cx("scroll-mt-20", layout.section, tone === "surface" && "bg-surface")}>
       <Container>
         <SectionHeader id={`${id}-title`} title={title} intro={intro} action={action} align={align} />
         {children && <div className="mt-12">{children}</div>}
