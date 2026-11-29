@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { PageHeader, SplitSection } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { Media, type MediaSpec } from "@/components/ui/Media";
 import { LogoGrid } from "@/components/ui/LogoGrid";
-import { Button } from "@/components/ui/primitives";
-import { academia, companies } from "@/content/ecosystem";
+import { Button, Section, cx, type } from "@/components/ui/primitives";
+import { academia, companies, partners } from "@/content/ecosystem";
 
 export const metadata: Metadata = {
   title: "Israel's Quantum Ecosystem",
@@ -40,37 +40,62 @@ export default function EcosystemPage() {
         intro="Discover the companies, institutions, and partners building Israel's quantum future, across sensing, communication and compute."
       />
 
-      {areas.map((a) => (
-        <SplitSection key={a.id} id={a.id} title={a.title}>
-          <div className="grid gap-6 sm:grid-cols-[1.2fr_1fr] sm:items-center">
-            <p className="text-lg leading-relaxed">{a.body}</p>
-            <Media media={a.media} className="aspect-[4/3]" sizes="(min-width: 640px) 33vw, 100vw" />
-          </div>
-        </SplitSection>
-      ))}
+      <Section
+        id="areas"
+        title="Where Israel is building"
+        intro="Three fields where Israeli research and startups are pushing quantum technology from the lab to the market."
+      >
+        <div className="grid gap-6 md:grid-cols-3">
+          {areas.map((a) => (
+            <article key={a.id} id={a.id} className="scroll-mt-24 overflow-hidden rounded-card bg-surface">
+              <Media media={a.media} rounded="none" className="aspect-[16/10]" sizes="(min-width: 768px) 33vw, 100vw" />
+              <div className="p-6">
+                <h3 className={type.h3}>{a.title}</h3>
+                <p className={cx("mt-2", type.small)}>{a.body}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </Section>
 
-      <SplitSection id="companies" title="Ecosystem companies">
-        <p className="mb-6 leading-relaxed">
-          Startups and companies developing quantum hardware, software, security and enabling technologies in Israel.
-        </p>
+      <Section
+        id="members"
+        tone="surface"
+        title="Members & partners"
+        intro="Companies and organizations investing in Israel's quantum ecosystem: co-building programs, opening doors, and supporting the community."
+      >
+        <LogoGrid
+          groups={[
+            { title: "Members", orgs: companies.filter((c) => c.member) },
+            { title: "Partners", orgs: partners },
+          ]}
+        />
+      </Section>
+
+      <Section
+        id="companies"
+        title="Ecosystem companies"
+        intro="Startups and companies developing quantum hardware, software, security and enabling technologies in Israel."
+      >
         <LogoGrid orgs={companies} />
-      </SplitSection>
+      </Section>
 
-      <SplitSection id="academia" title="Academic institutions">
-        <p className="mb-6 leading-relaxed">
-          Israel&apos;s universities and research institutes, home to world-leading quantum science and engineering labs.
-        </p>
-        <LogoGrid orgs={academia} />
-      </SplitSection>
+      <Section
+        id="academia"
+        tone="surface"
+        title="Academic institutions"
+        intro="Israel's universities and research institutes, home to world-leading quantum science and engineering labs."
+      >
+        <LogoGrid orgs={academia} size="lg" />
+      </Section>
 
-      <SplitSection id="join" title="Is your company missing?">
-        <p className="leading-relaxed">
-          Join Israel&apos;s quantum ecosystem directory and connect with the community.
-        </p>
-        <Button href="/contact" className="mt-6">
-          Submit your company
-        </Button>
-      </SplitSection>
+      <Section
+        id="join"
+        align="center"
+        title="Is your company missing?"
+        intro="Join Israel's quantum ecosystem directory and connect with the community."
+        action={<Button href="/contact">Submit your company</Button>}
+      />
     </>
   );
 }
