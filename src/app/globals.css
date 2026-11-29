@@ -9,6 +9,15 @@
 @theme {
   --animate-drift: drift 24s ease-in-out infinite alternate;
   --animate-spin-slow: spin 60s linear infinite;
+  --animate-qubit: qubit 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+
+  /* A pulse travelling along a circuit wire (Programs index). */
+  @keyframes qubit {
+    0% { left: 0%; opacity: 0; }
+    8% { opacity: 1; }
+    92% { opacity: 1; }
+    100% { left: 100%; opacity: 0; }
+  }
 
   @keyframes drift {
     0% { transform: translate3d(-4%, -2%, 0) scale(1); }
