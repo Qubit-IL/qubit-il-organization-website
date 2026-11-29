@@ -3,7 +3,8 @@
  */
 
 export type NavLink = { label: string; href: string; external?: boolean };
-export type NavGroup = { label: string; columns: { title: string; links: NavLink[] }[] };
+/** A dropdown. With `href`, the label itself links to that page and the caret opens the menu. */
+export type NavGroup = { label: string; href?: string; columns: { title: string; links: NavLink[] }[] };
 export type NavItem = NavLink | NavGroup;
 
 export const site = {
@@ -26,6 +27,7 @@ export const site = {
 export const mainNav: NavItem[] = [
   {
     label: "About",
+    href: "/about",
     columns: [
       {
         title: "Who we are",
@@ -39,6 +41,7 @@ export const mainNav: NavItem[] = [
   },
   {
     label: "Ecosystem",
+    href: "/ecosystem",
     columns: [
       {
         title: "Focus areas",
@@ -59,6 +62,7 @@ export const mainNav: NavItem[] = [
   },
   {
     label: "Programs",
+    href: "/programs",
     columns: [
       {
         title: "Get involved",

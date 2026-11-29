@@ -49,7 +49,19 @@ export function Header() {
     };
   }, [mobileOpen]);
 
+  // Desktop dropdowns also open on hover; a short delay keeps them open while the pointer crosses the gap.
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hoverOpen = (label: string) => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    setOpenMenu(label);
+  };
+  const hoverClose = () => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(() => setOpenMenu(null), 150);
+  };
+
   const closeAll = () => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
     setOpenMenu(null);
     setMobileOpen(false);
   };
@@ -72,20 +84,38 @@ export function Header() {
           <ul className="flex h-full items-center gap-1">
             {mainNav.map((item) =>
               isGroup(item) ? (
-                <li key={item.label} className="relative h-full">
-                  <button
-                    type="button"
-                    aria-expanded={openMenu === item.label}
-                    aria-controls={`menu-${item.label}`}
-                    onClick={() => setOpenMenu(openMenu === item.label ? null : item.label)}
+                <li
+                  key={item.label}
+                  className="relative h-full"
+                  onMouseEnter={() => hoverOpen(item.label)}
+                  onMouseLeave={hoverClose}
+                >
+                  <div
                     className={cx(
-                      "flex h-full items-center gap-1.5 px-3 text-sm text-ink/90 hover:text-ink",
+                      "flex h-full items-center text-sm text-ink/90",
                       openMenu === item.label && "text-ink shadow-[inset_0_-2px_0_var(--color-accent)]",
                     )}
                   >
-                    {item.label}
-                    <Caret open={openMenu === item.label} />
-                  </button>
+                    {item.href && (
+                      <Link href={item.href} onClick={closeAll} className="flex h-full items-center pl-3 hover:text-ink">
+                        {item.label}
+                      </Link>
+                    )}
+                    <button
+                      type="button"
+                      aria-expanded={openMenu === item.label}
+                      aria-controls={`menu-${item.label}`}
+                      aria-label={item.href ? `${item.label} menu` : undefined}
+                      onClick={() => setOpenMenu(openMenu === item.label ? null : item.label)}
+                      className={cx(
+                        "flex h-full items-center gap-1.5 pr-3 hover:text-ink",
+                        item.href ? "pl-1.5" : "pl-3",
+                      )}
+                    >
+                      {!item.href && item.label}
+                      <Caret open={openMenu === item.label} />
+                    </button>
+                  </div>
                   {openMenu === item.label && (
                     <div
                       id={`menu-${item.label}`}
@@ -173,7 +203,14 @@ export function Header() {
                       </span>
                     </summary>
                     <ul className="space-y-1 pb-3 pl-3">
-                      {item.columns.flatMap((c) => c.links).map((link) => (
+                      {item.href && (
+                        <li>
+                          <Link href={item.href} onClick={closeAll} className="block py-2 font-semibold text-ink hover:text-accent">
+                            {item.label} overview
+                          </Link>
+                        </li>
+                      )}
+                      {item.columns.flatMap((c) => c.links).filter((l) => l.href !== item.href).map((link) => (
                         <li key={link.href}>
                           <Link
                             href={link.href}
