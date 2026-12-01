@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createMDX from "@next/mdx";
+import { events } from "./src/content/events";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -13,11 +14,11 @@ const nextConfig: NextConfig = {
       ["/leap", "/programs#launchpad"],
       ["/fellows", "/programs#fellows"],
       ["/fellows/zurich", "/news/quantum-fellows-zurich"],
-      ["/workshops", "/programs#education"],
-      ["/workshops-he", "/programs#education"],
-      ["/workshops-v2", "/programs#education"],
-      ["/education", "/programs#education"],
-      ["/education-he", "/programs#education"],
+      ["/workshops", "/programs#workshops"],
+      ["/workshops-he", "/programs#workshops"],
+      ["/workshops-v2", "/programs#workshops"],
+      ["/education", "/programs#schools"],
+      ["/education-he", "/programs#schools"],
       ["/courses", "/programs#education"],
       ["/team", "/about#team"],
       ["/join", "/contact"],
@@ -28,8 +29,9 @@ const nextConfig: NextConfig = {
       ["/newsletter/:path*", "/news"],
       ["/gallery/:path*", "/events"],
       ["/hackathon", "/events"],
-      ["/events/:slug", "/events"],
     ];
+    // Old event pages were addressed by id (/events/<uuid>); send each to its new page.
+    for (const e of events) if (e.legacyId) map.push([`/events/${e.legacyId}`, `/events/${e.slug}`]);
     return map.map(([source, destination]) => ({ source, destination, permanent: false }));
   },
   turbopack: {
