@@ -35,6 +35,7 @@ export default function EcosystemPage() {
   return (
     <>
       <PageHeader
+        art="chip"
         eyebrow="Ecosystem"
         title="Israel's quantum ecosystem"
         intro="Discover the companies, institutions, and partners building Israel's quantum future, across sensing, communication and compute."

@@ -14,6 +14,7 @@ export default function EventsPage() {
   return (
     <>
       <PageHeader
+        art="ions"
         eyebrow="Events"
         title="Meet the community"
         intro="Connect with Israel's quantum community through workshops, conferences, delegations and meetups."

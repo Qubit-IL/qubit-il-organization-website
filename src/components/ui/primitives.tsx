@@ -36,6 +36,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
  *                lead (intro) · body · small · label (small headings above lists) · meta (dates, authors)
  *                Never size text by hand: pick one of these.
  *   Layout       one container (1360px, see `layout.container`) · sections: `layout.section`
+ *                inner-page banners: <PageHeader>, fixed height `layout.pageHeader`, optional `art`
  *                section header → content: mt-12 · card grids: gap-6
  *   Shape        cards and buttons: rounded-card (8px) · images and featured panels: rounded-media (16px)
  *   Color        neutral surfaces; the accent is reserved for buttons, links and small labels
@@ -56,6 +57,8 @@ export const type = {
 export const layout = {
   container: "mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-12",
   section: "py-16 sm:py-20",
+  /** Inner-page banner height: the same on every page so navigating doesn't make it jump. */
+  pageHeader: "min-h-[520px] sm:min-h-[560px]",
 };
 
 type ButtonProps = {

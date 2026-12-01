@@ -17,6 +17,7 @@ export default function NewsPage() {
   return (
     <>
       <PageHeader
+        art="wave"
         eyebrow="News & insights"
         title="What's happening in our community"
         intro="Announcements, research explainers and stories from the people moving quantum technology forward."

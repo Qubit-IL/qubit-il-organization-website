@@ -95,6 +95,7 @@ export default function AboutPage() {
   return (
     <>
       <PageHeader
+        art="fridge"
         eyebrow="About us"
         title="Building Israel's quantum future through community, education, and innovation"
         intro="Qubit-IL is Israel's leading quantum technology community, bringing together researchers, entrepreneurs, students, and industry leaders to accelerate the development and adoption of quantum technologies."

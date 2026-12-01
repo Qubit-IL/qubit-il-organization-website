@@ -58,6 +58,7 @@ export default function ProgramsPage() {
   return (
     <>
       <PageHeader
+        art="bloch"
         eyebrow="Programs"
         title="Ways to build, lead and learn with us"
         intro="From early-stage founders to C-level executives and high-school students: programs that help people take part in leading Israel into the quantum era."
