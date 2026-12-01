@@ -25,6 +25,13 @@
     },
     "accent": {
       "$value": "{palette.teal.975}"
+    },
+    "accent-ink": {
+      "$value": "{palette.aqua.300}",
+      "$description": "Text on filled buttons: the tile color, so the button reads as a cut-out"
+    },
+    "accent-hover": {
+      "$value": "{palette.teal.900}"
     }
   }
 }

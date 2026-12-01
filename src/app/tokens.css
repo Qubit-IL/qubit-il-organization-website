@@ -129,5 +129,7 @@
   --color-subtle: #0d2a33;
   --color-line: rgb(7 26 34 / 0.2);
   --color-accent: #071a22;
+  --color-accent-ink: #9af5ee;
+  --color-accent-hover: #04364a;
   color: var(--color-ink);
 }
