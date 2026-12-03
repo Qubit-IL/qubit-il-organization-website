@@ -19,7 +19,7 @@ export default function PrivacyPage() {
           <h2>What we collect</h2>
           <p>
             When you use our contact form we collect your name, email address and message. We use them only to respond to
-            you.
+            you. Messages are delivered to us through our email provider, Resend.
           </p>
           <h2>How long we keep it</h2>
           <p>Messages are kept for as long as needed to handle your request, and no longer than 24 months.</p>

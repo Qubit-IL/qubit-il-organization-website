@@ -38,6 +38,13 @@ Put files in `public/images/` and set `src: "/images/your-file.jpg"` on any `med
 2. Add an entry with the same `slug` to `src/content/news/index.ts`.
 
 ## Contact form
-Submissions are validated on the server (`src/app/contact/actions.ts`) and include a spam honeypot.
-Email delivery is **not connected yet**: in development, messages are printed to the terminal; in
-production the form reports an error until a provider is wired up in `src/lib/mail.ts`.
+Submissions are validated on the server (`src/app/contact/actions.ts`, with a spam honeypot) and
+emailed through [Resend](https://resend.com) (`src/lib/mail.ts`) to `CONTACT_INBOX`. Hit "Reply" to
+answer the visitor. Without `RESEND_API_KEY`, development prints messages to the terminal; production
+shows an error instead of silently dropping them.
+
+| Env var | What |
+|---|---|
+| `RESEND_API_KEY` | Resend API key (required in production) |
+| `MAIL_FROM` | Sender, on a domain verified in Resend. Default `Qubit-IL <noreply@qubit-il.com>` |
+| `CONTACT_INBOX` | Where messages go. Default `contact@qubit-il.com` |
