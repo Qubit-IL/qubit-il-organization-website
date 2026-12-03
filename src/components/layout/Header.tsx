@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { headerCta, mainNav, site, type NavGroup, type NavItem } from "@/config/site";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
-import { Container, cx, type } from "@/components/ui/primitives";
+import { Container, buttonStyles, cx, type } from "@/components/ui/primitives";
 
 const isGroup = (item: NavItem): item is NavGroup => "columns" in item;
 
@@ -237,7 +237,7 @@ export function Header() {
           <Link
             href={headerCta.href}
             onClick={closeAll}
-            className="mt-6 inline-block rounded-card bg-accent px-5 py-2.5 font-semibold text-accent-ink"
+            className={cx(buttonStyles("primary"), "mt-6")}
           >
             {headerCta.label}
           </Link>

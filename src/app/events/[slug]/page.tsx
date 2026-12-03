@@ -3,7 +3,8 @@ import Image from "next/image";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { DateBlock, EventCard } from "@/components/events/EventCard";
-import { Button, Chevron, Container, Section, TextLink, cx, layout, type } from "@/components/ui/primitives";
+import { BackLink, Button, Chevron, Container, Section, TextLink, buttonStyles, cx, type } from "@/components/ui/primitives";
+import { ArticleTitle, Facts, StatusLabel, SubSection, cardRoles, type Fact } from "@/components/ui/blocks";
 import { events, getEvent, longDate, relatedEvents, type Block, type EventItem } from "@/content/events";
 import { site } from "@/config/site";
 
@@ -26,11 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/events/[slug]">):
 export default function EventPage({ params }: PageProps<"/events/[slug]">) {
   return (
     <>
-      <Container className="pt-14 sm:pt-20">
-        <TextLink href="/events" className="[&>svg]:order-first [&>svg]:rotate-180">
-          All events
-        </TextLink>
-      </Container>
+      <BackLink href="/events">All events</BackLink>
       <Suspense fallback={<Container className="min-h-[60vh]" aria-hidden />}>
         <EventContent params={params} />
       </Suspense>
@@ -42,6 +39,11 @@ async function EventContent({ params }: { params: PageProps<"/events/[slug]">["p
   const { slug } = await params;
   const event = getEvent(slug);
   if (!event) notFound();
+
+  const details: Fact[] = [];
+  if (event.role) details.push(["Qubit-IL's role", event.role]);
+  if (event.kind) details.push(["Format", event.kind]);
+  if (event.invite) details.push(["Access", "By invitation"]);
 
   return (
     <>
@@ -57,18 +59,20 @@ async function EventContent({ params }: { params: PageProps<"/events/[slug]">["p
             sizes="(min-width: 1024px) 40vw, 100vw"
             className="order-1 h-auto w-full rounded-media bg-surface"
           />
-          <dl className="order-3 divide-y divide-line border-y border-line lg:mt-8">
-            {event.role && <SideRow label="Qubit-IL's role">{event.role}</SideRow>}
-            {event.kind && <SideRow label="Format">{event.kind}</SideRow>}
-            {event.invite && <SideRow label="Access">By invitation</SideRow>}
-          </dl>
+          {details.length > 0 && <Facts layout="inline" items={details} className="order-3 lg:mt-8" />}
         </aside>
 
         {/* Main column */}
         <div className="order-2 min-w-0">
-          <Status event={event} />
-          <h1 className={cx("mt-4", type.h1)}>{event.title}</h1>
-          {event.subtitle && <p className={cx("mt-4", type.lead)}>{event.subtitle}</p>}
+          <ArticleTitle
+            eyebrow={
+              <StatusLabel live={event.upcoming}>
+                {event.upcoming ? (event.date ? "Upcoming" : "Date to be announced") : "Past event"}
+              </StatusLabel>
+            }
+            title={event.title}
+            intro={event.subtitle}
+          />
 
           <div className="mt-8 space-y-5">
             <InfoRow icon={<DateBlock event={event} />} title={longDate(event)} detail={event.time} />
@@ -78,16 +82,13 @@ async function EventContent({ params }: { params: PageProps<"/events/[slug]">["p
           <Registration event={event} />
 
           {event.about && (
-            <section aria-labelledby="about-title" className="mt-12">
-              <h2 id="about-title" className={cx("border-b border-line pb-3", type.label)}>
-                About the event
-              </h2>
-              <div className="mt-6 space-y-4">
+            <SubSection id="about" title="About the event" divider>
+              <div className={type.prose}>
                 {event.about.map((block, i) => (
                   <AboutBlock key={i} block={block} />
                 ))}
               </div>
-            </section>
+            </SubSection>
           )}
 
           {event.links && (
@@ -112,26 +113,6 @@ async function EventContent({ params }: { params: PageProps<"/events/[slug]">["p
         </div>
       </Section>
     </>
-  );
-}
-
-function SideRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-baseline justify-between gap-6 py-3">
-      <dt className={type.label}>{label}</dt>
-      <dd className="text-sm font-semibold">{children}</dd>
-    </div>
-  );
-}
-
-/** Small status label above the title. */
-function Status({ event }: { event: EventItem }) {
-  const label = event.upcoming ? (event.date ? "Upcoming" : "Date to be announced") : "Past event";
-  return (
-    <p className={cx("inline-flex items-center gap-2 text-sm font-semibold", event.upcoming ? "text-accent" : "text-subtle")}>
-      {event.upcoming && <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-accent" />}
-      {label}
-    </p>
   );
 }
 
@@ -187,9 +168,9 @@ function Registration({ event }: { event: EventItem }) {
   }
 
   return (
-    <div className="mt-10 overflow-hidden rounded-card border border-line">
+    <div className={cx("mt-8 overflow-hidden border border-line", cardRoles.dense.radius)}>
       <p className={cx("border-b border-line bg-surface px-5 py-3", type.label)}>Registration</p>
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 p-5">
+      <div className={cx("flex flex-wrap items-center justify-between gap-x-8 gap-y-4", cardRoles.dense.pad)}>
         <div>
           <p className={type.h4}>{title}</p>
           <p className={cx("mt-1", type.small)}>{body}</p>
@@ -200,18 +181,14 @@ function Registration({ event }: { event: EventItem }) {
   );
 }
 
+/** One block of the event description, rendered as prose (type.prose styles p, h3 and lists). */
 function AboutBlock({ block }: { block: Block }) {
-  if (typeof block === "string") return <p className={cx("text-lg", type.body)}>{block}</p>;
-  if ("heading" in block) return <h3 className={cx("pt-4", type.h4)}>{block.heading}</h3>;
+  if (typeof block === "string") return <p>{block}</p>;
+  if ("heading" in block) return <h3>{block.heading}</h3>;
   return (
-    <ul className="space-y-2">
+    <ul>
       {block.list.map((item) => (
-        <li
-          key={item}
-          className={cx("relative ps-5 before:absolute before:start-0 before:top-[0.8em] before:h-px before:w-2.5 before:bg-line-strong", type.body)}
-        >
-          {item}
-        </li>
+        <li key={item}>{item}</li>
       ))}
     </ul>
   );
@@ -234,27 +211,19 @@ function Gallery({ event, photos }: { event: EventItem; photos: string[] }) {
   );
   const rest = photos.slice(GALLERY_PREVIEW);
   return (
-    <section id="gallery" aria-labelledby="gallery-title" className={cx("scroll-mt-20", layout.section)}>
-      <Container>
-        <div className="mb-8 flex items-baseline justify-between gap-6">
-          <h2 id="gallery-title" className={type.h2}>
-            Event gallery
-          </h2>
-          <span className={type.meta}>{photos.length} photos</span>
-        </div>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{photos.slice(0, GALLERY_PREVIEW).map(photo)}</div>
-        {rest.length > 0 && (
-          <details className="group/more mt-4">
-            <summary className="inline-flex cursor-pointer list-none items-center gap-2 rounded-card border border-line-strong px-5 py-2.5 text-sm font-semibold hover:border-ink group-open/more:hidden">
-              Show all {photos.length} photos
-              <Chevron className="rotate-90" />
-            </summary>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {rest.map((src, i) => photo(src, i + GALLERY_PREVIEW))}
-            </div>
-          </details>
-        )}
-      </Container>
-    </section>
+    <Section id="gallery" title="Event gallery" action={<span className={type.meta}>{photos.length} photos</span>}>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{photos.slice(0, GALLERY_PREVIEW).map(photo)}</div>
+      {rest.length > 0 && (
+        <details className="group/more mt-4">
+          <summary className={cx(buttonStyles("ghost"), "cursor-pointer list-none group-open/more:hidden")}>
+            Show all {photos.length} photos
+            <Chevron className="rotate-90" />
+          </summary>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+            {rest.map((src, i) => photo(src, i + GALLERY_PREVIEW))}
+          </div>
+        </details>
+      )}
+    </Section>
   );
 }

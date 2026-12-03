@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { formatDate, getAllPosts } from "@/content/news";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Media } from "@/components/ui/Media";
 import { MediaCard } from "@/components/ui/MediaCard";
-import { Button, Chevron, Section, cx, type } from "@/components/ui/primitives";
+import { Card, FeatureCard } from "@/components/ui/blocks";
+import { Button, Section, cx, type } from "@/components/ui/primitives";
 import { site } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -25,26 +24,15 @@ export default function NewsPage() {
 
       <Section id="latest" title="Latest">
         {latest && (
-          <Link href={`/news/${latest.slug}`} className="group grid overflow-hidden rounded-media lg:grid-cols-[5fr_7fr]">
-            <div className="theme-dark flex flex-col justify-center bg-panel p-8 sm:p-12">
-              <p className={type.meta}>
-                {latest.category} · {formatDate(latest.date)}
-              </p>
-              <h3 className={cx("mt-3", type.h2)}>{latest.title}</h3>
-              <p className={cx("mt-4", type.body)}>{latest.excerpt}</p>
-              <span className="mt-auto inline-flex items-center gap-1.5 pt-8 text-sm font-semibold text-accent">
-                Read the story
-                <Chevron className="transition-transform group-hover:translate-x-0.5" />
-              </span>
-            </div>
-            <Media
-              media={latest.media}
-              rounded="none"
-              priority
-              className="min-h-64 lg:min-h-[440px]"
-              sizes="(min-width: 1024px) 58vw, 100vw"
-            />
-          </Link>
+          <FeatureCard
+            href={`/news/${latest.slug}`}
+            meta={`${latest.category} · ${formatDate(latest.date)}`}
+            title={latest.title}
+            body={latest.excerpt}
+            cta="Read the story"
+            media={latest.media}
+            priority
+          />
         )}
 
         <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -58,19 +46,23 @@ export default function NewsPage() {
               link={{ label: "Read more", href: `/news/${post.slug}` }}
             />
           ))}
-          <div className="theme-highlight-soft flex flex-col rounded-card bg-highlight-soft p-8">
+          <Card
+            tone="highlight-soft"
+            footer={
+              <div className="flex flex-wrap gap-3">
+                <Button href={site.newsletterUrl}>Subscribe</Button>
+                <Button href="https://www.youtube.com/@QubitIL" variant="ghost">
+                  Talks on YouTube
+                </Button>
+              </div>
+            }
+          >
             <p className={type.label}>Every week</p>
             <h3 className={cx("mt-2", type.h3)}>The quantum newsletter</h3>
             <p className={cx("mt-2", type.small)}>
               Our curated newsletter covering the latest in quantum technology, research and innovation.
             </p>
-            <div className="mt-auto flex flex-wrap gap-3 pt-6">
-              <Button href={site.newsletterUrl}>Subscribe</Button>
-              <Button href="https://www.youtube.com/@QubitIL" variant="ghost">
-                Talks on YouTube
-              </Button>
-            </div>
-          </div>
+          </Card>
         </div>
       </Section>
     </>

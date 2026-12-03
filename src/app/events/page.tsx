@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EventCard } from "@/components/events/EventCard";
-import { Button, Section, type } from "@/components/ui/primitives";
+import { Button, Section } from "@/components/ui/primitives";
+import { SubSection } from "@/components/ui/blocks";
 import { pastByYear, pastEvents, upcomingEvents } from "@/content/events";
 import { site } from "@/config/site";
 
@@ -39,25 +40,21 @@ export default function EventsPage() {
         title="Past events"
         intro={`${pastEvents.length} gatherings since 2024: delegations, panels, summits and community meetups.`}
       >
-        <div className="space-y-16">
-          {pastByYear().map(([year, items]) => (
-            <section key={year} aria-labelledby={`year-${year}`}>
-              <div className="mb-6 flex items-baseline gap-4 border-b border-line pb-4">
-                <h3 id={`year-${year}`} className={type.h2}>
-                  {year}
-                </h3>
-                <span className={type.meta}>
-                  {items.length} {items.length === 1 ? "event" : "events"}
-                </span>
-              </div>
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {items.map((e) => (
-                  <EventCard key={e.slug} event={e} size="sm" />
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
+        {pastByYear().map(([year, items]) => (
+          <SubSection
+            key={year}
+            id={`year-${year}`}
+            title={year}
+            aside={`${items.length} ${items.length === 1 ? "event" : "events"}`}
+            divider
+          >
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {items.map((e) => (
+                <EventCard key={e.slug} event={e} size="sm" />
+              ))}
+            </div>
+          </SubSection>
+        ))}
       </Section>
     </>
   );

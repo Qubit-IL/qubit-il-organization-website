@@ -71,17 +71,33 @@ body {
   }
 }
 
-/* Long-form text (news articles, legal pages) */
-.prose-site { max-width: 68ch; color: var(--color-muted); line-height: 1.75; }
-.prose-site h2 { color: var(--color-ink); font-size: 1.75rem; font-weight: 600; margin: 2.5rem 0 1rem; line-height: 1.25; }
-.prose-site h3 { color: var(--color-ink); font-size: 1.25rem; font-weight: 600; margin: 2rem 0 0.75rem; }
+/* Long-form text (news posts, legal pages, event descriptions): `type.prose`. 18px reading size.
+   Headings match type.h2 / type.h3 so articles and pages share one scale. */
+.prose-site { max-width: 68ch; color: var(--color-muted); font-size: 1.125rem; line-height: 1.75; }
+.prose-site h2 { @apply mt-10 mb-4 text-3xl leading-tight font-semibold text-balance text-ink sm:text-[2.5rem]; }
+.prose-site h3 { @apply mt-8 mb-3 text-lg leading-snug font-semibold text-ink sm:text-xl; }
+.prose-site > :first-child { margin-top: 0; }
 .prose-site p { margin: 0 0 1.25rem; }
 .prose-site a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
-.prose-site ul { list-style: disc; padding-left: 1.25rem; margin: 0 0 1.25rem; }
-.prose-site ol { list-style: decimal; padding-left: 1.25rem; margin: 0 0 1.25rem; }
+.prose-site ul { margin: 0 0 1.25rem; }
+.prose-site ol { list-style: decimal; padding-inline-start: 1.25rem; margin: 0 0 1.25rem; }
 .prose-site li { margin: 0.35rem 0; }
-.prose-site blockquote { border-left: 3px solid var(--color-accent); padding-left: 1rem; color: var(--color-ink); font-style: italic; margin: 1.5rem 0; }
+.prose-site blockquote { border-inline-start: 3px solid var(--color-accent); padding-inline-start: 1rem; color: var(--color-ink); font-style: italic; margin: 1.5rem 0; }
 .prose-site strong { color: var(--color-ink); }
+
+/* Quiet dash markers: <DashList> and lists inside prose. */
+.list-dash > li,
+.prose-site ul > li { position: relative; padding-inline-start: 1.25rem; }
+.list-dash > li::before,
+.prose-site ul > li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.8em;
+  height: 1px;
+  width: 0.625rem;
+  background: var(--color-line-strong);
+}
 
 /* Headings: one family (Inter), semibold, slightly tightened. */
 @layer base {

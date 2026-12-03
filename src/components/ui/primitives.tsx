@@ -26,19 +26,33 @@ export function ExternalIcon({ className }: { className?: string }) {
   );
 }
 
-const isExternal = (href: string) => /^https?:\/\//.test(href);
+/** Absolute http(s) URLs leave the site and open in a new tab. */
+export const isExternal = (href: string) => /^https?:\/\//.test(href);
+/** Props for an anchor: new tab for external links, nothing for internal ones. */
+export const externalProps = (href: string) => (isExternal(href) ? { target: "_blank", rel: "noreferrer" } : {});
+/** Two-digit index for numbered steps: 1 → "01". Shown in `type.mono`. */
+export const pad = (n: number) => String(n).padStart(2, "0");
 
 /*
  * Design skeleton — every page is built from these few pieces, so the rhythm stays consistent.
  * Colors, radii and the font come from /tokens (generated into src/app/tokens.css).
  *
  *   Type scale   display (hero) · h1 (page title) · h2 (section title) · h3 (card title) · h4 (sub-heading)
- *                lead (intro) · body · small · label (small headings above lists) · meta (dates, authors)
- *                Never size text by hand: pick one of these.
- *   Layout       one container (1360px, see `layout.container`) · sections: `layout.section`
+ *                lead (intro) · body · prose (long-form, 18px) · small · label (small headings above lists)
+ *                meta (dates, authors) · stat (a key value) · mono (step numbers 01, 02…)
+ *                Never size text by hand: pick one of these. `npm run lint` flags raw text sizes in src/app.
+ *   Layout       one container (1360px, see `layout.container`) · sections: <Section> (`layout.section`)
  *                inner-page banners: <PageHeader>, fixed height `layout.pageHeader`, optional `art`
- *                section header → content: mt-12 · card grids: gap-6
- *   Shape        cards and buttons: rounded-card (8px) · images and featured panels: rounded-media (16px)
+ *                detail pages (news post, event): <BackLink> + <ArticleTitle>
+ *   Spacing      section header → content: mt-12 · between sub-sections (<SubSection>): mt-16
+ *                a block → its own actions or note: mt-8 · card grids: gap-6
+ *   Cards        <Card role> sets radius and padding together (see blocks.tsx):
+ *                  dense  8px · p-5   tight lists (past events)
+ *                  card   8px · p-6   three or more across in a grid, tiles included
+ *                  panel 16px · p-8   one-off blocks or two across (lists, leaders, media + facts)
+ *                  feature 16px · p-8 sm:p-12   the dark featured panel (<FeatureCard>)
+ *                Card images are always 16:10. Images on their own: rounded-media; in a grid: rounded-card.
+ *   Parts        <Facts> label/value lists · <Tag> · <StatusLabel> · <DashList> · <LinkLabel> · <MediaPanel>
  *   Color        neutral surfaces; the accent is reserved for buttons, links and small labels
  */
 export const type = {
@@ -49,9 +63,15 @@ export const type = {
   h4: "text-base font-semibold text-ink",
   lead: "text-pretty text-lg leading-relaxed text-muted",
   body: "leading-relaxed text-muted",
+  /** Long-form reading text (news posts, legal pages, event descriptions); styles nested p/h2/h3/ul/ol. */
+  prose: "prose-site",
   small: "text-sm leading-relaxed text-muted",
   label: "text-sm font-semibold text-subtle",
   meta: "text-sm text-subtle",
+  /** A key value under a label (facts, specs). */
+  stat: "text-lg font-semibold text-ink",
+  /** Step numbers and code-like labels (01, |founders⟩). */
+  mono: "font-mono text-sm text-subtle",
 };
 
 export const layout = {
@@ -68,44 +88,73 @@ type ButtonProps = {
   className?: string;
 };
 
-/** Filled (primary) or outlined (ghost) button with a trailing chevron. */
-export function Button({ href, children, variant = "primary", className }: ButtonProps) {
-  const styles =
+/** The button look, for elements that can't be a link (e.g. a <summary>). Prefer <Button>. */
+export function buttonStyles(variant: "primary" | "ghost" = "primary") {
+  return cx(
+    "group inline-flex items-center gap-2 rounded-card px-5 py-2.5 text-sm font-semibold transition-colors",
     variant === "primary"
       ? "bg-accent text-accent-ink hover:bg-accent-hover"
-      : "border border-line-strong text-ink hover:border-ink hover:bg-ink/5";
+      : "border border-line-strong text-ink hover:border-ink hover:bg-ink/5",
+  );
+}
+
+/** Filled (primary) or outlined (ghost) button with a trailing chevron. */
+export function Button({ href, children, variant = "primary", className }: ButtonProps) {
   const ext = isExternal(href);
   return (
-    <Link
-      href={href}
-      {...(ext ? { target: "_blank", rel: "noreferrer" } : {})}
-      className={cx(
-        "group inline-flex items-center gap-2 rounded-card px-5 py-2.5 text-sm font-semibold transition-colors",
-        styles,
-        className,
-      )}
-    >
+    <Link href={href} {...externalProps(href)} className={cx(buttonStyles(variant), className)}>
       {children}
       {ext ? <ExternalIcon /> : <Chevron className="transition-transform group-hover:translate-x-0.5" />}
     </Link>
   );
 }
 
-/** Accent text link with a chevron ("Learn more >"). */
-export function TextLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
+const linkLook = "inline-flex items-center gap-1.5 text-sm font-semibold text-accent";
+
+/** Accent text link with a chevron ("Learn more >"). `direction="back"` puts a reversed chevron first. */
+export function TextLink({
+  href,
+  children,
+  direction = "forward",
+  className,
+}: {
+  href: string;
+  children: ReactNode;
+  direction?: "forward" | "back";
+  className?: string;
+}) {
   const ext = isExternal(href);
   return (
-    <Link
-      href={href}
-      {...(ext ? { target: "_blank", rel: "noreferrer" } : {})}
-      className={cx(
-        "group inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-ink",
-        className,
-      )}
-    >
+    <Link href={href} {...externalProps(href)} className={cx("group hover:text-ink", linkLook, className)}>
+      {direction === "back" && <Chevron className="rotate-180 transition-transform group-hover:-translate-x-0.5" />}
       {children}
-      {ext ? <ExternalIcon /> : <Chevron className="transition-transform group-hover:translate-x-0.5" />}
+      {direction === "forward" &&
+        (ext ? <ExternalIcon /> : <Chevron className="transition-transform group-hover:translate-x-0.5" />)}
     </Link>
+  );
+}
+
+/**
+ * The TextLink look as plain text, for the label inside a card that is already one big link.
+ * The parent link needs the `group` class so the chevron moves on hover.
+ */
+export function LinkLabel({ children, external, className }: { children: ReactNode; external?: boolean; className?: string }) {
+  return (
+    <span className={cx(linkLook, className)}>
+      {children}
+      {external ? <ExternalIcon /> : <Chevron className="transition-transform group-hover:translate-x-0.5" />}
+    </span>
+  );
+}
+
+/** "‹ All news" above a detail page, on the page's top spacing. */
+export function BackLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Container className="pt-14 sm:pt-20">
+      <TextLink href={href} direction="back">
+        {children}
+      </TextLink>
+    </Container>
   );
 }
 
@@ -154,7 +203,11 @@ export function SectionHeader({
   );
 }
 
-/** The standard page section: consistent vertical rhythm, a header, then content. */
+/**
+ * The standard page section: consistent vertical rhythm, a header, then content.
+ * Without a `title` it is a bare section (forms, legal text) on the same rhythm.
+ * `action` sits right of the title: a button, a link, or a short count such as "24 photos".
+ */
 export function Section({
   id,
   title,
@@ -165,7 +218,7 @@ export function Section({
   children,
 }: {
   id: string;
-  title: string;
+  title?: string;
   intro?: string;
   action?: ReactNode;
   align?: "left" | "center";
@@ -173,10 +226,20 @@ export function Section({
   children?: ReactNode;
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className={cx("scroll-mt-20", layout.section, tone === "surface" && "bg-surface")}>
+    <section
+      id={id}
+      aria-labelledby={title ? `${id}-title` : undefined}
+      className={cx("scroll-mt-20", layout.section, tone === "surface" && "bg-surface")}
+    >
       <Container>
-        <SectionHeader id={`${id}-title`} title={title} intro={intro} action={action} align={align} />
-        {children && <div className="mt-12">{children}</div>}
+        {title ? (
+          <>
+            <SectionHeader id={`${id}-title`} title={title} intro={intro} action={action} align={align} />
+            {children && <div className="mt-12">{children}</div>}
+          </>
+        ) : (
+          children
+        )}
       </Container>
     </section>
   );

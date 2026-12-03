@@ -1,58 +1,15 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Media } from "@/components/ui/Media";
-import { Button, Section, cx, type } from "@/components/ui/primitives";
+import { Button, Section, cx, pad, type } from "@/components/ui/primitives";
+import { Card, DashList, Facts, SubSection, Tag } from "@/components/ui/blocks";
 import { ProgramIndex } from "@/components/programs/ProgramIndex";
-import { fellows, leap, lectures, programLines, workshop, type Fact } from "@/content/programs";
+import { fellows, leap, lectures, programLines, workshop } from "@/content/programs";
 
 export const metadata: Metadata = {
   title: "Programs",
   description: "Leap startup launchpad, Quantum Fellows executive forum, workshops for companies and free school lectures.",
 };
-
-/** A row of key facts between hairlines. */
-function Specs({ items, className }: { items: Fact[]; className?: string }) {
-  return (
-    <dl
-      className={cx(
-        "grid grid-cols-2 gap-x-6 gap-y-6 border-y border-line py-6",
-        items.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4",
-        className,
-      )}
-    >
-      {items.map(([k, v]) => (
-        <div key={k}>
-          <dt className={type.label}>{k}</dt>
-          <dd className="mt-1 text-lg font-semibold">{v}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-/** A list with quiet dash markers. */
-function List({ items, className }: { items: string[]; className?: string }) {
-  return (
-    <ul className={cx("space-y-3", className)}>
-      {items.map((i) => (
-        <li key={i} className={cx("relative ps-5 before:absolute before:start-0 before:top-[0.8em] before:h-px before:w-2.5 before:bg-line-strong", type.body)}>
-          {i}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function SubHeader({ title, aside }: { title: string; aside?: string }) {
-  return (
-    <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-2">
-      <h3 className={type.h3}>{title}</h3>
-      {aside && <p className={type.small}>{aside}</p>}
-    </div>
-  );
-}
-
-const pad = (n: number) => String(n).padStart(2, "0");
 
 export default function ProgramsPage() {
   return (
@@ -76,7 +33,7 @@ export default function ProgramsPage() {
         intro={leap.intro}
         action={<Button href="/contact">Apply to Leap</Button>}
       >
-        <Specs items={leap.facts} />
+        <Facts layout="row" items={leap.facts} />
 
         <div className="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:grid-rows-2">
           {leap.photos.map((p, i) => (
@@ -91,51 +48,49 @@ export default function ProgramsPage() {
         </div>
 
         <div className="mt-16 grid gap-6 md:grid-cols-2">
-          <div className="rounded-media bg-canvas p-8">
+          <Card role="panel" tone="canvas">
             <h3 className={cx("mb-6", type.h3)}>Who we&apos;re looking for</h3>
-            <List items={leap.lookingFor} />
-          </div>
-          <div className="rounded-media bg-canvas p-8">
+            <DashList items={leap.lookingFor} />
+          </Card>
+          <Card role="panel" tone="canvas">
             <h3 className={cx("mb-6", type.h3)}>What selected startups receive</h3>
-            <List items={leap.receive} />
-          </div>
+            <DashList items={leap.receive} />
+          </Card>
         </div>
 
-        <div className="mt-16">
-          <SubHeader title="The first cohort" aside="Five startups, eight sessions, launched June 14, 2026." />
+        <SubSection title="The first cohort" aside="Five startups, eight sessions, launched June 14, 2026.">
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
             {leap.cohort.map((c) => (
-              <li key={c.name} className="flex flex-col rounded-card bg-canvas p-6">
+              <Card key={c.name} as="li" tone="canvas" footer={<p className={type.meta}>{c.founders}</p>}>
                 <p className={type.h4}>{c.name}</p>
                 <p className={cx("mt-2", type.small)}>{c.domain}</p>
-                <p className={cx("mt-auto pt-4", type.meta)}>{c.founders}</p>
-              </li>
+              </Card>
             ))}
           </ul>
-          <div className="mt-6">
-            <Button href="/news/leap-first-cycle" variant="ghost">
-              See the first cycle
-            </Button>
-          </div>
-        </div>
+          <Button href="/news/leap-first-cycle" variant="ghost" className="mt-8">
+            See the first cycle
+          </Button>
+        </SubSection>
 
-        <div className="theme-dark mt-16 grid gap-10 rounded-media bg-panel p-8 sm:p-12 lg:grid-cols-[5fr_7fr]">
-          <div>
-            <h3 className={type.h2}>How to apply</h3>
-            <p className={cx("mt-4", type.body)}>{leap.note}</p>
-            <Button href="/contact" className="mt-8">
-              Apply to Leap
-            </Button>
+        <Card role="feature" tone="dark" className="mt-16">
+          <div className="grid gap-10 lg:grid-cols-[5fr_7fr]">
+            <div>
+              <h3 className={type.h2}>How to apply</h3>
+              <p className={cx("mt-4", type.body)}>{leap.note}</p>
+              <Button href="/contact" className="mt-8">
+                Apply to Leap
+              </Button>
+            </div>
+            <ol className="space-y-5">
+              {leap.apply.map((a, i) => (
+                <li key={a} className="grid grid-cols-[2.5rem_1fr] gap-2">
+                  <span className={type.mono}>{pad(i + 1)}</span>
+                  <span className={type.body}>{a}</span>
+                </li>
+              ))}
+            </ol>
           </div>
-          <ol className="space-y-5">
-            {leap.apply.map((a, i) => (
-              <li key={a} className="grid grid-cols-[2.5rem_1fr] gap-2">
-                <span className="font-mono text-sm text-subtle">{pad(i + 1)}</span>
-                <span className={type.body}>{a}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
+        </Card>
       </Section>
 
       {/* Quantum Fellows */}
@@ -155,40 +110,39 @@ export default function ProgramsPage() {
             preload="none"
             aria-label="Israel Quantum Fellows program video"
           />
-          <div className="flex flex-col rounded-media bg-surface p-8">
+          <Card role="panel">
             <h3 className={type.h3}>Who sits at the table</h3>
             <p className={cx("mt-3", type.small)}>{fellows.table}</p>
             <p className={cx("mt-auto pt-8", type.label)}>Sectors represented include</p>
             <ul className="mt-3 flex flex-wrap gap-2">
               {fellows.sectors.map((s) => (
-                <li key={s} className="rounded-card border border-line-strong px-3 py-1.5 text-sm font-semibold">
-                  {s}
+                <li key={s}>
+                  <Tag>{s}</Tag>
                 </li>
               ))}
             </ul>
-          </div>
+          </Card>
         </div>
 
-        <div className="mt-16">
-          <SubHeader title="Ten high-level meetings a year" aside="Built around three formats." />
+        <SubSection title="Ten high-level meetings a year" aside="Built around three formats.">
           <ol className="grid gap-6 md:grid-cols-3">
             {fellows.formats.map((f, i) => (
               <li key={f.title} className="border-t border-line-strong pt-6">
-                <span className="font-mono text-sm text-subtle">{pad(i + 1)}</span>
+                <span className={type.mono}>{pad(i + 1)}</span>
                 <h4 className={cx("mt-3", type.h3)}>{f.title}</h4>
                 <p className={cx("mt-2", type.small)}>{f.body}</p>
               </li>
             ))}
           </ol>
-          <p className={cx("mt-10", type.meta)}>
-            Program manager: {fellows.manager}. Membership is by application and reserved for CEOs and C-level executives.
-          </p>
-          <div className="mt-6">
+          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
             <Button href="/news/quantum-fellows-zurich" variant="ghost">
               Fellows #4 in Zurich
             </Button>
+            <p className={type.meta}>
+              Program manager: {fellows.manager}. Membership is by application and reserved for CEOs and C-level executives.
+            </p>
           </div>
-        </div>
+        </SubSection>
       </Section>
 
       {/* Workshops & school lectures */}
@@ -198,27 +152,25 @@ export default function ProgramsPage() {
         title="Workshops & school lectures"
         intro="Quantum literacy for every level: a hands-on workshop for leadership teams, and free lectures for students in grades 7–12."
       >
-        <div id="workshops" className="scroll-mt-24">
-          <SubHeader title={workshop.title} aside="With Deloitte" />
+        <SubSection id="workshops" title={workshop.title} aside="With Deloitte">
           <p className={cx("max-w-3xl", type.body)}>{workshop.intro}</p>
-          <Specs items={workshop.facts} className="mt-8" />
+          <Facts layout="row" items={workshop.facts} className="mt-8" />
 
           <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {workshop.stages.map((s, i) => (
-              <li key={s.title} className="relative rounded-card bg-canvas p-6">
-                <span className="font-mono text-sm text-subtle">Stage {pad(i + 1)}</span>
+              <Card key={s.title} as="li" tone="canvas">
+                <span className={type.mono}>Stage {pad(i + 1)}</span>
                 <h4 className={cx("mt-3", type.h4)}>{s.title}</h4>
                 <p className={cx("mt-2", type.small)}>{s.body}</p>
-              </li>
+              </Card>
             ))}
           </ol>
           <Button href="/contact" className="mt-8">
             Request a workshop
           </Button>
-        </div>
+        </SubSection>
 
-        <div id="schools" className="mt-16 scroll-mt-24 border-t border-line pt-16">
-          <SubHeader title={lectures.title} aside="In person · Hebrew" />
+        <SubSection id="schools" title={lectures.title} aside="In person · Hebrew" divider>
           <div className="grid gap-10 lg:grid-cols-[5fr_7fr]">
             <div>
               <p className={type.body}>{lectures.intro}</p>
@@ -233,7 +185,7 @@ export default function ProgramsPage() {
               <ol className="grid gap-x-8 sm:grid-cols-2">
                 {lectures.topics.map(([t, d], i) => (
                   <li key={t} className="grid grid-cols-[2.5rem_1fr] border-t border-line py-4">
-                    <span className="font-mono text-sm text-subtle">{pad(i + 1)}</span>
+                    <span className={type.mono}>{pad(i + 1)}</span>
                     <span>
                       <span className={type.h4}>{t}</span>
                       <span className={cx("mt-1 block", type.small)}>{d}</span>
@@ -243,11 +195,11 @@ export default function ProgramsPage() {
               </ol>
             </div>
           </div>
-          <Specs items={lectures.facts} className="mt-12" />
+          <Facts layout="row" items={lectures.facts} className="mt-12" />
           <Button href="/contact" className="mt-8">
             Request a lecture
           </Button>
-        </div>
+        </SubSection>
       </Section>
     </>
   );

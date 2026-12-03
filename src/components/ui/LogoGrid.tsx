@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { Org } from "@/content/ecosystem";
-import { cx, type } from "./primitives";
+import { cx, externalProps, type } from "./primitives";
 
 type Group = { title?: string; orgs: Org[] };
 
@@ -66,7 +66,7 @@ function Logo({ org, size }: { org: Org; size: LogoSize }) {
     />
   );
   return org.href ? (
-    <a href={org.href} target="_blank" rel="noreferrer" title={org.name} className={cx(box, "transition-colors hover:bg-ink/5")}>
+    <a href={org.href} {...externalProps(org.href)} title={org.name} className={cx(box, "transition-colors hover:bg-ink/5")}>
       {img}
     </a>
   ) : (

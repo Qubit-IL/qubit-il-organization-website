@@ -12,7 +12,20 @@ import { Container, Eyebrow, cx, layout, type } from "./primitives";
  *   bottom-right corner, so the section crops it. Its left edge fades out under the text.
  *   Hidden below md, where it would sit behind the text.
  */
-export function PageHeader({ eyebrow, title, intro, art }: { eyebrow?: string; title: string; intro?: string; art?: ArtKey }) {
+export function PageHeader({
+  eyebrow,
+  title,
+  intro,
+  art,
+  action,
+}: {
+  eyebrow?: string;
+  title: string;
+  intro?: string;
+  art?: ArtKey;
+  /** A button under the intro, for pages that are only a header (the 404 page). */
+  action?: React.ReactNode;
+}) {
   return (
     <section className={cx("relative isolate flex items-center overflow-hidden border-b border-line", layout.pageHeader)}>
       <div
@@ -31,6 +44,7 @@ export function PageHeader({ eyebrow, title, intro, art }: { eyebrow?: string; t
         {eyebrow && <Eyebrow className="mb-4">{eyebrow}</Eyebrow>}
         <h1 className={cx("max-w-4xl", type.h1)}>{title}</h1>
         {intro && <p className={cx("mt-6 max-w-2xl", type.lead)}>{intro}</p>}
+        {action && <div className="mt-8">{action}</div>}
       </Container>
     </section>
   );

@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { mission, nextSteps, platform, series, spotlight, whatsNew } from "@/content/home";
-import { Button, Chevron, ExternalIcon, Section, TextLink, cx, type } from "@/components/ui/primitives";
+import { Button, Section, TextLink, cx, type } from "@/components/ui/primitives";
+import { Card, FeatureCard, MediaPanel } from "@/components/ui/blocks";
 import { Media } from "@/components/ui/Media";
 import { MediaCard } from "@/components/ui/MediaCard";
 
@@ -8,19 +8,6 @@ import { MediaCard } from "@/components/ui/MediaCard";
  * Every home section uses the same skeleton: <Section> (title, intro, optional action) followed by
  * one content block. Card grids are always 3 columns with gap-6.
  */
-
-const isExternal = (href: string) => /^https?:\/\//.test(href);
-const extProps = (href: string) => (isExternal(href) ? { target: "_blank", rel: "noreferrer" } : {});
-
-/** Link label at the bottom of a tile, matching TextLink but rendered inside an already-clickable tile. */
-function TileLink({ label, href }: { label: string; href: string }) {
-  return (
-    <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-semibold text-accent">
-      {label}
-      {isExternal(href) ? <ExternalIcon /> : <Chevron className="transition-transform group-hover:translate-x-0.5" />}
-    </span>
-  );
-}
 
 export function Mission() {
   return (
@@ -46,7 +33,7 @@ export function Platform() {
     >
       <div className="grid gap-6 md:grid-cols-2">
         {platform.cards.map((card) => (
-          <article key={card.title} className="rounded-card bg-surface p-8">
+          <Card key={card.title} as="article" role="panel">
             <h3 className={type.h3}>{card.title}</h3>
             <p className={cx("mt-2", type.body)}>{card.body}</p>
             <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
@@ -56,7 +43,7 @@ export function Platform() {
                 </li>
               ))}
             </ul>
-          </article>
+          </Card>
         ))}
       </div>
     </Section>
@@ -67,30 +54,23 @@ export function WhatsNew() {
   const { featured, tiles } = whatsNew;
   return (
     <Section id="news" title={whatsNew.title} action={<TextLink href="/news">All news</TextLink>}>
-      <Link href={featured.link.href} className="group grid overflow-hidden rounded-media lg:grid-cols-[5fr_7fr]">
-        <div className="theme-dark flex flex-col justify-center bg-panel p-8 sm:p-12">
-          <h3 className={type.h2}>{featured.title}</h3>
-          <p className={cx("mt-4", type.body)}>{featured.body}</p>
-          <TileLink label={featured.link.label} href={featured.link.href} />
-        </div>
-        <Media media={featured.media} rounded="none" className="min-h-64 lg:min-h-[420px]" />
-      </Link>
+      <FeatureCard
+        href={featured.link.href}
+        title={featured.title}
+        body={featured.body}
+        cta={featured.link.label}
+        media={featured.media}
+      />
 
       <div className="mt-6 grid gap-6 md:grid-cols-3">
         <Media media={tiles.media} rounded="card" className="min-h-64" sizes="(min-width: 768px) 33vw, 100vw" />
-        <Link href={tiles.strong.link.href} className="theme-highlight group flex min-h-64 flex-col rounded-card bg-highlight p-8">
+        <Card href={tiles.strong.link.href} tone="highlight" cta={tiles.strong.link.label} className="min-h-64">
           <h3 className={type.h3}>{tiles.strong.title}</h3>
-          <TileLink label={tiles.strong.link.label} href={tiles.strong.link.href} />
-        </Link>
-        <Link
-          href={tiles.soft.link.href}
-          {...extProps(tiles.soft.link.href)}
-          className="theme-highlight-soft group flex min-h-64 flex-col rounded-card bg-highlight-soft p-8"
-        >
+        </Card>
+        <Card href={tiles.soft.link.href} tone="highlight-soft" cta={tiles.soft.link.label} className="min-h-64">
           <h3 className={type.h3}>{tiles.soft.title}</h3>
           <p className={cx("mt-2", type.small)}>{tiles.soft.body}</p>
-          <TileLink label={tiles.soft.link.label} href={tiles.soft.link.href} />
-        </Link>
+        </Card>
       </div>
     </Section>
   );
@@ -125,17 +105,7 @@ export function Spotlight() {
       intro={spotlight.body}
       action={<Button href={spotlight.cta.href}>{spotlight.cta.label}</Button>}
     >
-      <div className="grid gap-6 lg:grid-cols-[7fr_5fr]">
-        <Media media={spotlight.media} className="aspect-[16/9]" sizes="(min-width: 1024px) 60vw, 100vw" />
-        <dl className="grid content-start divide-y divide-line rounded-media bg-surface px-8">
-          {spotlight.details.map(([k, v]) => (
-            <div key={k} className="py-6">
-              <dt className={type.label}>{k}</dt>
-              <dd className="mt-1 text-lg font-semibold">{v}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      <MediaPanel media={spotlight.media} items={spotlight.details} />
     </Section>
   );
 }

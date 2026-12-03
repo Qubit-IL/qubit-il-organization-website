@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Container, layout } from "@/components/ui/primitives";
+import { Section, type } from "@/components/ui/primitives";
 import { site } from "@/config/site";
 
 export const metadata: Metadata = { title: "Privacy policy" };
@@ -10,8 +10,8 @@ export default function PrivacyPage() {
   return (
     <>
       <PageHeader title="Privacy policy" intro="Last updated: November 2026" />
-      <Container className={layout.section}>
-        <div className="prose-site">
+      <Section id="policy">
+        <div className={type.prose}>
           <p>
             This template explains how {site.name} handles personal information. Replace it with a policy reviewed for
             your organization and jurisdiction before launch.
@@ -29,7 +29,7 @@ export default function PrivacyPage() {
             <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>.
           </p>
         </div>
-      </Container>
+      </Section>
     </>
   );
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ProgramLine } from "@/content/programs";
+import { StatusLabel, Tag } from "@/components/ui/blocks";
 import { cx, type } from "@/components/ui/primitives";
 
 /**
@@ -17,7 +18,7 @@ export function ProgramIndex({ lines }: { lines: ProgramLine[] }) {
             href={`#${p.id}`}
             className="group grid items-center gap-x-8 gap-y-4 py-6 lg:grid-cols-[9rem_minmax(0,1fr)] lg:py-5"
           >
-            <span className="font-mono text-sm text-subtle transition-colors group-hover:text-accent">
+            <span className={cx(type.mono, "transition-colors group-hover:text-accent")}>
               |{p.audience}⟩
             </span>
 
@@ -41,15 +42,14 @@ export function ProgramIndex({ lines }: { lines: ProgramLine[] }) {
                 {p.name}
               </span>
               {p.gates.map((g) => (
-                <span key={g} className="relative whitespace-nowrap rounded-card border border-line bg-canvas px-3 py-1.5 text-sm text-muted">
+                <Tag key={g} className="relative bg-canvas">
                   {g}
-                </span>
+                </Tag>
               ))}
               {p.status && (
-                <span className="relative inline-flex items-center gap-2 whitespace-nowrap rounded-card bg-canvas px-2 py-1.5 text-sm font-semibold text-accent">
-                  <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-accent" />
+                <StatusLabel live className="relative rounded-card bg-canvas px-2 py-1.5">
                   {p.status}
-                </span>
+                </StatusLabel>
               )}
               <Meter />
             </span>

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { formatDate, getAllPosts, getPost } from "@/content/news";
-import { Container, Eyebrow, TextLink, cx, layout, type } from "@/components/ui/primitives";
+import { BackLink, Container, layout, type } from "@/components/ui/primitives";
+import { ArticleTitle } from "@/components/ui/blocks";
 import { Media } from "@/components/ui/Media";
 
 export function generateStaticParams() {
@@ -23,11 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/news/[slug]">): P
 export default function PostPage({ params }: PageProps<"/news/[slug]">) {
   return (
     <article>
-      <Container className="pt-14 sm:pt-20">
-        <TextLink href="/news" className="[&>svg]:order-first [&>svg]:rotate-180">
-          All news
-        </TextLink>
-      </Container>
+      <BackLink href="/news">All news</BackLink>
       <Suspense fallback={<PostSkeleton />}>
         <PostContent params={params} />
       </Suspense>
@@ -45,19 +42,13 @@ async function PostContent({ params }: { params: PageProps<"/news/[slug]">["para
   return (
     <>
       <Container className="pb-10 pt-8">
-        <Eyebrow>{post.category}</Eyebrow>
-        <h1 className={cx("mt-3 max-w-4xl", type.h1)}>
-          {post.title}
-        </h1>
-        <p className={cx("mt-5", type.meta)}>
-          {formatDate(post.date)} · {post.author}
-        </p>
+        <ArticleTitle eyebrow={post.category} title={post.title} meta={`${formatDate(post.date)} · ${post.author}`} />
       </Container>
       <Container>
         <Media media={post.media} priority className="aspect-[16/9] sm:aspect-[2.6/1]" sizes="100vw" />
       </Container>
       <Container className={layout.section}>
-        <div className="prose-site mx-auto text-lg">
+        <div className={`${type.prose} mx-auto`}>
           <Body />
         </div>
       </Container>
@@ -71,7 +62,7 @@ function PostSkeleton() {
       <div className="h-3 w-24 rounded bg-surface" />
       <div className="mt-4 h-12 w-3/4 rounded bg-surface" />
       <div className="mt-4 h-4 w-48 rounded bg-surface" />
-      <div className="mt-10 aspect-[2.6/1] rounded-card bg-surface" />
+      <div className="mt-10 aspect-[2.6/1] rounded-media bg-surface" />
     </Container>
   );
 }

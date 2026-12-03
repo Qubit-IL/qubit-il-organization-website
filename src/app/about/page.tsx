@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Media } from "@/components/ui/Media";
 import { LogoGrid } from "@/components/ui/LogoGrid";
-import { Button, ExternalIcon, Section, cx, type } from "@/components/ui/primitives";
+import { Button, ExternalIcon, LinkLabel, Section, cx, externalProps, type } from "@/components/ui/primitives";
+import { MediaPanel, SubSection, cardRoles } from "@/components/ui/blocks";
 import { board, join, leadership, mission, team, type Person } from "@/content/about";
 import { companies, partners } from "@/content/ecosystem";
 
@@ -30,7 +30,7 @@ function Portrait({ person, sizes, className }: { person: Person; sizes: string;
 /** Wraps a person in a LinkedIn link when there is one. */
 function PersonLink({ person, className, children }: { person: Person; className?: string; children: React.ReactNode }) {
   return person.linkedin ? (
-    <a href={person.linkedin} target="_blank" rel="noreferrer" className={cx("group block", className)}>
+    <a href={person.linkedin} {...externalProps(person.linkedin)} className={cx("group block", className)}>
       {children}
     </a>
   ) : (
@@ -47,20 +47,19 @@ function Name({ person, className }: { person: Person; className?: string }) {
   );
 }
 
-/** Large horizontal card for the CEO and chair. */
+/** Large horizontal card for the CEO and chair: a `panel` (two across), portrait on the left. */
 function LeaderCard({ person }: { person: Person }) {
   return (
-    <PersonLink person={person} className="overflow-hidden rounded-media bg-surface">
+    <PersonLink person={person} className={cx("overflow-hidden bg-surface", cardRoles.panel.radius)}>
       <div className="grid min-h-44 grid-cols-[8.5rem_1fr] sm:min-h-56 sm:grid-cols-[14rem_1fr]">
         <Portrait person={person} sizes="(min-width: 640px) 224px, 136px" className="h-full" />
-        <div className="flex flex-col p-6 sm:p-8">
+        <div className={cx("flex flex-col", cardRoles.card.pad, "sm:p-8")}>
           <p className={type.label}>{person.role}</p>
           <p className={cx("mt-1 group-hover:text-accent", type.h3)}>{person.name}</p>
           {person.linkedin && (
-            <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-semibold text-accent">
+            <LinkLabel external className="mt-auto pt-6">
               LinkedIn
-              <ExternalIcon />
-            </span>
+            </LinkLabel>
           )}
         </div>
       </div>
@@ -79,18 +78,6 @@ function PersonCard({ person, sizes }: { person: Person; sizes: string }) {
   );
 }
 
-function Group({ title, intro, children }: { title: string; intro: string; children: React.ReactNode }) {
-  return (
-    <div className="mt-16 border-t border-line pt-10">
-      <div className="mb-8 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-2">
-        <h3 className={type.h3}>{title}</h3>
-        <p className={type.small}>{intro}</p>
-      </div>
-      {children}
-    </div>
-  );
-}
-
 export default function AboutPage() {
   return (
     <>
@@ -102,17 +89,7 @@ export default function AboutPage() {
       />
 
       <Section id="mission" title={mission.title} intro={mission.intro}>
-        <div className="grid gap-6 lg:grid-cols-[7fr_5fr]">
-          <Media media={mission.media} className="aspect-[16/10] lg:aspect-auto lg:min-h-full" sizes="(min-width: 1024px) 60vw, 100vw" />
-          <dl className="grid content-center divide-y divide-line rounded-media bg-surface px-8">
-            {mission.values.map((v) => (
-              <div key={v.title} className="py-7">
-                <dt className={type.h4}>{v.title}</dt>
-                <dd className={cx("mt-2", type.small)}>{v.body}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <MediaPanel media={mission.media} kind="definition" items={mission.values.map((v) => [v.title, v.body] as const)} />
       </Section>
 
       <Section
@@ -126,7 +103,7 @@ export default function AboutPage() {
           ))}
         </div>
 
-        <Group title="Board members" intro="The experienced leaders guiding our vision and strategy.">
+        <SubSection title="Board members" aside="The experienced leaders guiding our vision and strategy." divider>
           <ul className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">
             {board.map((p) => (
               <li key={p.name}>
@@ -134,9 +111,9 @@ export default function AboutPage() {
               </li>
             ))}
           </ul>
-        </Group>
+        </SubSection>
 
-        <Group title="Our team" intro="The people behind the scenes keeping our community thriving.">
+        <SubSection title="Our team" aside="The people behind the scenes keeping our community thriving." divider>
           <ul className="grid grid-cols-3 gap-x-6 gap-y-8 sm:grid-cols-4 lg:grid-cols-8">
             {team.map((p) => (
               <li key={p.name}>
@@ -144,7 +121,7 @@ export default function AboutPage() {
               </li>
             ))}
           </ul>
-        </Group>
+        </SubSection>
       </Section>
 
       <Section

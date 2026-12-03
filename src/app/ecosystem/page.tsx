@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Media, type MediaSpec } from "@/components/ui/Media";
+import type { MediaSpec } from "@/components/ui/Media";
 import { LogoGrid } from "@/components/ui/LogoGrid";
 import { Button, Section, cx, type } from "@/components/ui/primitives";
+import { Card } from "@/components/ui/blocks";
 import { academia, companies, partners } from "@/content/ecosystem";
 
 export const metadata: Metadata = {
@@ -48,13 +49,10 @@ export default function EcosystemPage() {
       >
         <div className="grid gap-6 md:grid-cols-3">
           {areas.map((a) => (
-            <article key={a.id} id={a.id} className="scroll-mt-24 overflow-hidden rounded-card bg-surface">
-              <Media media={a.media} rounded="none" className="aspect-[16/10]" sizes="(min-width: 768px) 33vw, 100vw" />
-              <div className="p-6">
-                <h3 className={type.h3}>{a.title}</h3>
-                <p className={cx("mt-2", type.small)}>{a.body}</p>
-              </div>
-            </article>
+            <Card key={a.id} as="article" id={a.id} media={a.media}>
+              <h3 className={type.h3}>{a.title}</h3>
+              <p className={cx("mt-2", type.small)}>{a.body}</p>
+            </Card>
           ))}
         </div>
       </Section>
