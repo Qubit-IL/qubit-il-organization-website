@@ -5,6 +5,7 @@ import { formatDate, getAllPosts, getPost } from "@/content/news";
 import { BackLink, Container, layout, type } from "@/components/ui/primitives";
 import { ArticleTitle } from "@/components/ui/blocks";
 import { Media } from "@/components/ui/Media";
+import { JsonLd, articleSchema } from "@/lib/structured-data";
 
 export function generateStaticParams() {
   return getAllPosts().map((p) => ({ slug: p.slug }));
@@ -41,6 +42,7 @@ async function PostContent({ params }: { params: PageProps<"/news/[slug]">["para
 
   return (
     <>
+      <JsonLd data={articleSchema(post)} />
       <Container className="pb-10 pt-8">
         <ArticleTitle eyebrow={post.category} title={post.title} meta={`${formatDate(post.date)} · ${post.author}`} />
       </Container>

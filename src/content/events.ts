@@ -466,6 +466,14 @@ export function dateLabel(e: EventItem): string {
 }
 
 /** Long date for the event page, e.g. "Monday, December 14, 2026" or "Sunday, November 2 – Wednesday, November 4, 2026". */
+export const isOnline = (e: EventItem) => /^online/i.test(e.place);
+
+/** Google Maps link for events with a street address. */
+export function directionsUrl(e: EventItem): string | null {
+  if (!e.address || isOnline(e)) return null;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.place}, ${e.address}`)}`;
+}
+
 export function longDate(e: EventItem): string {
   if (!e.date) return "Date to be announced";
   const opts: Intl.DateTimeFormatOptions = { weekday: "long", month: "long", day: "numeric" };

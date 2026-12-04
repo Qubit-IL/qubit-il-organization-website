@@ -5,7 +5,8 @@ import { notFound } from "next/navigation";
 import { DateBlock, EventCard } from "@/components/events/EventCard";
 import { BackLink, Button, Chevron, Container, Section, TextLink, buttonStyles, cx, type } from "@/components/ui/primitives";
 import { ArticleTitle, Facts, StatusLabel, SubSection, cardRoles, type Fact } from "@/components/ui/blocks";
-import { events, getEvent, longDate, relatedEvents, type Block, type EventItem } from "@/content/events";
+import { directionsUrl, events, getEvent, longDate, relatedEvents, type Block, type EventItem } from "@/content/events";
+import { JsonLd, eventSchema } from "@/lib/structured-data";
 import { site } from "@/config/site";
 
 export function generateStaticParams() {
@@ -44,9 +45,12 @@ async function EventContent({ params }: { params: PageProps<"/events/[slug]">["p
   if (event.role) details.push(["Qubit-IL's role", event.role]);
   if (event.kind) details.push(["Format", event.kind]);
   if (event.invite) details.push(["Access", "By invitation"]);
+  const schema = eventSchema(event);
+  const directions = directionsUrl(event);
 
   return (
     <>
+      {schema && <JsonLd data={schema} />}
       <Container className="grid gap-10 pb-16 pt-8 sm:pb-20 lg:grid-cols-[5fr_7fr] lg:gap-16">
         {/* Cover and side details. On phones the aside dissolves (`contents`) so the details can follow the main column. */}
         <aside className="contents lg:sticky lg:top-24 lg:block lg:self-start">
@@ -76,7 +80,12 @@ async function EventContent({ params }: { params: PageProps<"/events/[slug]">["p
 
           <div className="mt-8 space-y-5">
             <InfoRow icon={<DateBlock event={event} />} title={longDate(event)} detail={event.time} />
-            <InfoRow icon={<PinIcon />} title={event.place} detail={event.address} />
+            <InfoRow
+              icon={<PinIcon />}
+              title={event.place}
+              detail={event.address}
+              action={directions && <TextLink href={directions} className="mt-1">Open in Google Maps</TextLink>}
+            />
           </div>
 
           <Registration event={event} />
@@ -116,13 +125,14 @@ async function EventContent({ params }: { params: PageProps<"/events/[slug]">["p
   );
 }
 
-function InfoRow({ icon, title, detail }: { icon: React.ReactNode; title: string; detail?: string }) {
+function InfoRow({ icon, title, detail, action }: { icon: React.ReactNode; title: string; detail?: string; action?: React.ReactNode }) {
   return (
     <div className="flex items-center gap-4">
       {icon}
       <div className="min-w-0">
         <p className="font-semibold text-ink">{title}</p>
         {detail && <p className={type.meta}>{detail}</p>}
+        {action}
       </div>
     </div>
   );
