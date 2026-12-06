@@ -12,21 +12,29 @@ _Avoid_: Super admin, owner
 A Qubit-IL staff member who manages the site's content and handles Submissions, without managing accounts.
 _Avoid_: Moderator, staff user, content manager
 
-**Partner**:
+**Company Rep**:
 A person who represents one or more Companies and posts Jobs on their behalf.
-_Avoid_: Partner user, company user, recruiter
+_Avoid_: Partner (that word means a Company), company user, recruiter
 
 **Author**:
-A person trusted to write Articles under their own name, whether from the community, a trusted outsider, or someone at a Partner's Company.
+A person trusted to write Articles under their own name, whether from the community, a trusted outsider, or someone at a Company Rep's Company.
 _Avoid_: Guest Author, blogger, contributor, writer
 
 **Role**:
-A named bundle of Permissions, such as Admin, Editor, Partner or Author. A person can hold several.
+A named bundle of Permissions, such as Admin, Editor, Company Rep or Author. A person can hold several.
 _Avoid_: User type, group
 
 **Permission**:
 One action a person may take, such as editing Jobs or seeing Leap applications, which reaches either all records or only some, like their own Articles or their Companies' Jobs. A person gets Permissions through their Roles or directly from the Admin.
 _Avoid_: Right, privilege, capability
+
+**Team Member**:
+Someone shown on the About page in the leadership, the board or the team. A Team Member is a card on the site, not an account.
+_Avoid_: Person, staff
+
+**Author profile**:
+The public name, photo, bio and links of one Author, shown with their Articles and kept up to date by that Author.
+_Avoid_: Blogger profile, bio page
 
 **Visitor**:
 Anyone using the public website without an account.
@@ -46,12 +54,23 @@ _Avoid_: Category, section
 A gathering Qubit-IL organizes or takes part in, with its own page.
 
 **Company**:
-An organization listed in the ecosystem directory.
-_Avoid_: Partner company, organization
+An organization listed in the ecosystem directory, whether a business or an academic institution.
+_Avoid_: Organization, org
+
+**Member**:
+A Company that is a member of Qubit-IL.
+
+**Partner**:
+A Company that works with Qubit-IL on its programs or supports it, such as Harel GUTS or Deloitte. A Company can be both a Member and a Partner.
+_Avoid_: Sponsor, partner company
 
 **Job**:
 An open position at a Company, listed on the site.
 _Avoid_: Job posting, opening, vacancy
+
+**Taken down**:
+The state of an Article or Job an Editor removed from the site. Only an Editor or the Admin can put it back; its owner can't.
+_Avoid_: Unpublished, hidden, rejected
 
 ## Inbound
 
