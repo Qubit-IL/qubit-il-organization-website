@@ -16,9 +16,17 @@ _Avoid_: Moderator, staff user, content manager
 A person who represents one or more Companies and posts Jobs on their behalf.
 _Avoid_: Partner user, company user, recruiter
 
-**Guest Author**:
-A person outside Qubit-IL staff who writes Articles under their own name.
-_Avoid_: Blogger, contributor, writer
+**Author**:
+A person trusted to write Articles under their own name, whether from the community, a trusted outsider, or someone at a Partner's Company.
+_Avoid_: Guest Author, blogger, contributor, writer
+
+**Role**:
+A named bundle of Permissions, such as Admin, Editor, Partner or Author. A person can hold several.
+_Avoid_: User type, group
+
+**Permission**:
+One action a person may take, such as editing Jobs or seeing Leap applications, which reaches either all records or only some, like their own Articles or their Companies' Jobs. A person gets Permissions through their Roles or directly from the Admin.
+_Avoid_: Right, privilege, capability
 
 **Visitor**:
 Anyone using the public website without an account.
