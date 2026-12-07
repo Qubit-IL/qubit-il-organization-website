@@ -75,8 +75,24 @@ _Avoid_: Unpublished, hidden, rejected
 ## Inbound
 
 **Submission**:
-Anything a Visitor sends through a form on the site, such as a contact message or a launchpad application.
+Anything a Visitor sends through a form on the site: a Contact message, a Program application or a Company listing request.
 _Avoid_: Inquiry, lead, form entry
+
+**Contact message**:
+A Submission from the contact form, filed under a topic such as Programs, Donations or Press.
+_Avoid_: Contact submission, inquiry
+
+**Program application**:
+A Submission applying to a program such as Leap or Fellows, with a pitch deck attached. Only the Admin and holders of that program's Permission see it.
+_Avoid_: Launchpad submission, application form
+
+**Application window**:
+The period, from an open date to an optional close date, during which a program accepts Program applications.
+_Avoid_: Application period, cycle
+
+**Company listing request**:
+A Submission from a Company asking to be listed in the ecosystem directory. It never publishes anything by itself: an Editor creates the Company.
+_Avoid_: Partner form, company submission
 
 **Acknowledgement**:
 The automatic thank-you email a Visitor receives after sending a Submission.
