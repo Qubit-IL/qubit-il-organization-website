@@ -97,3 +97,9 @@ _Avoid_: Partner form, company submission
 **Acknowledgement**:
 The automatic thank-you email a Visitor receives after sending a Submission.
 _Avoid_: Confirmation, auto-reply
+
+## Admin panel
+
+**Assistant**:
+The AI chat panel beside `/admin`. It acts as the logged-in person, with only that person's Permissions, and every change it makes needs their approval.
+_Avoid_: Bot, copilot, AI agent
