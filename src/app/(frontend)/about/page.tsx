@@ -4,7 +4,9 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { LogoGrid } from "@/components/ui/LogoGrid";
 import { Button, ExternalIcon, LinkLabel, Section, cx, externalProps, type } from "@/components/ui/primitives";
 import { MediaPanel, SubSection, cardRoles } from "@/components/ui/blocks";
-import { board, join, leadership, mission, team, type Person } from "@/content/about";
+import { join, mission } from "@/content/about";
+import { getTeam } from "@/payload/queries/cached";
+import type { TeamCard as Person } from "@/payload/queries/team-members";
 import { companies, partners } from "@/content/ecosystem";
 
 export const metadata: Metadata = {
@@ -17,7 +19,7 @@ function Portrait({ person, sizes, className }: { person: Person; sizes: string;
   return (
     <div className={cx("relative overflow-hidden bg-surface-2", className ?? "aspect-square")}>
       <Image
-        src={person.photo}
+        src={person.photo.url}
         alt=""
         fill
         sizes={sizes}
@@ -54,7 +56,7 @@ function LeaderCard({ person }: { person: Person }) {
       <div className="grid min-h-44 grid-cols-[8.5rem_1fr] sm:min-h-56 sm:grid-cols-[14rem_1fr]">
         <Portrait person={person} sizes="(min-width: 640px) 224px, 136px" className="h-full" />
         <div className={cx("flex flex-col", cardRoles.card.pad, "sm:p-8")}>
-          <p className={type.label}>{person.role}</p>
+          <p className={type.label}>{person.title}</p>
           <p className={cx("mt-1 group-hover:text-accent", type.h3)}>{person.name}</p>
           {person.linkedin && (
             <LinkLabel external className="mt-auto pt-6">
@@ -73,12 +75,13 @@ function PersonCard({ person, sizes }: { person: Person; sizes: string }) {
     <PersonLink person={person}>
       <Portrait person={person} sizes={sizes} className="aspect-square rounded-card" />
       <Name person={person} className={cx("mt-3", type.h4)} />
-      {person.role && <p className={type.meta}>{person.role}</p>}
+      {person.title && <p className={type.meta}>{person.title}</p>}
     </PersonLink>
   );
 }
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { leadership, board, team } = await getTeam();
   return (
     <>
       <PageHeader

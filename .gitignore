@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local browser-automation screenshots and logs
 .playwright-mcp/
+
+# Payload uploads stored on local disk when there is no Blob token
+/.media
