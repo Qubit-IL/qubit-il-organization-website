@@ -1,11 +1,20 @@
 import type { NextConfig } from "next";
 import createMDX from "@next/mdx";
+import { withPayload } from "@payloadcms/next/withPayload";
 import { events } from "./src/content/events";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   pageExtensions: ["js", "jsx", "md", "mdx", "ts", "tsx"],
+  experimental: {
+    // Two root layouts (the site and Payload's /admin), so unmatched URLs need one 404 outside both.
+    globalNotFound: true,
+  },
+  images: {
+    // Images uploaded through Payload live in the public Blob store.
+    remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
+  },
   // Paths from the previous qubit-il.com site, so existing links and bookmarks keep working.
   // Temporary (307) on purpose: some of these sections may return as their own pages.
   async redirects() {
@@ -46,4 +55,4 @@ const nextConfig: NextConfig = {
 
 const withMDX = createMDX({});
 
-export default withMDX(nextConfig);
+export default withPayload(withMDX(nextConfig), { devBundleServerPackages: false });
