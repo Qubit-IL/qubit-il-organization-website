@@ -33,7 +33,7 @@ Someone shown on the About page in the leadership, the board or the team. A Team
 _Avoid_: Person, staff
 
 **Author profile**:
-The public name, photo, bio and links of one Author, shown with their Articles and kept up to date by that Author.
+The public name, photo, bio and links of whoever an Article is credited to, shown with their Articles. It belongs either to an Author, who keeps it up to date, or to no account at all, when Editors publish someone's work in their name, such as a visiting researcher or a former writer.
 _Avoid_: Blogger profile, bio page
 
 **Visitor**:
