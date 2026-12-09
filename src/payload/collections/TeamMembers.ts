@@ -1,4 +1,6 @@
 import type { CollectionConfig } from "payload";
+import { allow, allowOrPublished, hiddenUnless } from "../access/collection-access";
+import { auditDelete, auditPublishing } from "../hooks/audit";
 import { revalidateOnChange } from "../hooks/revalidate";
 
 export const TEAM_MEMBERS_TAG = "team-members";
@@ -9,6 +11,9 @@ export const teamGroups = [
   { label: "Team", value: "team" },
 ] as const;
 
+const publishing = auditPublishing("name");
+const revalidate = revalidateOnChange(TEAM_MEMBERS_TAG);
+
 /** Someone shown on the About page. A card on the site, not an account. */
 export const TeamMembers: CollectionConfig = {
   slug: "team-members",
@@ -16,16 +21,19 @@ export const TeamMembers: CollectionConfig = {
   admin: {
     useAsTitle: "name",
     defaultColumns: ["name", "group", "title", "order", "_status"],
+    hidden: hiddenUnless("team-members.update"),
   },
   defaultSort: "order",
   // Draft / Published. No autosave: Publish puts changes live.
   versions: { drafts: true },
   access: {
-    // Visitors see only published Team Members. Real Permissions arrive with the Permissions ticket.
-    read: ({ req }) => (req.user ? true : { _status: { equals: "published" } }),
-    create: ({ req }) => Boolean(req.user),
-    update: ({ req }) => Boolean(req.user),
-    delete: ({ req }) => Boolean(req.user),
+    // Everyone sees published Team Members; drafts only with the Permission.
+    read: allowOrPublished("team-members.read"),
+    // Version history holds drafts, so it needs the Permission (Payload would let any logged-in person in).
+    readVersions: allow("team-members.read"),
+    create: allow("team-members.create"),
+    update: allow("team-members.update"),
+    delete: allow("team-members.delete"),
   },
   fields: [
     { name: "name", type: "text", required: true },
@@ -54,5 +62,9 @@ export const TeamMembers: CollectionConfig = {
       admin: { position: "sidebar", description: "Lower comes first within its group." },
     },
   ],
-  hooks: revalidateOnChange(TEAM_MEMBERS_TAG),
+  hooks: {
+    beforeChange: [...publishing.beforeChange],
+    afterChange: [...publishing.afterChange, ...revalidate.afterChange],
+    afterDelete: [auditDelete("name"), ...revalidate.afterDelete],
+  },
 };

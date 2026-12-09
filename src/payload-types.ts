@@ -70,6 +70,7 @@ export interface Config {
     users: User;
     media: Media;
     'team-members': TeamMember;
+    'audit-log': AuditLog;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -80,6 +81,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'team-members': TeamMembersSelect<false> | TeamMembersSelect<true>;
+    'audit-log': AuditLogSelect<false> | AuditLogSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -125,6 +127,37 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: number;
+  /**
+   * A person can hold several Roles.
+   */
+  roles?: ('admin' | 'editor' | 'companyRep' | 'author')[] | null;
+  /**
+   * One-off Permissions on top of the Roles.
+   */
+  permissions?:
+    | (
+        | 'team-members.read:all'
+        | 'team-members.create:all'
+        | 'team-members.update:all'
+        | 'team-members.delete:all'
+        | 'media.create:all'
+        | 'media.update:all'
+        | 'media.delete:all'
+        | 'media.uploadSvg:all'
+        | 'users.read:own'
+        | 'users.update:own'
+        | 'users.read:all'
+        | 'users.create:all'
+        | 'users.update:all'
+        | 'users.delete:all'
+        | 'users.manageAccess:all'
+        | 'audit-log.read:all'
+      )[]
+    | null;
+  /**
+   * Logs the person out at once and stops them logging in. Their content stays on the site.
+   */
+  turnedOff?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -219,6 +252,38 @@ export interface TeamMember {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-log".
+ */
+export interface AuditLog {
+  id: number;
+  action: 'published' | 'unpublished' | 'deleted' | 'accessChanged';
+  summary: string;
+  collection: string;
+  recordId: string;
+  recordTitle?: string | null;
+  person?: (number | null) | User;
+  /**
+   * Empty for system tasks.
+   */
+  personEmail?: string | null;
+  viaAssistant?: boolean | null;
+  /**
+   * Before and after, for access changes.
+   */
+  changes?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -252,6 +317,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'team-members';
         value: number | TeamMember;
+      } | null)
+    | ({
+        relationTo: 'audit-log';
+        value: number | AuditLog;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -300,6 +369,9 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  roles?: T;
+  permissions?: T;
+  turnedOff?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -386,6 +458,23 @@ export interface TeamMembersSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "audit-log_select".
+ */
+export interface AuditLogSelect<T extends boolean = true> {
+  action?: T;
+  summary?: T;
+  collection?: T;
+  recordId?: T;
+  recordTitle?: T;
+  person?: T;
+  personEmail?: T;
+  viaAssistant?: T;
+  changes?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -1,0 +1,97 @@
+/**
+ * Permissions and Roles, defined in code (ADR 0001). Who holds which Roles and direct Permissions lives on
+ * each account in the database; what a Role means lives here.
+ *
+ * A Permission is one action plus a reach, written `<action>:<reach>`, such as `team-members.update:all`
+ * or `users.read:own`. A Role is a named bundle of Permissions.
+ */
+
+/** Programs that take Program applications. The `program:<id>` reach names one of them. */
+export const programs = [
+  { id: "leap", label: "Leap" },
+  { id: "fellows", label: "Fellows" },
+] as const;
+export type ProgramId = (typeof programs)[number]["id"];
+
+/** How far a Permission reaches: every record, the person's own, their linked Companies', or one program's. */
+export type Reach = "all" | "own" | "linkedCompanies" | `program:${ProgramId}`;
+
+/** Every action someone can be allowed, as `<collection>.<action>`. Later tickets add theirs here. */
+export const actions = [
+  "team-members.read",
+  "team-members.create",
+  "team-members.update",
+  "team-members.delete",
+  "media.create",
+  "media.update",
+  "media.delete",
+  "media.uploadSvg",
+  "users.read",
+  "users.create",
+  "users.update",
+  "users.delete",
+  "users.manageAccess",
+  "audit-log.read",
+] as const;
+export type Action = (typeof actions)[number];
+
+export type Permission = `${Action}:${Reach}`;
+
+/** Every Permission there is, with the label the Admin sees when giving one directly. */
+export const permissions = {
+  "team-members.read:all": "Team Members: see drafts",
+  "team-members.create:all": "Team Members: create",
+  "team-members.update:all": "Team Members: edit and publish",
+  "team-members.delete:all": "Team Members: delete",
+  "media.create:all": "Images: upload",
+  "media.update:all": "Images: edit any",
+  "media.delete:all": "Images: delete any",
+  "media.uploadSvg:all": "Images: upload SVG",
+  "users.read:own": "Accounts: see own",
+  "users.update:own": "Accounts: edit own (email, password)",
+  "users.read:all": "Accounts: see all",
+  "users.create:all": "Accounts: create",
+  "users.update:all": "Accounts: edit any",
+  "users.delete:all": "Accounts: delete",
+  "users.manageAccess:all": "Accounts: change Roles, direct Permissions and Turned off",
+  "audit-log.read:all": "Audit log: read",
+} as const satisfies Partial<Record<Permission, string>>;
+export type DefinedPermission = keyof typeof permissions;
+
+const allPermissions = Object.keys(permissions) as DefinedPermission[];
+
+const ownAccount: DefinedPermission[] = ["users.read:own", "users.update:own"];
+
+/** The four Roles. A person can hold several; their Permissions add up. */
+export const roles = {
+  admin: { label: "Admin", permissions: allPermissions },
+  editor: {
+    label: "Editor",
+    permissions: [
+      ...ownAccount,
+      "team-members.read:all",
+      "team-members.create:all",
+      "team-members.update:all",
+      "team-members.delete:all",
+      "media.create:all",
+      "media.update:all",
+      "media.delete:all",
+      "media.uploadSvg:all",
+    ],
+  },
+  companyRep: { label: "Company Rep", permissions: [...ownAccount] },
+  author: { label: "Author", permissions: [...ownAccount] },
+} as const satisfies Record<string, { label: string; permissions: readonly DefinedPermission[] }>;
+export type RoleId = keyof typeof roles;
+
+/**
+ * For reaches narrower than "all": which field of a record ties it to the person (`own`), to a Company
+ * (`linkedCompanies`) or to a program (`program:<id>`). A collection must be listed here before any
+ * Permission with that reach can be checked against it.
+ */
+export const reachFields: Partial<Record<string, Partial<Record<"own" | "linkedCompanies" | "program", string>>>> = {
+  users: { own: "id" },
+};
+
+export const roleOptions = Object.entries(roles).map(([value, r]) => ({ value, label: r.label }));
+export const permissionOptions = Object.entries(permissions).map(([value, label]) => ({ value, label }));
