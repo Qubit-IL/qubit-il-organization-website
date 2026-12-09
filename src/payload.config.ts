@@ -8,6 +8,7 @@ import sharp from "sharp";
 import { Users } from "./payload/collections/Users";
 import { Media } from "./payload/collections/Media";
 import { TeamMembers } from "./payload/collections/TeamMembers";
+import { AuditLog } from "./payload/collections/AuditLog";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -16,7 +17,7 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
   },
-  collections: [Users, Media, TeamMembers],
+  collections: [Users, Media, TeamMembers, AuditLog],
   secret: process.env.PAYLOAD_SECRET || "",
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
   db: postgresAdapter({

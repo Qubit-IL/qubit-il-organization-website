@@ -1,6 +1,9 @@
 import path from "path";
 import { fileURLToPath } from "url";
 import { APIError, type CollectionConfig } from "payload";
+import { allow, hiddenUnless } from "../access/collection-access";
+import { can, type Person } from "../access/can";
+import { auditDelete } from "../hooks/audit";
 import { revalidateOnChange } from "../hooks/revalidate";
 import { TEAM_MEMBERS_TAG } from "./TeamMembers";
 
@@ -9,20 +12,36 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 export const MAX_IMAGE_WIDTH = 2560;
 
-/** Site images, stored in the public Blob store. SVG (staff only) arrives with the Permissions ticket. */
+const revalidate = revalidateOnChange(TEAM_MEMBERS_TAG);
+
+/**
+ * Whether a file is an SVG, by its type or its content. Payload already replaces a declared type with the
+ * one it detects from the content; reading the content here as well keeps that from being the only guard.
+ */
+function isSvg(file: { mimetype?: string; data?: Buffer }) {
+  if (file.mimetype === "image/svg+xml") return true;
+  return Boolean(file.data && /<svg[\s>]/i.test(file.data.subarray(0, 4096).toString("utf8")));
+}
+
+/**
+ * Site images, stored in the public Blob store. SVG can carry scripts, so only people with the
+ * "upload SVG" Permission (the Admin and Editors) may upload one.
+ */
 export const Media: CollectionConfig = {
   slug: "media",
+  admin: { hidden: hiddenUnless("media.create") },
   access: {
+    // Site images are public.
     read: () => true,
-    create: ({ req }) => Boolean(req.user),
-    update: ({ req }) => Boolean(req.user),
-    delete: ({ req }) => Boolean(req.user),
+    create: allow("media.create"),
+    update: allow("media.update"),
+    delete: allow("media.delete"),
   },
   fields: [{ name: "alt", type: "text", admin: { description: "Describe the image for screen readers. Optional." } }],
   upload: {
     // Used only when there's no Blob token (tests, local runs without Blob).
     staticDir: path.resolve(dirname, "../../../.media"),
-    mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/avif"],
+    mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/avif", "image/svg+xml"],
     // The original is kept at most 2560 px wide.
     resizeOptions: { width: MAX_IMAGE_WIDTH, withoutEnlargement: true },
     // Web-sized copies. Only sizes smaller than the original are made.
@@ -36,9 +55,16 @@ export const Media: CollectionConfig = {
   hooks: {
     // Pages that show images refresh when one is replaced, re-described or deleted.
     // Add each new content type's tag here as it starts using Media.
-    ...revalidateOnChange(TEAM_MEMBERS_TAG),
+    afterChange: revalidate.afterChange,
+    afterDelete: [auditDelete("filename"), ...revalidate.afterDelete],
     beforeChange: [
       ({ data, req }) => {
+        // Only when a new file arrives: editing an existing SVG's alt text isn't an upload.
+        // Checked for every person; system tasks (seeds, the import) run without one and may upload SVG logos.
+        // Visitors never reach this, because they can't create images at all.
+        if (req.file && isSvg(req.file) && req.user && can(req.user as Person, "media.uploadSvg") !== true) {
+          throw new APIError("SVG images can only be uploaded by the Admin and Editors.", 403, null, true);
+        }
         // The size as uploaded, before any shrinking. Client uploads to Blob skip the server's request limit,
         // so the 10 MB cap is checked here for every path.
         const size = req.file?.size ?? data.filesize;
