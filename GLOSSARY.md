@@ -100,6 +100,22 @@ _Avoid_: Confirmation, auto-reply
 
 ## Admin panel
 
+**Account**:
+What a person logs in to `/admin` with: an email, a password they chose, and the Roles and Permissions the Admin gave them. Nobody signs up; the Admin creates every account.
+_Avoid_: User (in prose), login, profile
+
+**Invite**:
+The email a new account gets, with a link to set its password that works for 7 days. The Admin can send it again, which ends the old link.
+_Avoid_: Welcome email, activation, sign-up link
+
+**Authenticator code**:
+The six-digit code from an app such as Google Authenticator that the Admin and Editors enter after their password, as does anyone holding a direct Permission beyond their own account. Everyone else logs in with the password alone.
+_Avoid_: 2FA, OTP, TOTP (in prose), token
+
+**Turned off**:
+The state of an account whose person can no longer log in, logged out at once. Their content stays on the site. Unlike deleting, it can be undone.
+_Avoid_: Disabled, deactivated, suspended, banned
+
 **Assistant**:
 The AI chat panel beside `/admin`. It acts as the logged-in person, with only that person's Permissions, and every change it makes needs their approval.
 _Avoid_: Bot, copilot, AI agent

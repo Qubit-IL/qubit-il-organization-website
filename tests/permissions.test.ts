@@ -5,7 +5,7 @@ import { actAs } from "@/payload/access/act-as";
 import type { User } from "@/payload-types";
 import * as permissionsMigration from "@/payload/migrations/20261209_062554_permissions";
 import { getTestPayload } from "./helpers/payload";
-import { createPerson, load, logIn, whoIs } from "./helpers/people";
+import { createPerson, load, logIn, logInWithCode, whoIs } from "./helpers/people";
 
 let payload: Payload;
 let admin: User;
@@ -78,7 +78,7 @@ describe("Accounts", () => {
 
   it("keeps Roles out of the login token, so removing one works on the person's next request", async () => {
     const person = await createPerson(payload, { roles: ["editor"] });
-    const token = await logIn(payload, person);
+    const token = await logInWithCode(payload, person);
     const claims = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString());
     expect(claims).not.toHaveProperty("roles");
     expect(claims).not.toHaveProperty("permissions");
@@ -241,7 +241,7 @@ describe("Audit log", () => {
 describe("Turning an account off", () => {
   it("logs the person out at once, stops them logging in, and keeps what they made", async () => {
     const person = await createPerson(payload, { roles: ["editor"] });
-    const token = await logIn(payload, person);
+    const token = await logInWithCode(payload, person);
     const made = await actAs(payload, (await whoIs(payload, token))!).create({ collection: "team-members", data: member("Made before leaving") });
 
     await actAs(payload, await load(payload, admin)).update({ collection: "users", id: person.id, data: { turnedOff: true } });

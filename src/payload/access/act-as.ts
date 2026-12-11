@@ -26,6 +26,9 @@ export type ActingUser = NonNullable<Parameters<Payload["find"]>[0]["user"]>;
  * Calling `payload.find()` and friends directly skips every access check. That's allowed only for public
  * reads of published records and for system tasks (the scheduler, the import, public form saves).
  *
+ * Pass the user exactly as the request authenticated them (`req.user`, `payload.auth()`): it records how
+ * they logged in, and an Admin or Editor who hasn't entered their authenticator code may do nothing else.
+ *
  * `viaAssistant` marks the audit entries these calls write as made through the Assistant.
  */
 export function actAs(payload: Payload, user: ActingUser, options: { viaAssistant?: boolean } = {}): ActingAs {

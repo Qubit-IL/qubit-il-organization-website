@@ -46,6 +46,9 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: {
       "*.css": {
+        // Our own stylesheets only. Re-labelling a package's `*.module.css` as plain CSS strips its
+        // scoped class names (payload-totp's setup and code screens rendered unstyled).
+        condition: { not: "foreign" },
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },

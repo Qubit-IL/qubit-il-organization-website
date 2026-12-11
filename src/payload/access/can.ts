@@ -1,5 +1,5 @@
 import type { Where } from "payload";
-import { type Action, permissions, reachFields, roles, type RoleId } from "./permissions";
+import { type Action, ownAccount, permissions, reachFields, roles, type RoleId } from "./permissions";
 
 /** What `can()` needs of a person: their account as loaded fresh from the database on this request. */
 export type Person = {
@@ -9,14 +9,42 @@ export type Person = {
   /** Ids (or loaded records) of the Companies a Company Rep is linked to. Arrives with the Companies ticket. */
   companies?: readonly (number | string | { id: number | string })[] | null;
   turnedOff?: boolean | null;
+  /** Whether the person has set up an authenticator app (payload-totp's `hasTotp`, read with their account). */
+  hasTotp?: boolean | null;
+  /** How this request logged in: `totp` once a code was entered this session (set by Payload on `req.user`). */
+  _strategy?: string;
 };
+
+/**
+ * Whether the person must log in with a code from an authenticator app: one of their Roles asks for it, or
+ * they hold a direct Permission beyond their own account (power given outside a Role is protected the same).
+ */
+export function needsMfa(person: Person): boolean {
+  if ((person.roles ?? []).some((role) => roles[role as RoleId]?.mfa)) return true;
+  return (person.permissions ?? []).some((p) => p in permissions && !(ownAccount as readonly string[]).includes(p));
+}
+
+/**
+ * What the person still owes before they can act on this login: `setup` (their Role needs an authenticator
+ * app and they have none yet), `code` (they set one up but haven't entered a code this session), or nothing.
+ * API keys skip codes, as payload-totp does.
+ */
+export function owedCode(person: Person): "setup" | "code" | null {
+  if (person._strategy === "totp" || person._strategy === "api-key") return null;
+  if (person.hasTotp) return "code";
+  return needsMfa(person) ? "setup" : null;
+}
+
+/** All a person can do while they owe a code: read their own account, which the setup and code screens need. */
+const whileOwingCode: readonly string[] = ["users.read:own"];
 
 type Rec = Record<string, unknown>;
 
 /** The reaches this person has for one action, from their Roles and their direct Permissions. */
 function reachesFor(person: Person, action: Action): string[] {
-  const held = new Set<string>(person.permissions ?? []);
-  for (const role of person.roles ?? []) {
+  const owes = owedCode(person) !== null;
+  const held = new Set<string>(owes ? whileOwingCode : (person.permissions ?? []));
+  for (const role of owes ? [] : (person.roles ?? [])) {
     for (const p of roles[role as RoleId]?.permissions ?? []) held.add(p);
   }
   const prefix = `${action}:`;
@@ -66,7 +94,8 @@ function reachCovers(person: Person, collection: string, reach: string, record: 
  * - Without one: `true` (every record), `false` (none), or a query limiting which records they reach,
  *   which Payload applies to lists so people see only what they may touch.
  *
- * Nobody (no person, or a turned-off account) can do anything.
+ * Nobody (no person, or a turned-off account) can do anything. Someone who owes a code from their
+ * authenticator app (see `owedCode`) can only read their own account until they enter it.
  */
 export function can(person: Person | null | undefined, action: Action, record: Rec): boolean;
 export function can(person: Person | null | undefined, action: Action): boolean | Where;
@@ -81,7 +110,10 @@ export function can(person: Person | null | undefined, action: Action, record?: 
   return queries.length === 1 ? queries[0] : { or: queries };
 }
 
-/** Whether a person may open `/admin` at all: an active account holding some Role or direct Permission. */
+/**
+ * Whether a person may open `/admin` at all: an active account holding some Role or direct Permission.
+ * Owing a code doesn't matter here: the setup and code screens live inside `/admin`.
+ */
 export function canUseAdmin(person: Person | null | undefined): boolean {
   return Boolean(person && !person.turnedOff && ((person.roles?.length ?? 0) > 0 || (person.permissions?.length ?? 0) > 0));
 }
