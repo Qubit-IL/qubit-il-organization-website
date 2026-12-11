@@ -4,6 +4,7 @@ import config from '@payload-config'
 import '@payloadcms/next/css'
 import type { ServerFunctionClient } from 'payload'
 import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
+import { connection } from 'next/server'
 import React from 'react'
 
 import { importMap } from './admin/importMap.js'
@@ -26,10 +27,16 @@ const serverFunction: ServerFunctionClient = async function (args) {
   })
 }
 
-const Layout = ({ children }: Args) => (
-  <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
-    {children}
-  </RootLayout>
-)
+// Edited by us: wait for the request before Payload's login check, which reads the clock (login expiry,
+// the authenticator-code cookie). Read during a prerender, the clock makes Next log "unstable value
+// `Date.now()` while prerendering" on every /admin load (issue #42). Re-apply if Payload regenerates this.
+const Layout = async ({ children }: Args) => {
+  await connection()
+  return (
+    <RootLayout config={config} importMap={importMap} serverFunction={serverFunction}>
+      {children}
+    </RootLayout>
+  )
+}
 
 export default Layout

@@ -1,6 +1,7 @@
 import { APIError, type CollectionConfig } from "payload";
 import { allow, allowField } from "../access/collection-access";
-import { canUseAdmin, type Person } from "../access/can";
+import { can, canUseAdmin, type Person } from "../access/can";
+import { resetEmail, sendInvite, unusablePassword } from "../accounts/emails";
 import { permissionOptions, roleOptions } from "../access/permissions";
 import { auditDelete, writeAudit } from "../hooks/audit";
 
@@ -15,14 +16,27 @@ const sameList = (a: unknown, b: unknown) =>
  *
  * None of these fields is saved to the login token (no `saveToJWT`): Payload reloads the account from the
  * database on every request, so a removed Role stops working on the person's next request.
- * Invites and MFA arrive with the Accounts ticket; Company links with the Companies ticket.
+ *
+ * Nobody signs up: the Admin creates each account, and the person gets an invite to set their own password.
+ * Codes from an authenticator app (payload-totp, set up in payload.config.ts) are required by Role: see
+ * `mfa` in `access/permissions.ts`. Company links arrive with the Companies ticket.
  */
 export const Users: CollectionConfig = {
   slug: "users",
   labels: { singular: "Account", plural: "Accounts" },
-  admin: { useAsTitle: "email", defaultColumns: ["email", "roles", "turnedOff"] },
-  // Sessions (Payload's default) let turning an account off end its logins at once.
-  auth: { useSessions: true },
+  admin: {
+    useAsTitle: "email",
+    defaultColumns: ["email", "name", "roles", "turnedOff"],
+  },
+  auth: {
+    // Sessions (Payload's default) let turning an account off end its logins at once.
+    useSessions: true,
+    // Logins last 7 days.
+    tokenExpiration: 7 * 24 * 60 * 60,
+    // No lockout after wrong passwords (Payload's default is 5 tries), and so none after wrong codes either.
+    maxLoginAttempts: 0,
+    forgotPassword: { generateEmailSubject: resetEmail.subject, generateEmailHTML: resetEmail.html },
+  },
   access: {
     admin: ({ req }) => canUseAdmin(req.user as Person | null),
     read: allow("users.read"),
@@ -32,7 +46,39 @@ export const Users: CollectionConfig = {
     // Payload would let any logged-in person unlock any account.
     unlock: allow("users.manageAccess"),
   },
+  endpoints: [
+    {
+      // "Send invite again" on an account: a fresh 7-day link; the old one stops working.
+      path: "/:id/invite",
+      method: "post",
+      handler: async (req) => {
+        if (can(req.user as Person | null, "users.create") !== true) {
+          return Response.json({ message: "Only the Admin can send invites." }, { status: 403 });
+        }
+        const user = await req.payload.findByID({ collection: "users", id: String(req.routeParams?.id), req });
+        if (user.turnedOff) {
+          return Response.json({ message: "This account is turned off. Turn it back on first." }, { status: 400 });
+        }
+        if (String(user.id) === String(req.user?.id)) {
+          return Response.json({ message: "Use \"Forgot password?\" for your own account." }, { status: 400 });
+        }
+        try {
+          await sendInvite(req, user);
+        } catch (err) {
+          req.payload.logger.error({ err, msg: `The invite to ${user.email} wasn't sent.` });
+          return Response.json({ message: "The invite wasn't sent. Try again later." }, { status: 502 });
+        }
+        return Response.json({ message: `Invite sent to ${user.email}.` });
+      },
+    },
+  ],
   fields: [
+    {
+      name: "invite",
+      type: "ui",
+      admin: { components: { Field: "/payload/admin/AccountInvite#AccountInvite" } },
+    },
+    { name: "name", type: "text" },
     {
       name: "roles",
       type: "select",
@@ -63,6 +109,18 @@ export const Users: CollectionConfig = {
     },
   ],
   hooks: {
+    beforeOperation: [
+      ({ args, operation, req }) => {
+        // An account created by a logged-in person (in practice the Admin, in /admin or through actAs) gets
+        // an invite and a password nobody knows, whatever was sent. Accounts the system creates with no
+        // person (the first one, imports, seeds) keep the password they were given.
+        if (operation === "create" && req.user) {
+          args.data = { ...args.data, password: unusablePassword() };
+          req.context.sendInvite = true;
+        }
+        return args;
+      },
+    ],
     beforeLogin: [
       ({ user }) => {
         if (user.turnedOff) throw new APIError("This account is turned off.", 401, null, true);
@@ -106,6 +164,19 @@ export const Users: CollectionConfig = {
             titleField: "email",
             changes: { before: operation === "create" ? null : pick(previousDoc), after: pick(doc) },
           });
+        }
+        return doc;
+      },
+      // Last, so nothing after it can undo the account once the email is out. A failed email doesn't undo
+      // the account either: it's logged, and the Admin can use "Send invite again".
+      async ({ doc, operation, req }) => {
+        if (operation === "create" && req.context.sendInvite) {
+          req.context.sendInvite = false;
+          try {
+            await sendInvite(req, doc);
+          } catch (err) {
+            req.payload.logger.error({ err, msg: `The invite to ${doc.email} wasn't sent.` });
+          }
         }
         return doc;
       },

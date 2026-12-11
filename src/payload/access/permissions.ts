@@ -60,13 +60,17 @@ export type DefinedPermission = keyof typeof permissions;
 
 const allPermissions = Object.keys(permissions) as DefinedPermission[];
 
-const ownAccount: DefinedPermission[] = ["users.read:own", "users.update:own"];
+export const ownAccount: readonly DefinedPermission[] = ["users.read:own", "users.update:own"];
 
-/** The four Roles. A person can hold several; their Permissions add up. */
+/**
+ * The four Roles. A person can hold several; their Permissions add up.
+ * `mfa`: holding the Role means logging in with a code from an authenticator app as well as the password.
+ */
 export const roles = {
-  admin: { label: "Admin", permissions: allPermissions },
+  admin: { label: "Admin", mfa: true, permissions: allPermissions },
   editor: {
     label: "Editor",
+    mfa: true,
     permissions: [
       ...ownAccount,
       "team-members.read:all",
@@ -79,9 +83,9 @@ export const roles = {
       "media.uploadSvg:all",
     ],
   },
-  companyRep: { label: "Company Rep", permissions: [...ownAccount] },
-  author: { label: "Author", permissions: [...ownAccount] },
-} as const satisfies Record<string, { label: string; permissions: readonly DefinedPermission[] }>;
+  companyRep: { label: "Company Rep", mfa: false, permissions: [...ownAccount] },
+  author: { label: "Author", mfa: false, permissions: [...ownAccount] },
+} as const satisfies Record<string, { label: string; mfa: boolean; permissions: readonly DefinedPermission[] }>;
 export type RoleId = keyof typeof roles;
 
 /**

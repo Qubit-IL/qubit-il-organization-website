@@ -3,25 +3,54 @@ import { fileURLToPath } from "url";
 import { buildConfig } from "payload";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
+import { resendAdapter } from "@payloadcms/email-resend";
+import { payloadTotp } from "payload-totp";
 import sharp from "sharp";
 
 import { Users } from "./payload/collections/Users";
 import { Media } from "./payload/collections/Media";
 import { TeamMembers } from "./payload/collections/TeamMembers";
 import { AuditLog } from "./payload/collections/AuditLog";
+import { MAIL_FROM_ADDRESS, MAIL_FROM_NAME } from "./payload/accounts/emails";
+import { terminalEmailAdapter } from "./payload/accounts/terminal-email";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
+
+/**
+ * Neon's database addresses say `sslmode=require`. The Postgres client already treats that as
+ * `verify-full` (checks the server's certificate) and warns on every start that this will change in its
+ * next major version. Saying `verify-full` outright keeps today's behaviour and the warning away.
+ */
+const databaseUrl = process.env.DATABASE_URL?.replace(/([?&]sslmode=)(prefer|require|verify-ca)(?=&|$)/, "$1verify-full");
 
 export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
+    components: {
+      // Sends an Admin or Editor without an authenticator app to set one up (payload-totp's screen).
+      providers: ["/payload/admin/MfaSetupGate#MfaSetupGate"],
+    },
   },
   collections: [Users, Media, TeamMembers, AuditLog],
+  i18n: {
+    translations: {
+      // The reset screen serves both an invite and "Forgot password?", so its heading, button and tab title
+      // say neither. This key is used only on that screen.
+      en: { authentication: { resetPassword: "Set your password" } },
+    },
+  },
   secret: process.env.PAYLOAD_SECRET || "",
+  // Invites and password resets through Resend. Without a key: on a laptop each email is printed in full in
+  // the terminal; on Vercel, Payload's fallback logs only the address and subject (no links in the logs).
+  email: process.env.RESEND_API_KEY
+    ? resendAdapter({ apiKey: process.env.RESEND_API_KEY, defaultFromAddress: MAIL_FROM_ADDRESS, defaultFromName: MAIL_FROM_NAME })
+    : process.env.VERCEL
+      ? undefined
+      : terminalEmailAdapter,
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
   db: postgresAdapter({
-    pool: { connectionString: process.env.DATABASE_URL },
+    pool: { connectionString: databaseUrl },
     migrationDir: path.resolve(dirname, "payload/migrations"),
     // Schema changes only ever go through migrations: `npm run migrate:create`, applied by `payload migrate`
     // before `next dev` and `next build`. No dev-mode push, so the dev branch never drifts from the migrations.
@@ -39,6 +68,14 @@ export default buildConfig({
       clientUploads: true,
       // Same schema with or without a token, so migrations match every environment.
       alwaysInsertFields: true,
+    }),
+    // Codes from an authenticator app. Must stay last: it adds to every collection.
+    payloadTotp({
+      collection: "users",
+      // Its wrapper would refuse every logged-out request, breaking public pages. Instead `can()` refuses
+      // everything but the person's own account while they owe a code, and only some Roles need one.
+      disableAccessWrapper: true,
+      totp: { issuer: "Qubit-IL" },
     }),
   ],
 });
