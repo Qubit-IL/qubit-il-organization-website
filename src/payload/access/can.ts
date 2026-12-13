@@ -1,9 +1,12 @@
 import type { Where } from "payload";
+import { adminOpenTo } from "./allowlist";
 import { type Action, ownAccount, permissions, reachFields, roles, type RoleId } from "./permissions";
 
 /** What `can()` needs of a person: their account as loaded fresh from the database on this request. */
 export type Person = {
   id: number | string;
+  /** Checked against `ADMIN_ALLOWED_EMAILS` (see `allowlist.ts`) while /admin is closed to most people. */
+  email?: string | null;
   roles?: readonly string[] | null;
   permissions?: readonly string[] | null;
   /** Ids (or loaded records) of the Companies a Company Rep is linked to. Arrives with the Companies ticket. */
@@ -87,6 +90,11 @@ function reachCovers(person: Person, collection: string, reach: string, record: 
   throw new Error(`Unknown reach "${reach}"`);
 }
 
+/** An account that may act at all: not turned off, and allowed while /admin is closed (`allowlist.ts`). */
+function active(person: Person | null | undefined): person is Person {
+  return Boolean(person && !person.turnedOff && adminOpenTo(person.email));
+}
+
 /**
  * The one permission check. Every access function and save hook asks this, never a Role directly.
  *
@@ -94,13 +102,13 @@ function reachCovers(person: Person, collection: string, reach: string, record: 
  * - Without one: `true` (every record), `false` (none), or a query limiting which records they reach,
  *   which Payload applies to lists so people see only what they may touch.
  *
- * Nobody (no person, or a turned-off account) can do anything. Someone who owes a code from their
+ * Nobody (no person, a turned-off account, or an account left off `ADMIN_ALLOWED_EMAILS`) can do anything. Someone who owes a code from their
  * authenticator app (see `owedCode`) can only read their own account until they enter it.
  */
 export function can(person: Person | null | undefined, action: Action, record: Rec): boolean;
 export function can(person: Person | null | undefined, action: Action): boolean | Where;
 export function can(person: Person | null | undefined, action: Action, record?: Rec): boolean | Where {
-  if (!person || person.turnedOff) return false;
+  if (!active(person)) return false;
   const reaches = reachesFor(person, action);
   if (reaches.includes("all")) return true;
   if (reaches.length === 0) return false;
@@ -115,5 +123,5 @@ export function can(person: Person | null | undefined, action: Action, record?: 
  * Owing a code doesn't matter here: the setup and code screens live inside `/admin`.
  */
 export function canUseAdmin(person: Person | null | undefined): boolean {
-  return Boolean(person && !person.turnedOff && ((person.roles?.length ?? 0) > 0 || (person.permissions?.length ?? 0) > 0));
+  return Boolean(active(person) && ((person.roles?.length ?? 0) > 0 || (person.permissions?.length ?? 0) > 0));
 }
