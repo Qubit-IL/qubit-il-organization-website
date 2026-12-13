@@ -46,6 +46,28 @@ const gallery = (slug: string, count: number) =>
 
 export const events: EventItem[] = [
   {
+    slug: "quantumnow-2027",
+    title: "QuantumNOW 2027",
+    subtitle: "In collaboration with Qubit-IL, alongside Cybertech Global Tel Aviv 2027",
+    date: "2027-01-25",
+    time: "09:00–18:00",
+    place: "Expo Tel Aviv, Pavilion 2",
+    kind: "Conference",
+    role: "Partner",
+    image: img("2027-01-25-quantumnow", 1600, 900),
+    body: "A one-day international quantum conference at Expo Tel Aviv, in collaboration with Qubit-IL and alongside Cybertech Global Tel Aviv 2027.",
+    about: [
+      "QuantumNOW 2027 is an international conference on quantum technologies, organized by Cybertech Global and held in collaboration with Qubit-IL. It takes place alongside Cybertech Global Tel Aviv 2027.",
+      "For one day, researchers, technology leaders, policymakers, investors, startups and enterprise decision-makers meet in Tel Aviv to look at the latest advances in quantum and at how they are being used.",
+      "The programme covers real-world quantum applications, enterprise adoption, quantum computing and AI, quantum-safe cybersecurity, quantum infrastructure, geopolitics, government policy and regulation, investment trends, startup innovation and national quantum ecosystems.",
+      "Registration is subject to approval: a place is confirmed only once the conference team sends an official confirmation.",
+    ],
+    register: "https://reg.eventact.com/form?Event=ipJgAAA&c=imgE&Form=iSqEAAA&=&Account=iAA&hc=&login=419974375168",
+    links: [{ label: "Conference website", href: "https://www.quantumnowcon.com/" }],
+    upcoming: true,
+    legacyId: "4a2c95ce-c8d4-4de7-a4fb-f3a7679cbfff",
+  },
+  {
     slug: "golden-qubit-2026",
     title: "Golden Qubit 2026: Annual Gala & Qubit Awards",
     subtitle: "Save the date",
