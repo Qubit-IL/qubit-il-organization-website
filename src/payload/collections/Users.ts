@@ -1,5 +1,6 @@
 import { APIError, type CollectionConfig } from "payload";
 import { allow, allowField } from "../access/collection-access";
+import { adminOpenTo } from "../access/allowlist";
 import { can, canUseAdmin, type Person } from "../access/can";
 import { resetEmail, sendInvite, unusablePassword } from "../accounts/emails";
 import { permissionOptions, roleOptions } from "../access/permissions";
@@ -124,6 +125,7 @@ export const Users: CollectionConfig = {
     beforeLogin: [
       ({ user }) => {
         if (user.turnedOff) throw new APIError("This account is turned off.", 401, null, true);
+        if (!adminOpenTo(user.email)) throw new APIError("The admin panel is closed for now.", 401, null, true);
         return user;
       },
     ],

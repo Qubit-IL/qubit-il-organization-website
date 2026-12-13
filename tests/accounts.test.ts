@@ -2,7 +2,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import type { Endpoint, Payload } from "payload";
 import { createLocalReq } from "payload";
 import { actAs } from "@/payload/access/act-as";
-import { owedCode } from "@/payload/access/can";
+import { can, canUseAdmin, owedCode } from "@/payload/access/can";
 import { setupRedirectFor } from "@/payload/admin/mfa-gate";
 import type { User } from "@/payload-types";
 import { getTestPayload } from "./helpers/payload";
@@ -25,6 +25,7 @@ beforeAll(async () => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllEnvs();
   cookieJar.clear();
 });
 
@@ -143,6 +144,46 @@ describe("Logging in", () => {
         overrideAccess: false,
       }),
     ).rejects.toThrow();
+  });
+});
+
+describe("Closing /admin to everyone but a few emails (ADMIN_ALLOWED_EMAILS)", () => {
+  it("lets the listed emails log in and work as usual, whatever their case or spacing", async () => {
+    const author = await createPerson(payload, { roles: ["author"] });
+    vi.stubEnv("ADMIN_ALLOWED_EMAILS", ` someone@example.com , ${author.email.toUpperCase()} `);
+    const token = await logIn(payload, author);
+    const me = await whoIs(payload, token);
+    expect(canUseAdmin(me)).toBe(true);
+    expect(can(me, "users.read")).not.toBe(false);
+  });
+
+  it("refuses everyone else's login, even with the right password", async () => {
+    const author = await createPerson(payload, { roles: ["author"] });
+    vi.stubEnv("ADMIN_ALLOWED_EMAILS", "someone@example.com");
+    await expect(logIn(payload, author)).rejects.toThrow(/closed for now/);
+  });
+
+  it("leaves a login made before closing, or through a reset link, unable to do anything", async () => {
+    const author = await createPerson(payload, { roles: ["author"] });
+    const token = await logIn(payload, author);
+    vi.stubEnv("ADMIN_ALLOWED_EMAILS", "someone@example.com");
+    const me = await whoIs(payload, token);
+    expect(canUseAdmin(me)).toBe(false);
+    expect(can(me, "users.read")).toBe(false);
+    await expect(actAs(payload, me!).find({ collection: "users" })).rejects.toThrow();
+  });
+
+  it("applies to the Admin too, so an Admin left off the list is out", async () => {
+    const otherAdmin = await createPerson(payload, { roles: ["admin"] });
+    vi.stubEnv("ADMIN_ALLOWED_EMAILS", "someone@example.com");
+    expect(canUseAdmin(await load(payload, otherAdmin))).toBe(false);
+    await expect(logIn(payload, otherAdmin)).rejects.toThrow(/closed for now/);
+  });
+
+  it("is open to every account when the list is unset or empty", async () => {
+    const author = await createPerson(payload, { roles: ["author"] });
+    vi.stubEnv("ADMIN_ALLOWED_EMAILS", " , ");
+    expect(canUseAdmin(await whoIs(payload, await logIn(payload, author)))).toBe(true);
   });
 });
 
