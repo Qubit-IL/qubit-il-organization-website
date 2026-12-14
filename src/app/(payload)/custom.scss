@@ -1,0 +1,18 @@
+// The /admin theme: Payload's colours, font and radii from the site's design tokens (generated; see
+// scripts/admin-theme.mjs). Layout and controls stay Payload's.
+@use "./admin-theme";
+
+// The invite screen (src/payload/admin/InviteView.tsx): logo above, like Payload's login screen.
+.invite {
+  &__logo {
+    margin-bottom: calc(var(--base) * 2);
+  }
+
+  h1 {
+    margin-bottom: var(--base);
+  }
+
+  p {
+    margin-bottom: calc(var(--base) * 1.5);
+  }
+}

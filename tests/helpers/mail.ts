@@ -8,9 +8,9 @@ export function lastEmailTo(address: string): SentEmail | undefined {
   return sentEmails.filter((m) => [m.to].flat().includes(address)).at(-1);
 }
 
-/** The set-password or reset link in an email, and the token at its end. */
+/** The invite or reset link in an email, and the token at its end. */
 export function linkIn(email: SentEmail | undefined): { url: string; token: string } {
-  const url = email?.html?.match(/href="([^"]+\/reset\/[^"]+)"/)?.[1];
+  const url = email?.html?.match(/href="([^"]+\/(?:invite|reset)\/[^"]+)"/)?.[1];
   if (!url) throw new Error(`No set-password link in: ${email?.html}`);
   return { url, token: url.split("/").at(-1)! };
 }

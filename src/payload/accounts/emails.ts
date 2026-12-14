@@ -23,8 +23,11 @@ export function serverURL(): string {
   return host ? `https://${host}` : "http://localhost:3000";
 }
 
-/** Payload's own set-password screen for a reset token. */
+/** Payload's own set-password screen, for a "Forgot password?" link. */
 export const setPasswordURL = (token: string) => `${serverURL()}/admin/reset/${token}`;
+
+/** Our invite screen (`admin/InviteView.tsx`): a welcome, the person's email, and the same set-password form. */
+export const inviteURL = (token: string) => `${serverURL()}/admin/invite/${token}`;
 
 /** A password nobody knows, for an account whose person sets their own through the invite. */
 export const unusablePassword = () => randomBytes(32).toString("base64url");
@@ -71,7 +74,7 @@ export async function sendInvite(req: PayloadRequest, user: Account): Promise<vo
     html: page([
       hello(user),
       `You now have an account on the Qubit-IL website. To start, choose your password here:`,
-      link(setPasswordURL(token)),
+      link(inviteURL(token)),
       `The link works for ${INVITE_DAYS} days. If it runs out, ask the Admin to send the invite again.`,
       `You'll log in at ${link(`${serverURL()}/admin`)} with this email address.`,
     ]),
