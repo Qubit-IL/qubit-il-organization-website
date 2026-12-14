@@ -38,6 +38,7 @@ const nextConfig: NextConfig = {
       ["/newsletter/:path*", "/news"],
       ["/gallery/:path*", "/events"],
       ["/hackathon", "/events"],
+      ["/quantumnow", "/events/quantumnow-2027"],
     ];
     // Old event pages were addressed by id (/events/<uuid>); send each to its new page.
     for (const e of events) if (e.legacyId) map.push([`/events/${e.legacyId}`, `/events/${e.slug}`]);
