@@ -8,12 +8,12 @@ import { tokens } from "@/design/tokens";
  *
  * Env vars:
  * - RESEND_API_KEY — required in production. Without it, development prints messages to the console.
- * - MAIL_FROM      — sender, on a domain verified in Resend. Default: "Qubit-IL <noreply@qubit-il.com>".
+ * - MAIL_FROM      — sender, on a domain verified in Resend. Default: "Qubit-IL <site.mailFromAddress>".
  * - CONTACT_INBOX  — where messages go. Default: site.contactEmail.
  */
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
-const mailFrom = process.env.MAIL_FROM ?? `${site.name} <noreply@${new URL(site.url).hostname}>`;
+const mailFrom = process.env.MAIL_FROM ?? `${site.name} <${site.mailFromAddress}>`;
 const contactInbox = process.env.CONTACT_INBOX ?? site.contactEmail;
 
 export type ContactMessage = {

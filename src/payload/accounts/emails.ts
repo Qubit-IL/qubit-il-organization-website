@@ -1,12 +1,13 @@
 import { randomBytes } from "crypto";
 import type { PayloadRequest } from "payload";
+import { site } from "@/config/site";
 
 /** How long an invite's set-password link works. A "Forgot password?" link keeps Payload's one hour. */
 export const INVITE_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export const MAIL_FROM_ADDRESS = "noreply@qubit-il.com";
-export const MAIL_FROM_NAME = "Qubit-IL";
+export const MAIL_FROM_ADDRESS = site.mailFromAddress;
+export const MAIL_FROM_NAME = site.name;
 
 /**
  * Where links in emails point: this deployment's own address, never one taken from the request (a forged

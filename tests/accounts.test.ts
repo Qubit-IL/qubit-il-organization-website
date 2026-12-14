@@ -57,7 +57,7 @@ describe("Invites", () => {
   it("emails a new account a set-password link through Resend, and never uses a password the Admin typed", async () => {
     const { person, email } = await invite(["author"], { password: "typed by the admin" });
     const mail = lastEmailTo(email);
-    expect(mail?.from).toMatch(/^"?Qubit-IL"? <noreply@qubit-il\.com>$/);
+    expect(mail?.from).toMatch(/^"?Qubit-IL"? <noreply@mail\.qubit-il\.com>$/);
     expect(mail?.subject).toMatch(/invite/i);
     expect(mail?.html).toContain("7 days");
     const { url, token } = linkIn(mail);
@@ -114,7 +114,7 @@ describe("Forgot password", () => {
     const person = await createPerson(payload, { roles: ["author"] });
     await payload.forgotPassword({ collection: "users", data: { email: person.email } });
     const mail = lastEmailTo(person.email);
-    expect(mail?.from).toMatch(/^"?Qubit-IL"? <noreply@qubit-il\.com>$/);
+    expect(mail?.from).toMatch(/^"?Qubit-IL"? <noreply@mail\.qubit-il\.com>$/);
     const { url, token } = linkIn(mail);
     expect(url).toBe(`https://site.test/admin/reset/${token}`);
 

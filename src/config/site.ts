@@ -15,6 +15,9 @@ export const site = {
     "Israel's quantum association, connecting companies, researchers, investors and government through events, programs and a thriving community.",
   url: "https://qubit-il.com",
   contactEmail: "contact@qubit-il.com",
+  /** Sender of every email the site sends. A subdomain verified in Resend, so the site's mail reputation
+   * stays apart from qubit-il.com's own mail (Google Workspace). */
+  mailFromAddress: "noreply@mail.qubit-il.com",
   newsletterUrl: "https://qubitil.substack.com/subscribe",
   copyrightYear: 2026,
   social: [
