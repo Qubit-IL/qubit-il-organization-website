@@ -1,12 +1,13 @@
 /**
  * Seeds Payload from src/content. Rerunnable. Run with `npm run seed`
  * (against whichever DATABASE_URL and BLOB_READ_WRITE_TOKEN are in the environment).
- * With `if-empty` (used by `npm run build`; `payload run` drops `--flags`) it does nothing once Team Members exist.
+ * With `if-empty` (used by `npm run build`; `payload run` drops `--flags`) each content type is seeded only while it's empty.
  */
 import path from "path";
 import { getPayload } from "payload";
 import config from "@payload-config";
 import { seedTeamMembers } from "./team-members";
+import { seedEvents } from "./events";
 
 // On Vercel, photos must go to the Blob store: the build machine's disk is thrown away.
 if (process.env.VERCEL && !process.env.BLOB_READ_WRITE_TOKEN) {
@@ -14,14 +15,12 @@ if (process.env.VERCEL && !process.env.BLOB_READ_WRITE_TOKEN) {
 }
 
 const payload = await getPayload({ config });
-const result = await seedTeamMembers(payload, {
-  publicDir: path.resolve(process.cwd(), "public"),
-  onlyIfEmpty: process.argv.includes("if-empty"),
-});
-payload.logger.info(
-  result.skipped
-    ? "Team Members: already present, seed skipped"
-    : `Team Members: ${result.created} created, ${result.updated} updated`,
-);
+const options = { publicDir: path.resolve(process.cwd(), "public"), onlyIfEmpty: process.argv.includes("if-empty") };
+const report = (name: string, result: { created: number; updated: number; skipped: boolean }) =>
+  payload.logger.info(
+    result.skipped ? `${name}: already present, seed skipped` : `${name}: ${result.created} created, ${result.updated} updated`,
+  );
+report("Team Members", await seedTeamMembers(payload, options));
+report("Events", await seedEvents(payload, options));
 await payload.destroy();
 process.exit(0);

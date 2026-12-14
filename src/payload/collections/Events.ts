@@ -1,0 +1,218 @@
+import type { CollectionConfig } from "payload";
+import {
+  BoldFeature,
+  FixedToolbarFeature,
+  HeadingFeature,
+  InlineToolbarFeature,
+  ItalicFeature,
+  LinkFeature,
+  OrderedListFeature,
+  ParagraphFeature,
+  UnorderedListFeature,
+  lexicalEditor,
+} from "@payloadcms/richtext-lexical";
+import { allow, allowOrPublished, hiddenUnless } from "../access/collection-access";
+import { auditDelete, auditPublishing } from "../hooks/audit";
+import { revalidateOnChange } from "../hooks/revalidate";
+
+export const EVENTS_TAG = "events";
+
+/** What kind of gathering an Event is. Shown as the Event's format. */
+export const eventKinds = [
+  "Conference",
+  "Summit",
+  "Gala",
+  "Panel",
+  "Workshop",
+  "Hackathon",
+  "Meetup",
+  "Community day",
+  "Delegation",
+  "Launch",
+  "Showcase",
+  "Quantum Fellows",
+] as const;
+
+/** Qubit-IL's part in an Event. */
+export const eventRoles = ["Organizer", "Co-host", "Partner", "Community partner", "Speaker", "Moderator"] as const;
+
+const options = (labels: readonly string[]) => labels.map((label) => ({ label, value: label }));
+
+const publishing = auditPublishing("title");
+const revalidate = revalidateOnChange(EVENTS_TAG);
+
+const isTba = (data: unknown) => Boolean((data as { dateToBeAnnounced?: boolean } | undefined)?.dateToBeAnnounced);
+
+/**
+ * A gathering Qubit-IL organizes or takes part in, with its own page at /events/<slug>.
+ * "Upcoming" isn't stored: the site works it out from the date (src/lib/events.ts).
+ */
+export const Events: CollectionConfig = {
+  slug: "events",
+  labels: { singular: "Event", plural: "Events" },
+  admin: {
+    useAsTitle: "title",
+    defaultColumns: ["title", "date", "place", "kind", "_status"],
+    hidden: hiddenUnless("events.update"),
+  },
+  defaultSort: "-date",
+  // Draft / Published, with autosave: changes are kept as a draft until Publish.
+  versions: { drafts: { autosave: true }, maxPerDoc: 50 },
+  access: {
+    // Everyone sees published Events; drafts only with the Permission.
+    read: allowOrPublished("events.read"),
+    // Version history holds drafts, so it needs the Permission.
+    readVersions: allow("events.read"),
+    create: allow("events.create"),
+    update: allow("events.update"),
+    delete: allow("events.delete"),
+  },
+  fields: [
+    // Main column: title and subtitle, main image, when and where, summary, About, gallery last.
+    { name: "title", type: "text", required: true },
+    { name: "subtitle", type: "text", admin: { description: "One line under the title. Optional." } },
+    { name: "image", label: "Main image", type: "upload", relationTo: "media", required: true },
+    {
+      type: "collapsible",
+      label: "When and where",
+      fields: [
+        {
+          name: "dateToBeAnnounced",
+          label: "Date to be announced",
+          type: "checkbox",
+          defaultValue: false,
+        },
+        {
+          type: "row",
+          fields: [
+            {
+              name: "date",
+              label: "Start date",
+              type: "date",
+              admin: { date: { pickerAppearance: "dayOnly", displayFormat: "d MMM yyyy" }, condition: (data) => !isTba(data) },
+              // Required unless the date is to be announced. (Payload doesn't validate drafts, so autosave never trips it.)
+              validate: (value: unknown, { data }: { data: unknown }) =>
+                Boolean(value) || isTba(data) || "Pick a start date, or tick Date to be announced.",
+            },
+            {
+              name: "end",
+              label: "End date",
+              type: "date",
+              admin: {
+                date: { pickerAppearance: "dayOnly", displayFormat: "d MMM yyyy" },
+                condition: (data) => !isTba(data),
+                description: "Only for Events that last several days.",
+              },
+            },
+            { name: "time", type: "text", admin: { description: "Local time, such as 17:00–19:30. Optional." } },
+          ],
+        },
+        {
+          type: "row",
+          fields: [
+            { name: "place", type: "text", required: true, admin: { description: "Venue, city, or Online." } },
+            { name: "address", type: "text", admin: { description: "Street address. Adds a Google Maps link." } },
+          ],
+        },
+      ],
+    },
+    {
+      name: "summary",
+      type: "textarea",
+      admin: { description: "Two or three sentences shown on the Event's card. Optional." },
+    },
+    {
+      name: "about",
+      label: "About",
+      type: "richText",
+      editor: lexicalEditor({
+        features: [
+          ParagraphFeature(),
+          HeadingFeature({ enabledHeadingSizes: ["h3"] }),
+          BoldFeature(),
+          ItalicFeature(),
+          UnorderedListFeature(),
+          OrderedListFeature(),
+          // Web addresses only; no links to other records.
+          LinkFeature({ enabledCollections: [] }),
+          FixedToolbarFeature(),
+          InlineToolbarFeature(),
+        ],
+      }),
+    },
+    {
+      name: "links",
+      type: "array",
+      admin: { description: "Further links shown under the About text, such as the conference website." },
+      fields: [
+        {
+          type: "row",
+          fields: [
+            { name: "label", type: "text", required: true },
+            { name: "href", label: "Address", type: "text", required: true },
+          ],
+        },
+      ],
+    },
+    {
+      name: "gallery",
+      type: "array",
+      labels: { singular: "Photo", plural: "Photos" },
+      admin: { description: "Photos from the Event, in the order shown." },
+      fields: [
+        { name: "image", type: "upload", relationTo: "media", required: true },
+        { name: "caption", type: "text" },
+      ],
+    },
+
+    // Side panel: kind, Qubit-IL's part, registration, invitation only.
+    {
+      name: "slug",
+      label: "Web address",
+      type: "text",
+      required: true,
+      unique: true,
+      index: true,
+      validate: (value: string | null | undefined) =>
+        !value || /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value) || "Use lowercase letters, numbers and dashes, such as golden-qubit-2026.",
+      admin: { position: "sidebar", description: "The page is at /events/<web address>. Changing it breaks shared links." },
+    },
+    { name: "kind", type: "select", options: options(eventKinds), admin: { position: "sidebar" } },
+    { name: "role", label: "Qubit-IL's part", type: "select", options: options(eventRoles), admin: { position: "sidebar" } },
+    { name: "organizer", type: "text", admin: { position: "sidebar", description: "Who runs it, when it isn't Qubit-IL." } },
+    { name: "registrationLink", type: "text", admin: { position: "sidebar", description: "Shown while registration is open." } },
+    {
+      name: "registrationNote",
+      type: "text",
+      admin: { position: "sidebar", description: "Replaces \"Save your seat. Places are limited.\" Optional." },
+    },
+    {
+      name: "registrationCode",
+      type: "text",
+      admin: { position: "sidebar", description: "A code visitors enter on an outside registration form. Optional." },
+    },
+    { name: "invitationOnly", type: "checkbox", defaultValue: false, admin: { position: "sidebar" } },
+    {
+      name: "legacyId",
+      label: "Old site id",
+      type: "text",
+      index: true,
+      admin: { position: "sidebar", readOnly: true, description: "Links to the old site's page redirect here." },
+    },
+  ],
+  hooks: {
+    beforeChange: [
+      ...publishing.beforeChange,
+      ({ data }) => {
+        // A date to be announced has no dates, so the Event stays upcoming.
+        if (data.dateToBeAnnounced) {
+          data.date = null;
+          data.end = null;
+        }
+        return data;
+      },
+    ],
+    afterChange: [...publishing.afterChange, ...revalidate.afterChange],
+    afterDelete: [auditDelete("title"), ...revalidate.afterDelete],
+  },
+};

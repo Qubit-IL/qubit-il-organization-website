@@ -25,6 +25,7 @@
     "@payloadcms/db-postgres": "3.95.0",
     "@payloadcms/email-resend": "^3.95.0",
     "@payloadcms/next": "3.95.0",
+    "@payloadcms/richtext-lexical": "3.95.0",
     "@payloadcms/storage-vercel-blob": "3.95.0",
     "@payloadcms/ui": "3.95.0",
     "@vercel/analytics": "^2.0.1",

@@ -3,7 +3,8 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { EventCard } from "@/components/events/EventCard";
 import { Button, Section } from "@/components/ui/primitives";
 import { SubSection } from "@/components/ui/blocks";
-import { pastByYear, pastEvents, upcomingEvents } from "@/content/events";
+import { pastByYear, pastOf, upcomingOf } from "@/lib/events";
+import { getEvents } from "@/payload/queries/cached";
 import { site } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -11,7 +12,10 @@ export const metadata: Metadata = {
   description: "Connect with Israel's quantum community through workshops, conferences, delegations and meetups.",
 };
 
-export default function EventsPage() {
+export default async function EventsPage() {
+  const events = await getEvents();
+  const upcomingEvents = upcomingOf(events);
+  const pastEvents = pastOf(events);
   return (
     <>
       <PageHeader
@@ -40,7 +44,7 @@ export default function EventsPage() {
         title="Past events"
         intro={`${pastEvents.length} gatherings since 2024: delegations, panels, summits and community meetups.`}
       >
-        {pastByYear().map(([year, items]) => (
+        {pastByYear(events).map(([year, items]) => (
           <SubSection
             key={year}
             id={`year-${year}`}

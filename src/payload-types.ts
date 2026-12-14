@@ -70,6 +70,7 @@ export interface Config {
     users: User;
     media: Media;
     'team-members': TeamMember;
+    events: Event;
     'audit-log': AuditLog;
     'totp-attempts': TotpAttempt;
     'payload-kv': PayloadKv;
@@ -83,6 +84,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'team-members': TeamMembersSelect<false> | TeamMembersSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
     'audit-log': AuditLogSelect<false> | AuditLogSelect<true>;
     'totp-attempts': TotpAttemptsSelect<false> | TotpAttemptsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -151,6 +153,10 @@ export interface User {
         | 'team-members.create:all'
         | 'team-members.update:all'
         | 'team-members.delete:all'
+        | 'events.read:all'
+        | 'events.create:all'
+        | 'events.update:all'
+        | 'events.delete:all'
         | 'media.create:all'
         | 'media.update:all'
         | 'media.delete:all'
@@ -257,6 +263,121 @@ export interface TeamMember {
    * Lower comes first within its group.
    */
   order: number;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: number;
+  title: string;
+  /**
+   * One line under the title. Optional.
+   */
+  subtitle?: string | null;
+  image: number | Media;
+  dateToBeAnnounced?: boolean | null;
+  date?: string | null;
+  /**
+   * Only for Events that last several days.
+   */
+  end?: string | null;
+  /**
+   * Local time, such as 17:00–19:30. Optional.
+   */
+  time?: string | null;
+  /**
+   * Venue, city, or Online.
+   */
+  place: string;
+  /**
+   * Street address. Adds a Google Maps link.
+   */
+  address?: string | null;
+  /**
+   * Two or three sentences shown on the Event's card. Optional.
+   */
+  summary?: string | null;
+  about?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Further links shown under the About text, such as the conference website.
+   */
+  links?:
+    | {
+        label: string;
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Photos from the Event, in the order shown.
+   */
+  gallery?:
+    | {
+        image: number | Media;
+        caption?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * The page is at /events/<web address>. Changing it breaks shared links.
+   */
+  slug: string;
+  kind?:
+    | (
+        | 'Conference'
+        | 'Summit'
+        | 'Gala'
+        | 'Panel'
+        | 'Workshop'
+        | 'Hackathon'
+        | 'Meetup'
+        | 'Community day'
+        | 'Delegation'
+        | 'Launch'
+        | 'Showcase'
+        | 'Quantum Fellows'
+      )
+    | null;
+  role?: ('Organizer' | 'Co-host' | 'Partner' | 'Community partner' | 'Speaker' | 'Moderator') | null;
+  /**
+   * Who runs it, when it isn't Qubit-IL.
+   */
+  organizer?: string | null;
+  /**
+   * Shown while registration is open.
+   */
+  registrationLink?: string | null;
+  /**
+   * Replaces "Save your seat. Places are limited." Optional.
+   */
+  registrationNote?: string | null;
+  /**
+   * A code visitors enter on an outside registration form. Optional.
+   */
+  registrationCode?: string | null;
+  invitationOnly?: boolean | null;
+  /**
+   * Links to the old site's page redirect here.
+   */
+  legacyId?: string | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -431,6 +552,10 @@ export interface PayloadLockedDocument {
         value: number | TeamMember;
       } | null)
     | ({
+        relationTo: 'events';
+        value: number | Event;
+      } | null)
+    | ({
         relationTo: 'audit-log';
         value: number | AuditLog;
       } | null);
@@ -568,6 +693,49 @@ export interface TeamMembersSelect<T extends boolean = true> {
   linkedin?: T;
   group?: T;
   order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  title?: T;
+  subtitle?: T;
+  image?: T;
+  dateToBeAnnounced?: T;
+  date?: T;
+  end?: T;
+  time?: T;
+  place?: T;
+  address?: T;
+  summary?: T;
+  about?: T;
+  links?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  gallery?:
+    | T
+    | {
+        image?: T;
+        caption?: T;
+        id?: T;
+      };
+  slug?: T;
+  kind?: T;
+  role?: T;
+  organizer?: T;
+  registrationLink?: T;
+  registrationNote?: T;
+  registrationCode?: T;
+  invitationOnly?: T;
+  legacyId?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;

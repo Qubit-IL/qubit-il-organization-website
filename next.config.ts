@@ -40,7 +40,8 @@ const nextConfig: NextConfig = {
       ["/hackathon", "/events"],
       ["/quantumnow", "/events/quantumnow-2027"],
     ];
-    // Old event pages were addressed by id (/events/<uuid>); send each to its new page.
+    // Old event pages were addressed by id (/events/<uuid>); send each to its new page. The ids are fixed
+    // history, so they're read from the Events seed source (src/content), not Payload.
     for (const e of events) if (e.legacyId) map.push([`/events/${e.legacyId}`, `/events/${e.slug}`]);
     return map.map(([source, destination]) => ({ source, destination, permanent: false }));
   },

@@ -6,13 +6,14 @@ import { can, type Person } from "../access/can";
 import { auditDelete } from "../hooks/audit";
 import { revalidateOnChange } from "../hooks/revalidate";
 import { TEAM_MEMBERS_TAG } from "./TeamMembers";
+import { EVENTS_TAG } from "./Events";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 export const MAX_IMAGE_WIDTH = 2560;
 
-const revalidate = revalidateOnChange(TEAM_MEMBERS_TAG);
+const revalidate = revalidateOnChange(TEAM_MEMBERS_TAG, EVENTS_TAG);
 
 /**
  * Whether a file is an SVG, by its type or its content. Payload already replaces a declared type with the

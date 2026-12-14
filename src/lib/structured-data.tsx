@@ -3,7 +3,7 @@
  * Check changes with https://search.google.com/test/rich-results or https://validator.schema.org.
  */
 import { site } from "@/config/site";
-import { isOnline, type EventItem } from "@/content/events";
+import { isOnline, type EventView } from "@/lib/events";
 import type { Post } from "@/content/news";
 
 type Thing = Record<string, unknown>;
@@ -48,7 +48,7 @@ function israelOffset(date: string): string {
 }
 
 /** Start and end as ISO dates, with times when the event has them ("17:00–19:30"). */
-function eventDates(e: EventItem & { date: string }) {
+function eventDates(e: EventView & { date: string }) {
   const [, from, to] = e.time?.match(/^(\d{1,2}:\d{2})\s*[–-]\s*(\d{1,2}:\d{2})/) ?? [];
   if (!from || e.end) return { startDate: e.date, endDate: e.end };
   const at = (t: string) => `${e.date}T${t.padStart(5, "0")}:00${israelOffset(e.date)}`;
@@ -56,7 +56,7 @@ function eventDates(e: EventItem & { date: string }) {
 }
 
 /** Events without a date are left out: search engines require a start date. */
-export function eventSchema(e: EventItem): Thing | null {
+export function eventSchema(e: EventView): Thing | null {
   if (!e.date) return null;
   const online = isOnline(e);
   const tba = /to be announced/i.test(e.place);
@@ -77,7 +77,7 @@ export function eventSchema(e: EventItem): Thing | null {
         ? undefined
         : { "@type": "Place", name: e.place, address: e.address ?? e.place },
     ...(hosted && { organizer: orgRef }),
-    ...(e.register && { offers: { "@type": "Offer", url: e.register, availability: "https://schema.org/InStock" } }),
+    ...(e.register && e.upcoming && { offers: { "@type": "Offer", url: e.register, availability: "https://schema.org/InStock" } }),
   };
 }
 

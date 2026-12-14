@@ -6,17 +6,21 @@ import { CopyCode } from "@/components/events/CopyCode";
 import { DateBlock, EventCard } from "@/components/events/EventCard";
 import { BackLink, Button, Chevron, Container, Section, TextLink, buttonStyles, cx, type } from "@/components/ui/primitives";
 import { ArticleTitle, Facts, StatusLabel, SubSection, cardRoles, type Fact } from "@/components/ui/blocks";
-import { directionsUrl, events, getEvent, longDate, relatedEvents, type Block, type EventItem } from "@/content/events";
+import { RichText } from "@payloadcms/richtext-lexical/react";
+import { directionsUrl, longDate, relatedEvents, type EventView } from "@/lib/events";
+import { getEvent, getEvents } from "@/payload/queries/cached";
 import { JsonLd, eventSchema } from "@/lib/structured-data";
 import { site } from "@/config/site";
 
-export function generateStaticParams() {
-  return events.map((e) => ({ slug: e.slug }));
+export async function generateStaticParams() {
+  const slugs = (await getEvents()).map((e) => ({ slug: e.slug }));
+  // Cache Components needs at least one; with no Events yet, a placeholder that renders not-found.
+  return slugs.length ? slugs : [{ slug: "__none__" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/events/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const event = getEvent(slug);
+  const event = await getEvent(slug);
   if (!event) notFound();
   const description = event.subtitle ?? event.body ?? `${longDate(event)} · ${event.place}`;
   return {
@@ -39,8 +43,9 @@ export default function EventPage({ params }: PageProps<"/events/[slug]">) {
 
 async function EventContent({ params }: { params: PageProps<"/events/[slug]">["params"] }) {
   const { slug } = await params;
-  const event = getEvent(slug);
+  const event = await getEvent(slug);
   if (!event) notFound();
+  const related = relatedEvents(await getEvents(), event.slug);
 
   const details: Fact[] = [];
   if (event.organizer) details.push(["Organizer", event.organizer]);
@@ -58,7 +63,7 @@ async function EventContent({ params }: { params: PageProps<"/events/[slug]">["p
         <aside className="contents lg:sticky lg:top-24 lg:block lg:self-start">
           <Image
             src={event.image.src}
-            alt={event.title}
+            alt={event.image.alt ?? event.title}
             width={event.image.width}
             height={event.image.height}
             priority
@@ -95,9 +100,7 @@ async function EventContent({ params }: { params: PageProps<"/events/[slug]">["p
           {event.about && (
             <SubSection id="about" title="About the event" divider>
               <div className={type.prose}>
-                {event.about.map((block, i) => (
-                  <AboutBlock key={i} block={block} />
-                ))}
+                <RichText data={event.about} disableContainer />
               </div>
             </SubSection>
           )}
@@ -118,7 +121,7 @@ async function EventContent({ params }: { params: PageProps<"/events/[slug]">["p
 
       <Section id="more" tone="surface" title="More events" action={<TextLink href="/events">All events</TextLink>}>
         <div className="grid gap-6 md:grid-cols-3">
-          {relatedEvents(event.slug).map((e) => (
+          {related.map((e) => (
             <EventCard key={e.slug} event={e} size="sm" />
           ))}
         </div>
@@ -152,15 +155,17 @@ function PinIcon() {
 }
 
 /** The registration card: what a visitor can do about this event right now. */
-function Registration({ event }: { event: EventItem }) {
+function Registration({ event }: { event: EventView }) {
   let title: string;
   let body: string;
   let action: React.ReactNode = null;
 
-  if (event.register) {
+  // A registration link left on a past Event no longer counts: "upcoming" follows the date.
+  const open = Boolean(event.register && event.upcoming);
+  if (open) {
     title = "Registration is open";
     body = event.registerNote ?? "Save your seat. Places are limited.";
-    action = <Button href={event.register}>Register</Button>;
+    action = <Button href={event.register!}>Register</Button>;
   } else if (event.upcoming && event.invite) {
     title = "By invitation";
     body = "This is a closed event. Membership and invitations are handled by the Qubit-IL team.";
@@ -189,7 +194,7 @@ function Registration({ event }: { event: EventItem }) {
         </div>
         {action}
       </div>
-      {event.register && event.registrationCode && (
+      {open && event.registrationCode && (
         <div className={cx("flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line", cardRoles.dense.pad)}>
           <p className={cx(type.small, "font-semibold text-ink")}>Registering? Enter the Qubit-IL code on the form:</p>
           <CopyCode code={event.registrationCode} />
@@ -199,33 +204,23 @@ function Registration({ event }: { event: EventItem }) {
   );
 }
 
-/** One block of the event description, rendered as prose (type.prose styles p, h3 and lists). */
-function AboutBlock({ block }: { block: Block }) {
-  if (typeof block === "string") return <p>{block}</p>;
-  if ("heading" in block) return <h3>{block.heading}</h3>;
-  return (
-    <ul>
-      {block.list.map((item) => (
-        <li key={item}>{item}</li>
-      ))}
-    </ul>
-  );
-}
-
 const GALLERY_PREVIEW = 8;
 
 /** Photo grid; long albums show a preview and expand in place (no JavaScript needed). */
-function Gallery({ event, photos }: { event: EventItem; photos: string[] }) {
-  const photo = (src: string, i: number) => (
-    <a key={src} href={src} target="_blank" rel="noreferrer" className="group relative block aspect-[4/3] overflow-hidden rounded-card bg-surface">
-      <Image
-        src={src}
-        alt={`${event.title}, photo ${i + 1}`}
-        fill
-        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-        className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-      />
-    </a>
+function Gallery({ event, photos }: { event: EventView; photos: NonNullable<EventView["gallery"]> }) {
+  const photo = ({ src, caption }: (typeof photos)[number], i: number) => (
+    <figure key={`${src}-${i}`}>
+      <a href={src} target="_blank" rel="noreferrer" className="group relative block aspect-[4/3] overflow-hidden rounded-card bg-surface">
+        <Image
+          src={src}
+          alt={caption ?? `${event.title}, photo ${i + 1}`}
+          fill
+          sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+          className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+      </a>
+      {caption && <figcaption className={cx("mt-2", type.meta)}>{caption}</figcaption>}
+    </figure>
   );
   const rest = photos.slice(GALLERY_PREVIEW);
   return (
@@ -238,7 +233,7 @@ function Gallery({ event, photos }: { event: EventItem; photos: string[] }) {
             <Chevron className="rotate-90" />
           </summary>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {rest.map((src, i) => photo(src, i + GALLERY_PREVIEW))}
+            {rest.map((p, i) => photo(p, i + GALLERY_PREVIEW))}
           </div>
         </details>
       )}

@@ -6,10 +6,12 @@ import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import { resendAdapter } from "@payloadcms/email-resend";
 import { payloadTotp } from "payload-totp";
 import sharp from "sharp";
+import { lexicalEditor } from "@payloadcms/richtext-lexical";
 
 import { Users } from "./payload/collections/Users";
 import { Media } from "./payload/collections/Media";
 import { TeamMembers } from "./payload/collections/TeamMembers";
+import { Events } from "./payload/collections/Events";
 import { AuditLog } from "./payload/collections/AuditLog";
 import { jobs } from "./payload/jobs";
 import { MAIL_FROM_ADDRESS, MAIL_FROM_NAME } from "./payload/accounts/emails";
@@ -53,7 +55,9 @@ export default buildConfig({
       },
     },
   },
-  collections: [Users, Media, TeamMembers, AuditLog],
+  collections: [Users, Media, TeamMembers, Events, AuditLog],
+  // Rich text (Payload's Lexical editor). Each rich-text field narrows the tools it offers.
+  editor: lexicalEditor(),
   // Queued tasks, run every 15 minutes by a Vercel Schedule carrying CRON_SECRET (see src/payload/jobs).
   jobs,
   i18n: {

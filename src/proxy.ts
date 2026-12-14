@@ -1,16 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getPost } from "@/content/news";
-import { getEvent } from "@/content/events";
 
 /**
- * Returns a real HTTP 404 for unknown news articles and events, and tells /admin which page is open.
+ * Returns a real HTTP 404 for unknown news articles, and tells /admin which page is open.
  * With Cache Components the page shell streams with a 200 before the slug is checked,
  * so the status code has to be decided here, before rendering starts.
- * (Old /events/<uuid> links are redirected in next.config.ts, which runs before this.)
+ *
+ * Events live in Payload, and a database lookup here would run on every Event page view (Next advises
+ * keeping Proxy free of data fetches). An unknown /events/<slug> shows the not-found page with a 200 and a
+ * noindex tag instead. (Old /events/<uuid> links are redirected in next.config.ts.)
  */
 const exists: Record<string, (slug: string) => unknown> = {
   news: getPost,
-  events: getEvent,
 };
 
 export function proxy(request: NextRequest) {
@@ -40,5 +41,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/news/:slug", "/events/:slug", "/admin", "/admin/:path*"],
+  matcher: ["/news/:slug", "/admin", "/admin/:path*"],
 };
