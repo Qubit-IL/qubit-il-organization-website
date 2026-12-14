@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { CopyCode } from "@/components/events/CopyCode";
 import { DateBlock, EventCard } from "@/components/events/EventCard";
 import { BackLink, Button, Chevron, Container, Section, TextLink, buttonStyles, cx, type } from "@/components/ui/primitives";
 import { ArticleTitle, Facts, StatusLabel, SubSection, cardRoles, type Fact } from "@/components/ui/blocks";
@@ -42,6 +43,7 @@ async function EventContent({ params }: { params: PageProps<"/events/[slug]">["p
   if (!event) notFound();
 
   const details: Fact[] = [];
+  if (event.organizer) details.push(["Organizer", event.organizer]);
   if (event.role) details.push(["Qubit-IL's role", event.role]);
   if (event.kind) details.push(["Format", event.kind]);
   if (event.invite) details.push(["Access", "By invitation"]);
@@ -157,7 +159,7 @@ function Registration({ event }: { event: EventItem }) {
 
   if (event.register) {
     title = "Registration is open";
-    body = "Save your seat. Places are limited.";
+    body = event.registerNote ?? "Save your seat. Places are limited.";
     action = <Button href={event.register}>Register</Button>;
   } else if (event.upcoming && event.invite) {
     title = "By invitation";
@@ -187,6 +189,12 @@ function Registration({ event }: { event: EventItem }) {
         </div>
         {action}
       </div>
+      {event.register && event.registrationCode && (
+        <div className={cx("flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line", cardRoles.dense.pad)}>
+          <p className={cx(type.small, "font-semibold text-ink")}>Registering? Enter the Qubit-IL code on the form:</p>
+          <CopyCode code={event.registrationCode} />
+        </div>
+      )}
     </div>
   );
 }
