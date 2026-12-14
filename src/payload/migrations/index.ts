@@ -1,6 +1,7 @@
 import * as migration_20261208_213234_initial from './20261208_213234_initial';
 import * as migration_20261209_062554_permissions from './20261209_062554_permissions';
 import * as migration_20261210_162949_accounts from './20261210_162949_accounts';
+import * as migration_20261214_200055_scheduler from './20261214_200055_scheduler';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261210_162949_accounts.up,
     down: migration_20261210_162949_accounts.down,
-    name: '20261210_162949_accounts'
+    name: '20261210_162949_accounts',
+  },
+  {
+    up: migration_20261214_200055_scheduler.up,
+    down: migration_20261214_200055_scheduler.down,
+    name: '20261214_200055_scheduler'
   },
 ];

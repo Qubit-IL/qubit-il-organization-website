@@ -11,6 +11,7 @@ import { Users } from "./payload/collections/Users";
 import { Media } from "./payload/collections/Media";
 import { TeamMembers } from "./payload/collections/TeamMembers";
 import { AuditLog } from "./payload/collections/AuditLog";
+import { jobs } from "./payload/jobs";
 import { MAIL_FROM_ADDRESS, MAIL_FROM_NAME } from "./payload/accounts/emails";
 import { terminalEmailAdapter } from "./payload/accounts/terminal-email";
 
@@ -53,6 +54,8 @@ export default buildConfig({
     },
   },
   collections: [Users, Media, TeamMembers, AuditLog],
+  // Queued tasks, run every 15 minutes by a Vercel Schedule carrying CRON_SECRET (see src/payload/jobs).
+  jobs,
   i18n: {
     translations: {
       // The reset screen serves both an invite and "Forgot password?", so its heading, button and tab title
