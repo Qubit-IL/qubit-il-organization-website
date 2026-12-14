@@ -94,6 +94,23 @@ export const mainNav: NavItem[] = [
 
 export const headerCta: NavLink = { label: "Get involved", href: "/contact" };
 
+/**
+ * The bar above the header on every page. Set to null to hide it.
+ * The site is static and doesn't compare dates: remove it by hand once the event is over.
+ */
+export const announcement: {
+  label: string;
+  text: string;
+  /** What phones show instead of label + text, so the bar stays one line. */
+  short: string;
+  link: NavLink;
+} | null = {
+  label: "January 25, 2027",
+  text: "QuantumNOW 2027 at Expo Tel Aviv, in collaboration with Qubit-IL",
+  short: "QuantumNOW 2027, January 25",
+  link: { label: "Event details", href: "/events/quantumnow-2027" },
+};
+
 export const footerColumns: { title: string; links: NavLink[] }[] = [
   {
     title: site.name,
