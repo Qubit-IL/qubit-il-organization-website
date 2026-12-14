@@ -1,6 +1,7 @@
 import { Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "@/app/globals.css";
+import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { themeInitScript } from "@/lib/theme";
@@ -22,6 +23,7 @@ export function SiteDocument({ children }: { children: React.ReactNode }) {
         <InlineScript html={themeInitScript} />
       </head>
       <body className="flex min-h-full flex-col font-sans">
+        <AnnouncementBar />
         <Header />
         <main id="main" className="flex-1">
           {children}
