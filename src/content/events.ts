@@ -31,6 +31,12 @@ export type EventItem = {
   about?: Block[];
   /** Registration link while registration is open. */
   register?: string;
+  /** Replaces the registration card's default line ("Save your seat…"), e.g. when registration needs approval. */
+  registerNote?: string;
+  /** A code visitors enter on an outside registration form so the organizer knows they came through Qubit-IL. */
+  registrationCode?: string;
+  /** Who runs the event, when it isn't Qubit-IL. */
+  organizer?: string;
   /** Closed, invitation-only event. */
   invite?: boolean;
   links?: { label: string; href: string }[];
@@ -59,10 +65,38 @@ export const events: EventItem[] = [
     about: [
       "QuantumNOW 2027 is an international conference on quantum technologies, organized by Cybertech Global and held in collaboration with Qubit-IL. It takes place alongside Cybertech Global Tel Aviv 2027.",
       "For one day, researchers, technology leaders, policymakers, investors, startups and enterprise decision-makers meet in Tel Aviv to look at the latest advances in quantum and at how they are being used.",
-      "The programme covers real-world quantum applications, enterprise adoption, quantum computing and AI, quantum-safe cybersecurity, quantum infrastructure, geopolitics, government policy and regulation, investment trends, startup innovation and national quantum ecosystems.",
-      "Registration is subject to approval: a place is confirmed only once the conference team sends an official confirmation.",
+      { heading: "Who it is for" },
+      {
+        list: [
+          "Global technology companies: talk directly with the governments, investors, startups and enterprise leaders who are looking at quantum adoption.",
+          "Investors and venture capital: see emerging quantum companies up close and hear where the market is heading.",
+          "Quantum startups: meet investors, enterprise customers and research institutions, and show them what you are building.",
+          "Governments and regulators: discuss policy, regulation and national quantum strategies with industry leaders and researchers.",
+          "Enterprise industries: learn the emerging use cases and get to know the technology providers behind them.",
+        ],
+      },
+      { heading: "On the programme" },
+      {
+        list: [
+          "Real-world quantum applications",
+          "Enterprise adoption",
+          "Quantum computing and AI",
+          "Quantum-safe cybersecurity",
+          "Quantum infrastructure",
+          "Geopolitics",
+          "Government policy and regulation",
+          "Investment trends",
+          "Startup innovation",
+          "National quantum ecosystems",
+        ],
+      },
     ],
+    // The form the conference issued for Qubit-IL: keep the URL exactly as it is.
     register: "https://reg.eventact.com/form?Event=ipJgAAA&c=imgE&Form=iSqEAAA&=&Account=iAA&hc=&login=419974375168",
+    registerNote: "Registration is on the conference's form and is subject to approval.",
+    // Registration needs approval, and this code is how the conference knows a registrant came through Qubit-IL.
+    registrationCode: "PaQUN27Qub1",
+    organizer: "Cybertech Global",
     links: [{ label: "Conference website", href: "https://www.quantumnowcon.com/" }],
     upcoming: true,
     legacyId: "4a2c95ce-c8d4-4de7-a4fb-f3a7679cbfff",
