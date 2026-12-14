@@ -1,4 +1,3 @@
-import { Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "@/app/globals.css";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
@@ -6,8 +5,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { themeInitScript } from "@/lib/theme";
 import { InlineScript } from "@/components/layout/InlineScript";
-
-const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+import { inter } from "@/design/font";
 
 /**
  * The public site's <html> document: theme script, header, footer, analytics.

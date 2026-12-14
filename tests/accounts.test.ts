@@ -4,6 +4,7 @@ import { createLocalReq } from "payload";
 import { actAs } from "@/payload/access/act-as";
 import { can, canUseAdmin, owedCode } from "@/payload/access/can";
 import { setupRedirectFor } from "@/payload/admin/mfa-gate";
+import { findInvite } from "@/payload/accounts/invites";
 import type { User } from "@/payload-types";
 import { getTestPayload } from "./helpers/payload";
 import { cookieJar } from "./helpers/cookies";
@@ -54,14 +55,14 @@ async function resendInvite(id: number, who: User) {
 }
 
 describe("Invites", () => {
-  it("emails a new account a set-password link through Resend, and never uses a password the Admin typed", async () => {
+  it("emails a new account a link to the invite screen through Resend, and never uses a password the Admin typed", async () => {
     const { person, email } = await invite(["author"], { password: "typed by the admin" });
     const mail = lastEmailTo(email);
     expect(mail?.from).toMatch(/^"?Qubit-IL"? <noreply@mail\.qubit-il\.com>$/);
     expect(mail?.subject).toMatch(/invite/i);
     expect(mail?.html).toContain("7 days");
     const { url, token } = linkIn(mail);
-    expect(url).toBe(`https://site.test/admin/reset/${token}`);
+    expect(url).toBe(`https://site.test/admin/invite/${token}`);
 
     await expect(logIn(payload, person, "typed by the admin")).rejects.toThrow();
     await setPassword(token);
@@ -106,6 +107,35 @@ describe("Invites", () => {
     const before = sentEmails.length;
     await createPerson(payload, { roles: ["author"] });
     expect(sentEmails.length).toBe(before);
+  });
+});
+
+describe("The invite screen", () => {
+  it("shows whose invite a link is", async () => {
+    const { email } = await invite();
+    const found = await findInvite(payload, linkIn(lastEmailTo(email)).token);
+    expect(found).toEqual({ email, name: expect.stringMatching(/^Invited /) });
+  });
+
+  it("finds nothing for a made-up, used or run-out link", async () => {
+    expect(await findInvite(payload, "not-a-real-token")).toBeNull();
+    expect(await findInvite(payload, "")).toBeNull();
+
+    const used = await invite();
+    const usedToken = linkIn(lastEmailTo(used.email)).token;
+    await setPassword(usedToken);
+    expect(await findInvite(payload, usedToken)).toBeNull();
+
+    const late = await invite();
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 7 * DAY + 60_000 });
+    expect(await findInvite(payload, linkIn(lastEmailTo(late.email)).token)).toBeNull();
+  });
+
+  it("finds nothing for a turned-off account", async () => {
+    const { person, email } = await invite();
+    const token = linkIn(lastEmailTo(email)).token;
+    await actAs(payload, await load(payload, admin)).update({ collection: "users", id: person.id, data: { turnedOff: true } });
+    expect(await findInvite(payload, token)).toBeNull();
   });
 });
 

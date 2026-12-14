@@ -2,7 +2,8 @@
 /**
  * Builds the site's design tokens from the W3C DTCG source files in /tokens.
  *
- *   node scripts/build-tokens.mjs          write src/app/tokens.css and src/design/tokens.ts
+ *   node scripts/build-tokens.mjs          write src/app/tokens.css, src/design/tokens.ts and the /admin
+ *                                          theme, src/app/(payload)/admin-theme.css
  *   node scripts/build-tokens.mjs --check  fail if those files are stale, a color's hex and
  *                                          components disagree, or a required contrast pair
  *                                          misses WCAG 2.2 AA
@@ -14,11 +15,13 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { adminThemeCss } from "./admin-theme.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const tokensDir = join(root, "tokens");
 const OUT_CSS = join(root, "src/app/tokens.css");
 const OUT_TS = join(root, "src/design/tokens.ts");
+const OUT_ADMIN = join(root, "src/app/(payload)/admin-theme.css");
 const check = process.argv.includes("--check");
 const problems = [];
 
@@ -268,6 +271,7 @@ for (const [ctx, fgs, bgs, min] of rules)
 const outputs = [
   [OUT_CSS, css],
   [OUT_TS, ts],
+  [OUT_ADMIN, adminThemeCss(all, cssValue)],
 ];
 if (check) {
   for (const [file, content] of outputs) {

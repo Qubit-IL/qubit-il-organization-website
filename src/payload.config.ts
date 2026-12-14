@@ -27,9 +27,29 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
+    // Themed from the site's design tokens (`npm run tokens` writes src/app/(payload)/admin-theme.css).
+    // The person can still pick light or dark in their account; "auto" follows the system setting.
+    meta: {
+      titleSuffix: " · Qubit-IL",
+      icons: [{ rel: "icon", type: "image/png", url: "/icon.png" }],
+    },
     components: {
-      // Sends an Admin or Editor without an authenticator app to set one up (payload-totp's screen).
-      providers: ["/payload/admin/MfaSetupGate#MfaSetupGate"],
+      graphics: {
+        Logo: "/payload/admin/graphics#AdminLogo",
+        Icon: "/payload/admin/graphics#AdminIcon",
+      },
+      providers: [
+        // Inter, and the theme following the system setting while a page is open.
+        "/payload/admin/AdminTheme#AdminTheme",
+        // Sends an Admin or Editor without an authenticator app to set one up (payload-totp's screen).
+        "/payload/admin/MfaSetupGate#MfaSetupGate",
+      ],
+      views: {
+        // /admin/invite/<token>, where an invite email's link lands: a welcome, the person's email, and the
+        // set-password form. The path is a prefix, not "/invite/:token": Payload lets logged-out people
+        // into a custom view only when its path matches as plain text.
+        invite: { Component: "/payload/admin/InviteView#InviteView", path: "/invite", meta: { title: "Your invite" } },
+      },
     },
   },
   collections: [Users, Media, TeamMembers, AuditLog],
@@ -37,7 +57,11 @@ export default buildConfig({
     translations: {
       // The reset screen serves both an invite and "Forgot password?", so its heading, button and tab title
       // say neither. This key is used only on that screen.
-      en: { authentication: { resetPassword: "Set your password" } },
+      en: {
+        authentication: { resetPassword: "Set your password" },
+        // The account screen's language and theme section; people here don't know the name Payload.
+        general: { payloadSettings: "Settings" },
+      },
     },
   },
   secret: process.env.PAYLOAD_SECRET || "",
