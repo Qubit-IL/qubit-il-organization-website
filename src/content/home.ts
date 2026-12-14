@@ -124,18 +124,18 @@ export const series = {
 };
 
 export const spotlight = {
-  title: "Golden Qubit 2026: Annual Gala & Qubit Awards",
-  body: "Qubit-IL's annual gala: the Qubit Awards and an evening of networking for Israel's quantum community.",
-  cta: { label: "See all events", href: "/events" },
+  title: "QuantumNOW 2027",
+  body: "A one-day international quantum conference at Expo Tel Aviv, in collaboration with Qubit-IL and alongside Cybertech Global Tel Aviv 2027.",
+  cta: { label: "Event details", href: "/events/quantumnow-2027" },
   details: [
-    ["Date", "December 14, 2026"],
-    ["Program", "Annual gala & Qubit Awards"],
-    ["Venue", "To be announced"],
-    ["Registration", "Opens soon"],
+    ["Date", "January 25, 2027"],
+    ["Time", "09:00–18:00"],
+    ["Venue", "Expo Tel Aviv, Pavilion 2"],
+    ["Registration", "Open, subject to approval"],
   ] as [string, string][],
   media: {
-    src: "/images/events/2026-12-14-golden-qubit.jpg",
-    alt: "Golden Qubit 2026 save-the-date banner, 14.12.2026",
+    src: "/images/events/2027-01-25-quantumnow.jpg",
+    alt: "QuantumNOW 2027 banner with the Qubit-IL logo, January 25, 2027",
   } satisfies MediaSpec,
 };
 
