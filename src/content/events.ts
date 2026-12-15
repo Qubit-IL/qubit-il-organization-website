@@ -1,8 +1,8 @@
 /**
- * Events, newest first. Mirrors qubit-il.com/events and its event pages; the two Hebrew-only
- * events are translated. Each event gets a page at /events/<slug>.
+ * The Events the site launched with, newest first: the source the Events seed copies into Payload
+ * (src/payload/seed/events.ts). The site reads Events from Payload; edit them in /admin, not here.
+ * Mirrors qubit-il.com/events and its event pages; the two Hebrew-only events are translated.
  * Images live in /public/images/events (galleries in /public/images/events/gallery/<slug>).
- * Set `upcoming: true` on events that haven't happened yet: the site is static, so it doesn't compare dates.
  */
 
 /** A block of the "About" text: a paragraph, a sub-heading, or a bulleted list. */
@@ -41,7 +41,6 @@ export type EventItem = {
   invite?: boolean;
   links?: { label: string; href: string }[];
   gallery?: string[];
-  upcoming?: boolean;
   /** The event's id on the previous qubit-il.com, so old links redirect here. */
   legacyId?: string;
 };
@@ -98,7 +97,6 @@ export const events: EventItem[] = [
     registrationCode: "PaQUN27Qub1",
     organizer: "Cybertech Global",
     links: [{ label: "Conference website", href: "https://www.quantumnowcon.com/" }],
-    upcoming: true,
     legacyId: "4a2c95ce-c8d4-4de7-a4fb-f3a7679cbfff",
   },
   {
@@ -113,7 +111,6 @@ export const events: EventItem[] = [
     about: [
       "Qubit-IL's annual gala: the Qubit Awards and an evening of networking for Israel's quantum community. Venue and registration to be announced.",
     ],
-    upcoming: true,
     legacyId: "f416d8c6-3afb-5d7c-8656-82cefed909e5",
   },
   {
@@ -124,7 +121,6 @@ export const events: EventItem[] = [
     role: "Organizer",
     image: img("tbd-hands-on-coding-online", 1600, 867),
     about: ["An online edition of our hands-on quantum coding session. The date will be announced in our weekly newsletter."],
-    upcoming: true,
     legacyId: "73fc5412-1ac1-47e5-bebc-13baeed8cee1",
   },
   {
@@ -475,64 +471,3 @@ export const events: EventItem[] = [
   },
 ];
 
-export const upcomingEvents = events.filter((e) => e.upcoming);
-export const pastEvents = events.filter((e) => !e.upcoming);
-
-export function getEvent(slug: string): EventItem | undefined {
-  return events.find((e) => e.slug === slug);
-}
-
-/** Up to `count` other events: upcoming ones first, then the closest in the list. */
-export function relatedEvents(slug: string, count = 3): EventItem[] {
-  const i = events.findIndex((e) => e.slug === slug);
-  const others = events
-    .map((e, j) => ({ e, distance: Math.abs(j - i) }))
-    .filter(({ e }) => e.slug !== slug)
-    .sort((a, b) => Number(!!b.e.upcoming) - Number(!!a.e.upcoming) || a.distance - b.distance);
-  return others.slice(0, count).map(({ e }) => e);
-}
-
-/** Past events grouped by year, newest year first. */
-export function pastByYear(): [year: string, items: EventItem[]][] {
-  const groups = new Map<string, EventItem[]>();
-  for (const e of pastEvents) {
-    const y = e.date?.slice(0, 4) ?? "Undated";
-    groups.set(y, [...(groups.get(y) ?? []), e]);
-  }
-  return [...groups.entries()];
-}
-
-const fmt = (iso: string, opts: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat("en-US", { ...opts, timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
-
-/** Day and month for the date block ("14", "Dec"), or "TBD". */
-export function dateParts(e: EventItem): { day: string; month: string } {
-  if (!e.date) return { day: "TBD", month: "Date" };
-  return { day: fmt(e.date, { day: "numeric" }), month: fmt(e.date, { month: "short" }) };
-}
-
-/** Full date label, e.g. "Nov 2–4, 2026" or "Date to be announced". */
-export function dateLabel(e: EventItem): string {
-  if (!e.date) return "Date to be announced";
-  if (!e.end) return fmt(e.date, { month: "short", day: "numeric", year: "numeric" });
-  const sameMonth = e.date.slice(0, 7) === e.end.slice(0, 7);
-  const start = fmt(e.date, { month: "short", day: "numeric" });
-  const end = fmt(e.end, sameMonth ? { day: "numeric" } : { month: "short", day: "numeric" });
-  return `${start}–${end}, ${e.end.slice(0, 4)}`;
-}
-
-/** Long date for the event page, e.g. "Monday, December 14, 2026" or "Sunday, November 2 – Wednesday, November 4, 2026". */
-export const isOnline = (e: EventItem) => /^online/i.test(e.place);
-
-/** Google Maps link for events with a street address. */
-export function directionsUrl(e: EventItem): string | null {
-  if (!e.address || isOnline(e)) return null;
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${e.place}, ${e.address}`)}`;
-}
-
-export function longDate(e: EventItem): string {
-  if (!e.date) return "Date to be announced";
-  const opts: Intl.DateTimeFormatOptions = { weekday: "long", month: "long", day: "numeric" };
-  if (!e.end) return `${fmt(e.date, opts)}, ${e.date.slice(0, 4)}`;
-  return `${fmt(e.date, opts)} – ${fmt(e.end, opts)}, ${e.end.slice(0, 4)}`;
-}

@@ -1,9 +1,9 @@
 import { Card, Tag } from "@/components/ui/blocks";
 import { cx, type } from "@/components/ui/primitives";
-import { dateLabel, dateParts, type EventItem } from "@/content/events";
+import { dateLabel, dateParts, type EventView } from "@/lib/events";
 
 /** Calendar-style date: big day number over a short month. */
-export function DateBlock({ event, className }: { event: EventItem; className?: string }) {
+export function DateBlock({ event, className }: { event: EventView; className?: string }) {
   const { day, month } = dateParts(event);
   return (
     <div
@@ -24,7 +24,7 @@ export function DateBlock({ event, className }: { event: EventItem; className?: 
  * The whole card links to the event's page. `size="sm"` is the denser past-events card (`dense` role):
  * no summary, and a canvas background because it sits on a surface-toned section.
  */
-export function EventCard({ event, size = "md" }: { event: EventItem; size?: "md" | "sm" }) {
+export function EventCard({ event, size = "md" }: { event: EventView; size?: "md" | "sm" }) {
   const md = size === "md";
   return (
     <Card

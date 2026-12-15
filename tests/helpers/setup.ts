@@ -11,7 +11,7 @@ process.env.NEXT_PUBLIC_SERVER_URL = "https://site.test";
 vi.stubGlobal("fetch", fakeResendFetch);
 
 // Page revalidation only works inside a Next.js request; outside one it's a no-op here.
-vi.mock("next/cache", () => ({ revalidateTag: vi.fn(), cacheTag: vi.fn() }));
+vi.mock("next/cache", () => ({ revalidateTag: vi.fn(), cacheTag: vi.fn(), cacheLife: vi.fn() }));
 // Cookies and headers exist only inside a Next.js request; the tests keep a jar of their own.
 vi.mock("next/headers", async () => {
   const { cookieJar } = await import("./cookies");
