@@ -1,6 +1,7 @@
 import { randomBytes } from "crypto";
-import type { PayloadRequest } from "payload";
+import type { PayloadEmailAdapter, PayloadRequest } from "payload";
 import { site } from "@/config/site";
+import { button, emailLayout, esc, heading, link, paragraph, toText } from "@/lib/email-layout";
 
 /** How long an invite's set-password link works. A "Forgot password?" link keeps Payload's one hour. */
 export const INVITE_DAYS = 7;
@@ -32,27 +33,25 @@ export const inviteURL = (token: string) => `${serverURL()}/admin/invite/${token
 /** A password nobody knows, for an account whose person sets their own through the invite. */
 export const unusablePassword = () => randomBytes(32).toString("base64url");
 
-const escape = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-
-const page = (paragraphs: string[]) =>
-  `<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5">${paragraphs.map((p) => `<p>${p}</p>`).join("")}</div>`;
-
-const link = (url: string) => `<a href="${url}">${url}</a>`;
-
 type Account = { email: string; name?: string | null };
-const hello = (user: Account) => `Hello${user.name ? ` ${escape(user.name)}` : ""},`;
+const hello = (user: Account) => paragraph(`Hello${user.name ? ` ${esc(user.name)}` : ""},`);
+const why = (what: string) => `You're getting this email because ${what} on ${esc(new URL(site.url).hostname)}.`;
 
 /** The "Forgot password?" email, sent by Payload with the token it made. */
 export const resetEmail = {
   subject: () => "Reset your Qubit-IL password",
   html: (args?: { token?: string; user?: Account }) =>
-    page([
-      hello(args?.user ?? { email: "" }),
-      `Someone asked to reset the password of your account on the Qubit-IL website. To choose a new one, open this link within an hour:`,
-      link(setPasswordURL(args?.token ?? "")),
-      `If it wasn't you, ignore this email: your password stays as it is.`,
-    ]),
+    emailLayout({
+      preview: "Choose a new password for your Qubit-IL account. The link works for an hour.",
+      content: [
+        heading("Reset your password"),
+        hello(args?.user ?? { email: "" }),
+        paragraph("Someone asked to reset the password of your account on the Qubit-IL website. To choose a new one, open this link within an hour:"),
+        button("Choose a new password", setPasswordURL(args?.token ?? "")),
+        paragraph("If it wasn't you, ignore this email: your password stays as it is."),
+      ],
+      footer: why("someone asked to reset your password"),
+    }),
 };
 
 /**
@@ -71,12 +70,34 @@ export async function sendInvite(req: PayloadRequest, user: Account): Promise<vo
   await req.payload.sendEmail({
     to: user.email,
     subject: "Your invite to the Qubit-IL website",
-    html: page([
-      hello(user),
-      `You now have an account on the Qubit-IL website. To start, choose your password here:`,
-      link(inviteURL(token)),
-      `The link works for ${INVITE_DAYS} days. If it runs out, ask the Admin to send the invite again.`,
-      `You'll log in at ${link(`${serverURL()}/admin`)} with this email address.`,
-    ]),
+    html: emailLayout({
+      preview: `Choose your password to start. The link works for ${INVITE_DAYS} days.`,
+      content: [
+        heading("Welcome to the Qubit-IL website"),
+        hello(user),
+        paragraph("You now have an account on the Qubit-IL website. To start, choose your password:"),
+        button("Set your password", inviteURL(token)),
+        paragraph(`The link works for ${INVITE_DAYS} days. If it runs out, ask the Admin to send the invite again.`),
+        paragraph(`You'll log in at ${link(`${serverURL()}/admin`)} with this email address.`),
+      ],
+      footer: why("the Admin made you an account"),
+    }),
   });
 }
+
+/**
+ * Gives every email a plain-text part next to its HTML, made from the HTML when the sender left it out
+ * (Payload's "Forgot password?" email sends HTML only). Some inboxes show it, and spam filters like it.
+ */
+export const withPlainText =
+  (adapter: PayloadEmailAdapter): PayloadEmailAdapter =>
+  (args) => {
+    const inner = adapter(args);
+    return {
+      ...inner,
+      sendEmail: (message) =>
+        inner.sendEmail(
+          typeof message.html === "string" && !message.text ? { ...message, text: toText(message.html) } : message,
+        ),
+    };
+  };

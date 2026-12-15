@@ -1,15 +1,6 @@
 import type { PayloadEmailAdapter } from "payload";
+import { toText } from "@/lib/email-layout";
 import { MAIL_FROM_ADDRESS, MAIL_FROM_NAME } from "./emails";
-
-/** An email's HTML as readable text, each link written out in full. */
-function asText(html: string): string {
-  return html
-    .replace(/<a [^>]*href="([^"]+)"[^>]*>[^<]*<\/a>/g, "$1")
-    .replace(/<\/p>/g, "\n\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
-    .trim();
-}
 
 /**
  * Local work only, when there's no Resend key: prints each email in full (links included) in the terminal
@@ -21,7 +12,7 @@ export const terminalEmailAdapter: PayloadEmailAdapter = ({ payload }) => ({
   defaultFromAddress: MAIL_FROM_ADDRESS,
   defaultFromName: MAIL_FROM_NAME,
   sendEmail: async (message) => {
-    const body = typeof message.html === "string" ? asText(message.html) : String(message.text ?? "");
+    const body = message.text ? String(message.text) : typeof message.html === "string" ? toText(message.html) : "";
     payload.logger.info(`\n──── Email (not sent: no RESEND_API_KEY) ────\nTo: ${[message.to].flat().join(", ")}\nSubject: ${message.subject}\n\n${body}\n────────────────────────────────────────────`);
   },
 });
