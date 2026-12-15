@@ -14,7 +14,7 @@ import { TeamMembers } from "./payload/collections/TeamMembers";
 import { Events } from "./payload/collections/Events";
 import { AuditLog } from "./payload/collections/AuditLog";
 import { jobs } from "./payload/jobs";
-import { MAIL_FROM_ADDRESS, MAIL_FROM_NAME } from "./payload/accounts/emails";
+import { MAIL_FROM_ADDRESS, MAIL_FROM_NAME, withPlainText } from "./payload/accounts/emails";
 import { terminalEmailAdapter } from "./payload/accounts/terminal-email";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -75,10 +75,12 @@ export default buildConfig({
   // Invites and password resets through Resend. Without a key: on a laptop each email is printed in full in
   // the terminal; on Vercel, Payload's fallback logs only the address and subject (no links in the logs).
   email: process.env.RESEND_API_KEY
-    ? resendAdapter({ apiKey: process.env.RESEND_API_KEY, defaultFromAddress: MAIL_FROM_ADDRESS, defaultFromName: MAIL_FROM_NAME })
+    ? withPlainText(
+        resendAdapter({ apiKey: process.env.RESEND_API_KEY, defaultFromAddress: MAIL_FROM_ADDRESS, defaultFromName: MAIL_FROM_NAME }),
+      )
     : process.env.VERCEL
       ? undefined
-      : terminalEmailAdapter,
+      : withPlainText(terminalEmailAdapter),
   typescript: { outputFile: path.resolve(dirname, "payload-types.ts") },
   db: postgresAdapter({
     pool: { connectionString: databaseUrl },
