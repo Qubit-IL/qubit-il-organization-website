@@ -327,7 +327,7 @@ export interface Event {
       }[]
     | null;
   /**
-   * Photos from the Event, in the order shown.
+   * Photos from the Event, in the order shown. Drag a row to move it; open it to add a caption.
    */
   gallery?:
     | {

@@ -158,7 +158,15 @@ export const Events: CollectionConfig = {
       name: "gallery",
       type: "array",
       labels: { singular: "Photo", plural: "Photos" },
-      admin: { description: "Photos from the Event, in the order shown." },
+      admin: {
+        description: "Photos from the Event, in the order shown. Drag a row to move it; open it to add a caption.",
+        // Collapsed rows keep a gallery of 60 photos short enough to drag through.
+        initCollapsed: true,
+        components: {
+          beforeInput: ["/payload/admin/GalleryUpload#GalleryUpload"],
+          RowLabel: "/payload/admin/GalleryRowLabel#GalleryRowLabel",
+        },
+      },
       fields: [
         { name: "image", type: "upload", relationTo: "media", required: true },
         { name: "caption", type: "text" },
