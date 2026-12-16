@@ -22,6 +22,7 @@ export const canPreview = (person: Person | null, doc: Record<string, unknown>) 
   can(person, "events.update", doc) && can(person, "events.read", doc);
 import { auditDelete, auditPublishing } from "../hooks/audit";
 import { revalidateOnChange } from "../hooks/revalidate";
+import { scheduledPublishEndpoints } from "../jobs/scheduled-publish";
 
 export const EVENTS_TAG = "events";
 
@@ -73,6 +74,8 @@ export const Events: CollectionConfig = {
     },
   },
   defaultSort: "-date",
+  // For the Schedule drawer: is the draft publishable now, and which scheduled publishes failed.
+  endpoints: scheduledPublishEndpoints("events"),
   // Draft / Published, with autosave: changes are kept as a draft until Publish.
   // The Publish button's ▾ → Schedule queues the publish; the scheduler runs it (src/payload/jobs/scheduled-publish.ts).
   versions: { drafts: { autosave: true, schedulePublish: { timeFormat: "HH:mm", timeIntervals: 15 } }, maxPerDoc: 50 },

@@ -152,6 +152,7 @@ export function NoUnpublishButton() {
 }
 
 type Upcoming = { id: number | string; waitUntil?: string; input: { type: string } };
+type Failed = { id: number | string; waitUntil: string; message: string };
 
 /** Pick a time to publish, and see or cancel the times already set. */
 function ScheduleDrawer({
@@ -166,21 +167,42 @@ function ScheduleDrawer({
   collectionSlug: string;
 }) {
   const { title } = useDocumentTitle();
+  const { config } = useConfig();
   const { schedulePublish, getUpcomingScheduledPublish } = useServerFunctions();
   const [date, setDate] = useState<Date>();
   const [saving, setSaving] = useState(false);
+  const [refused, setRefused] = useState<string>();
   const [upcoming, setUpcoming] = useState<Upcoming[]>();
+  const [failed, setFailed] = useState<Failed[]>([]);
+
+  /** One of this record's endpoints (src/payload/jobs/scheduled-publish.ts). */
+  const fetchRecord = useCallback(
+    async <T,>(path: string): Promise<T> => {
+      const url = formatAdminURL({ apiRoute: config.routes.api, serverURL: config.serverURL, path: `/${collectionSlug}/${id}/${path}` });
+      const response = await fetch(url, { credentials: "include" });
+      if (!response.ok) throw new Error(`${path}: ${response.status}`);
+      return (await response.json()) as T;
+    },
+    [config.routes.api, config.serverURL, collectionSlug, id],
+  );
 
   const load = useCallback(
-    async () => ((await getUpcomingScheduledPublish({ id, collectionSlug })) as Upcoming[]).filter((d) => d.input.type === "publish"),
-    [getUpcomingScheduledPublish, id, collectionSlug],
+    async () => ({
+      upcoming: ((await getUpcomingScheduledPublish({ id, collectionSlug })) as Upcoming[]).filter((d) => d.input.type === "publish"),
+      failed: await fetchRecord<Failed[]>("failed-scheduled-publishes"),
+    }),
+    [getUpcomingScheduledPublish, fetchRecord, id, collectionSlug],
   );
-  const refresh = async () => setUpcoming(await load());
+  const show = (lists: { upcoming: Upcoming[]; failed: Failed[] }) => {
+    setUpcoming(lists.upcoming);
+    setFailed(lists.failed);
+  };
+  const refresh = async () => show(await load());
 
   useEffect(() => {
     let live = true;
     load()
-      .then((docs) => live && setUpcoming(docs))
+      .then((lists) => live && show(lists))
       .catch(() => toast.error("Couldn't load the times already scheduled."));
     return () => {
       live = false;
@@ -191,7 +213,14 @@ function ScheduleDrawer({
     if (!date) return toast.error("Pick a date and time first.");
     if (date.getTime() <= Date.now()) return toast.error("Pick a time in the future.");
     setSaving(true);
+    setRefused(undefined);
     try {
+      // Publish would refuse this draft now, so a scheduled publish would fail too: say why instead.
+      const check = await fetchRecord<{ ok: boolean; message?: string }>("publish-check");
+      if (!check.ok) {
+        setRefused(check.message);
+        return;
+      }
       const result = (await schedulePublish({ type: "publish", date, doc })) as { error?: string } | undefined;
       if (result?.error) return toast.error(result.error);
       setDate(undefined);
@@ -204,15 +233,15 @@ function ScheduleDrawer({
     }
   };
 
-  const cancel = async (jobId: number | string) => {
+  const cancel = async (jobId: number | string, done = "Cancelled.") => {
     try {
       // A failed delete comes back as `{ error }`, not as a throw.
       const result = (await schedulePublish({ deleteID: jobId })) as { error?: string } | undefined;
-      if (result?.error) return toast.error(`Couldn't cancel: ${result.error}`);
-      toast.success("Cancelled.");
+      if (result?.error) return toast.error(`That didn't work: ${result.error}`);
+      toast.success(done);
       await refresh();
     } catch {
-      toast.error("Couldn't cancel. Try again.");
+      toast.error("That didn't work. Try again.");
     }
   };
 
@@ -241,9 +270,31 @@ function ScheduleDrawer({
         </div>
         <div>
           <Button buttonStyle="primary" disabled={saving} onClick={() => void save()} size="medium">
-            {saving ? "Scheduling…" : "Schedule"}
+            {saving ? "Checking…" : "Schedule"}
           </Button>
+          {refused && (
+            <p role="alert" style={{ color: "var(--theme-error-500)", marginTop: "calc(var(--base) / 2)" }}>
+              Not scheduled: Publish would refuse this draft now. {refused}
+            </p>
+          )}
         </div>
+        {failed.length > 0 && (
+          <div>
+            <h4 style={{ marginBottom: "calc(var(--base) / 2)", color: "var(--theme-error-500)" }}>Didn&apos;t publish</h4>
+            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "var(--base)" }}>
+              {failed.map((f) => (
+                <li key={f.id} style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "var(--base)" }}>
+                  <span>
+                    Scheduled for {when(f.waitUntil)}. {f.message} Fix it, then schedule again or publish.
+                  </span>
+                  <Button buttonStyle="secondary" size="small" margin={false} onClick={() => void cancel(f.id, "Dismissed.")}>
+                    Dismiss
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div>
           <h4 style={{ marginBottom: "calc(var(--base) / 2)" }}>Scheduled</h4>
           {upcoming === undefined ? (
