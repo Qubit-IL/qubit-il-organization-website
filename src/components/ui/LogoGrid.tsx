@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { Org } from "@/content/ecosystem";
+import type { LogoCard as Org } from "@/payload/queries/companies";
 import { cx, externalProps, type } from "./primitives";
 
 type Group = { title?: string; orgs: Org[] };

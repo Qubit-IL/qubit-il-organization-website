@@ -4,7 +4,7 @@ import type { MediaSpec } from "@/components/ui/Media";
 import { LogoGrid } from "@/components/ui/LogoGrid";
 import { Button, Section, cx, type } from "@/components/ui/primitives";
 import { Card } from "@/components/ui/blocks";
-import { academia, companies, partners } from "@/content/ecosystem";
+import { getDirectory } from "@/payload/queries/cached";
 
 export const metadata: Metadata = {
   title: "Israel's Quantum Ecosystem",
@@ -32,7 +32,8 @@ const areas: { id: string; title: string; body: string; media: MediaSpec }[] = [
   },
 ];
 
-export default function EcosystemPage() {
+export default async function EcosystemPage() {
+  const { members, partners, businesses, academia } = await getDirectory();
   return (
     <>
       <PageHeader
@@ -65,7 +66,7 @@ export default function EcosystemPage() {
       >
         <LogoGrid
           groups={[
-            { title: "Members", orgs: companies.filter((c) => c.member) },
+            { title: "Members", orgs: members },
             { title: "Partners", orgs: partners },
           ]}
         />
@@ -76,7 +77,7 @@ export default function EcosystemPage() {
         title="Ecosystem companies"
         intro="Startups and companies developing quantum hardware, software, security and enabling technologies in Israel."
       >
-        <LogoGrid orgs={companies} />
+        <LogoGrid orgs={businesses} />
       </Section>
 
       <Section
