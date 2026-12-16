@@ -12,6 +12,14 @@ import {
   lexicalEditor,
 } from "@payloadcms/richtext-lexical";
 import { allow, allowOrPublished, hiddenUnless } from "../access/collection-access";
+import { can, type Person } from "../access/can";
+
+/**
+ * Who sees an Event's draft in Preview: people who can edit it. Reading drafts takes `events.read` too: without
+ * it, Payload's draft read quietly returns the published version, which Preview would show as the draft.
+ */
+export const canPreview = (person: Person | null, doc: Record<string, unknown>) =>
+  can(person, "events.update", doc) && can(person, "events.read", doc);
 import { auditDelete, auditPublishing } from "../hooks/audit";
 import { revalidateOnChange } from "../hooks/revalidate";
 
@@ -54,10 +62,20 @@ export const Events: CollectionConfig = {
     useAsTitle: "title",
     defaultColumns: ["title", "date", "place", "kind", "_status"],
     hidden: hiddenUnless("events.update"),
+    // The Preview button: opens the unpublished page, which shows it only to people who can edit this Event.
+    preview: (doc, { req }) => (canPreview(req.user as Person | null, doc) ? `/preview/events/${doc.id}` : null),
+    components: {
+      edit: {
+        // Schedule and Unpublish in the Publish button's ▾ menu; no scheduled unpublish.
+        PublishButton: "/payload/admin/PublishMenu#PublishMenu",
+        UnpublishButton: "/payload/admin/PublishMenu#NoUnpublishButton",
+      },
+    },
   },
   defaultSort: "-date",
   // Draft / Published, with autosave: changes are kept as a draft until Publish.
-  versions: { drafts: { autosave: true }, maxPerDoc: 50 },
+  // The Publish button's ▾ → Schedule queues the publish; the scheduler runs it (src/payload/jobs/scheduled-publish.ts).
+  versions: { drafts: { autosave: true, schedulePublish: { timeFormat: "HH:mm", timeIntervals: 15 } }, maxPerDoc: 50 },
   access: {
     // Everyone sees published Events; drafts only with the Permission.
     read: allowOrPublished("events.read"),
