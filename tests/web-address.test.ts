@@ -70,6 +70,23 @@ describe("an Event's web address", () => {
     expect(draft.slug).toBe("hack-2030");
   });
 
+  it("gets -2, -3 and so on when another Event already has that address", async () => {
+    const first = await newDraft("Quantum Night");
+    const second = await newDraft("Quantum Night");
+    const third = await newDraft("Quantum Night");
+    expect([first.slug, second.slug, third.slug]).toEqual(["quantum-night", "quantum-night-2", "quantum-night-3"]);
+    const saved = await as.update({ collection: "events", id: second.id, data: { title: "Quantum Night" }, draft: true, autosave: true });
+    expect(saved.slug).toBe("quantum-night-2");
+  });
+
+  it("keeps its own address when saved again, rather than counting itself as taken", async () => {
+    const empty = await as.create({ collection: "events", data: {} as Event, draft: true });
+    const typing = (title: string) =>
+      as.update({ collection: "events", id: empty.id, data: { ...fields(title) }, draft: true, autosave: true });
+    expect((await typing("Solo Talk")).slug).toBe("solo-talk");
+    expect((await typing("Solo Talk")).slug).toBe("solo-talk");
+  });
+
   it("is required to publish: a title with no letters or digits to use is refused", async () => {
     const draft = await newDraft("כנס קוונטים");
     await expect(as.update({ collection: "events", id: draft.id, data: { _status: "published" } })).rejects.toThrow(/Web address/);

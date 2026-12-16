@@ -46,6 +46,8 @@ export default withScheduledPublish(buildConfig({
       providers: [
         // Inter, and the theme following the system setting while a page is open.
         "/payload/admin/AdminTheme#AdminTheme",
+        // Create New always loads the page from the server, so it never reopens the previous new record.
+        "/payload/admin/FreshCreate#FreshCreate",
         // Sends an Admin or Editor without an authenticator app to set one up (payload-totp's screen).
         "/payload/admin/MfaSetupGate#MfaSetupGate",
       ],

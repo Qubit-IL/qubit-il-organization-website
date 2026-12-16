@@ -20,6 +20,7 @@ import { NoUnpublishButton as NoUnpublishButton_e92c812e65bd3f9d0a07780c1aeb42ca
 import { AdminIcon as AdminIcon_5a7677049bffc15cb0bb8cd55f4b061a } from '../../../payload/admin/graphics'
 import { AdminLogo as AdminLogo_5a7677049bffc15cb0bb8cd55f4b061a } from '../../../payload/admin/graphics'
 import { AdminTheme as AdminTheme_a56f2a38d96da9443f618ad703a1f64e } from '../../../payload/admin/AdminTheme'
+import { FreshCreate as FreshCreate_274575964357105defe72f0aefb28175 } from '../../../payload/admin/FreshCreate'
 import { MfaSetupGate as MfaSetupGate_dbb072ff35c22052c6a3bcdbb03bf6d8 } from '../../../payload/admin/MfaSetupGate'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 import { TOTPProvider as TOTPProvider_4eaf6cb33cfb75be01716613e3c9a512 } from 'payload-totp/rsc'
@@ -52,6 +53,7 @@ export const importMap = {
   "/payload/admin/graphics#AdminIcon": AdminIcon_5a7677049bffc15cb0bb8cd55f4b061a,
   "/payload/admin/graphics#AdminLogo": AdminLogo_5a7677049bffc15cb0bb8cd55f4b061a,
   "/payload/admin/AdminTheme#AdminTheme": AdminTheme_a56f2a38d96da9443f618ad703a1f64e,
+  "/payload/admin/FreshCreate#FreshCreate": FreshCreate_274575964357105defe72f0aefb28175,
   "/payload/admin/MfaSetupGate#MfaSetupGate": MfaSetupGate_dbb072ff35c22052c6a3bcdbb03bf6d8,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e,
   "payload-totp/rsc#TOTPProvider": TOTPProvider_4eaf6cb33cfb75be01716613e3c9a512,

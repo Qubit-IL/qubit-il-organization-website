@@ -1,4 +1,4 @@
-import { slugField, type CollectionConfig, type TextField } from "payload";
+import { slugField, type CheckboxField, type CollectionConfig, type FieldHook, type PayloadRequest, type TextField } from "payload";
 import {
   BoldFeature,
   FixedToolbarFeature,
@@ -53,6 +53,26 @@ export const toWebAddress = (title: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+
+/**
+ * The first of `base`, `base-2`, `base-3`… that no other Event uses. Web addresses are unique, so a second
+ * "Quantum Night" gets quantum-night-2 rather than failing to save.
+ */
+const freeWebAddress = async (req: PayloadRequest, base: string, id?: number | string) => {
+  const { docs } = await req.payload.find({
+    collection: "events",
+    where: { and: [{ slug: { like: base } }, ...(id === undefined ? [] : [{ id: { not_equals: id } }])] },
+    select: { slug: true },
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+    req,
+  });
+  const taken = new Set(docs.map((d) => d.slug));
+  let address = base;
+  for (let n = 2; taken.has(address); n++) address = `${base}-${n}`;
+  return address;
+};
 
 const publishing = auditPublishing("title");
 const revalidate = revalidateOnChange(EVENTS_TAG);
@@ -207,6 +227,21 @@ export const Events: CollectionConfig = {
     slugField({
       slugify: ({ valueToSlugify }) => toWebAddress(String(valueToSlugify ?? "")) || undefined,
       overrides: (row) => {
+        // After Payload makes the address from the title, move it to the first free one (-2, -3…). Only one
+        // made from the title is moved: one typed by hand that's taken is refused, so nobody's link changes silently.
+        const generate = row.fields.find((f) => "name" in f && f.name === "generateSlug") as CheckboxField;
+        const [makeFromTitle] = generate.hooks?.beforeChange ?? [];
+        const makeFree: FieldHook = async (args) => {
+          const result = await makeFromTitle(args);
+          const { data, originalDoc, req } = args;
+          const made = data?.slug;
+          if (data && typeof made === "string" && made && made !== originalDoc?.slug && made === toWebAddress(String(data.title ?? ""))) {
+            data.slug = await freeWebAddress(req, made, originalDoc?.id);
+          }
+          return result;
+        };
+        generate.hooks = { ...generate.hooks, beforeChange: [makeFree] };
+
         const slug = row.fields.find((f) => "name" in f && f.name === "slug") as TextField;
         slug.label = "Web address";
         // Our own rule replaces Payload's "required" check, so it must refuse an empty address itself. (Drafts
