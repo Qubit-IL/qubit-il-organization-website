@@ -1,3 +1,6 @@
+import { writeFile } from "fs/promises";
+import os from "os";
+import path from "path";
 import { beforeAll, describe, expect, it } from "vitest";
 import sharp from "sharp";
 import type { Payload } from "payload";
@@ -51,5 +54,16 @@ describe("Media", () => {
       .toBuffer();
     expect(noisy.length).toBeGreaterThan(10 * 1024 * 1024);
     await expect(upload(noisy, "huge.png", "image/png")).rejects.toThrow(/10 MB/);
+
+    // A browser upload to Blob that claims to be small: Payload fetches it back to a temporary file first.
+    const fetched = path.join(os.tmpdir(), `fetched-${Date.now()}.png`);
+    await writeFile(fetched, noisy);
+    await expect(
+      payload.create({
+        collection: "media",
+        data: {},
+        file: { data: Buffer.alloc(0), name: "claims-small.png", mimetype: "image/png", size: 1000, tempFilePath: fetched },
+      }),
+    ).rejects.toThrow(/10 MB/);
   });
 });

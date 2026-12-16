@@ -1,3 +1,4 @@
+import { stat } from "fs/promises";
 import path from "path";
 import { fileURLToPath } from "url";
 import { APIError, type CollectionConfig } from "payload";
@@ -7,11 +8,10 @@ import { auditDelete } from "../hooks/audit";
 import { revalidateOnChange } from "../hooks/revalidate";
 import { TEAM_MEMBERS_TAG } from "./TeamMembers";
 import { EVENTS_TAG } from "./Events";
+import { MAX_IMAGE_BYTES, MAX_IMAGE_WIDTH, PHOTO_TYPES } from "../media-limits";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-export const MAX_IMAGE_WIDTH = 2560;
 
 const revalidate = revalidateOnChange(TEAM_MEMBERS_TAG, EVENTS_TAG);
 
@@ -42,7 +42,7 @@ export const Media: CollectionConfig = {
   upload: {
     // Used only when there's no Blob token (tests, local runs without Blob).
     staticDir: path.resolve(dirname, "../../../.media"),
-    mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/avif", "image/svg+xml"],
+    mimeTypes: [...Object.keys(PHOTO_TYPES), "image/svg+xml"],
     // The original is kept at most 2560 px wide.
     resizeOptions: { width: MAX_IMAGE_WIDTH, withoutEnlargement: true },
     // Web-sized copies. Only sizes smaller than the original are made.
@@ -59,7 +59,7 @@ export const Media: CollectionConfig = {
     afterChange: revalidate.afterChange,
     afterDelete: [auditDelete("filename"), ...revalidate.afterDelete],
     beforeChange: [
-      ({ data, req }) => {
+      async ({ data, req }) => {
         // Only when a new file arrives: editing an existing SVG's alt text isn't an upload.
         // Checked for every person; system tasks (seeds, the import) run without one and may upload SVG logos.
         // Visitors never reach this, because they can't create images at all.
@@ -68,7 +68,8 @@ export const Media: CollectionConfig = {
         }
         // The size as uploaded, before any shrinking. Client uploads to Blob skip the server's request limit,
         // so the 10 MB cap is checked here for every path.
-        const size = req.file?.size ?? data.filesize;
+        // A browser upload to Blob declares its own size; the file Payload fetched back from Blob says the truth.
+        const size = req.file?.tempFilePath ? (await stat(req.file.tempFilePath)).size : (req.file?.size ?? data.filesize);
         if (typeof size === "number" && size > MAX_IMAGE_BYTES) {
           throw new APIError("Images must be 10 MB or smaller.", 400, null, true);
         }
