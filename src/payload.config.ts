@@ -14,6 +14,7 @@ import { TeamMembers } from "./payload/collections/TeamMembers";
 import { Events } from "./payload/collections/Events";
 import { AuditLog } from "./payload/collections/AuditLog";
 import { jobs } from "./payload/jobs";
+import { withScheduledPublish } from "./payload/jobs/scheduled-publish";
 import { MAIL_FROM_ADDRESS, MAIL_FROM_NAME, withPlainText } from "./payload/accounts/emails";
 import { terminalEmailAdapter } from "./payload/accounts/terminal-email";
 
@@ -26,7 +27,8 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
  */
 const databaseUrl = process.env.DATABASE_URL?.replace(/([?&]sslmode=)(prefer|require|verify-ca)(?=&|$)/, "$1verify-full");
 
-export default buildConfig({
+// withScheduledPublish: scheduled publishes run as the person who scheduled them (see that file).
+export default withScheduledPublish(buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
@@ -44,6 +46,8 @@ export default buildConfig({
       providers: [
         // Inter, and the theme following the system setting while a page is open.
         "/payload/admin/AdminTheme#AdminTheme",
+        // Create New on Events makes the draft through the API, then opens it (see the file for why).
+        "/payload/admin/FreshCreate#FreshCreate",
         // Sends an Admin or Editor without an authenticator app to set one up (payload-totp's screen).
         "/payload/admin/MfaSetupGate#MfaSetupGate",
       ],
@@ -111,4 +115,4 @@ export default buildConfig({
       totp: { issuer: "Qubit-IL" },
     }),
   ],
-});
+}));

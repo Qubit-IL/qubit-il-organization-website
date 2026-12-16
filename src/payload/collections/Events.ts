@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "payload";
+import { slugField, type CheckboxField, type CollectionConfig, type FieldHook, type PayloadRequest, type TextField } from "payload";
 import {
   BoldFeature,
   FixedToolbarFeature,
@@ -12,8 +12,17 @@ import {
   lexicalEditor,
 } from "@payloadcms/richtext-lexical";
 import { allow, allowOrPublished, hiddenUnless } from "../access/collection-access";
+import { can, type Person } from "../access/can";
+
+/**
+ * Who sees an Event's draft in Preview: people who can edit it. Reading drafts takes `events.read` too: without
+ * it, Payload's draft read quietly returns the published version, which Preview would show as the draft.
+ */
+export const canPreview = (person: Person | null, doc: Record<string, unknown>) =>
+  can(person, "events.update", doc) && can(person, "events.read", doc);
 import { auditDelete, auditPublishing } from "../hooks/audit";
 import { revalidateOnChange } from "../hooks/revalidate";
+import { scheduledPublishEndpoints } from "../jobs/scheduled-publish";
 
 export const EVENTS_TAG = "events";
 
@@ -38,6 +47,33 @@ export const eventRoles = ["Organizer", "Co-host", "Partner", "Community partner
 
 const options = (labels: readonly string[]) => labels.map((label) => ({ label, value: label }));
 
+/** A title as a web address: lowercase letters and digits, each run of anything else one dash ("Q2B — Tel Aviv" → "q2b-tel-aviv"). */
+export const toWebAddress = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+/**
+ * The first of `base`, `base-2`, `base-3`… that no other Event uses. Web addresses are unique, so a second
+ * "Quantum Night" gets quantum-night-2 rather than failing to save.
+ */
+const freeWebAddress = async (req: PayloadRequest, base: string, id?: number | string) => {
+  const { docs } = await req.payload.find({
+    collection: "events",
+    where: { and: [{ slug: { like: base } }, ...(id === undefined ? [] : [{ id: { not_equals: id } }])] },
+    select: { slug: true },
+    pagination: false,
+    depth: 0,
+    overrideAccess: true,
+    req,
+  });
+  const taken = new Set(docs.map((d) => d.slug));
+  let address = base;
+  for (let n = 2; taken.has(address); n++) address = `${base}-${n}`;
+  return address;
+};
+
 const publishing = auditPublishing("title");
 const revalidate = revalidateOnChange(EVENTS_TAG);
 
@@ -54,10 +90,22 @@ export const Events: CollectionConfig = {
     useAsTitle: "title",
     defaultColumns: ["title", "date", "place", "kind", "_status"],
     hidden: hiddenUnless("events.update"),
+    // The Preview button: opens the unpublished page, which shows it only to people who can edit this Event.
+    preview: (doc, { req }) => (canPreview(req.user as Person | null, doc) ? `/preview/events/${doc.id}` : null),
+    components: {
+      edit: {
+        // Schedule and Unpublish in the Publish button's ▾ menu; no scheduled unpublish.
+        PublishButton: "/payload/admin/PublishMenu#PublishMenu",
+        UnpublishButton: "/payload/admin/PublishMenu#NoUnpublishButton",
+      },
+    },
   },
   defaultSort: "-date",
+  // For the Schedule drawer: is the draft publishable now, and which scheduled publishes failed.
+  endpoints: scheduledPublishEndpoints("events"),
   // Draft / Published, with autosave: changes are kept as a draft until Publish.
-  versions: { drafts: { autosave: true }, maxPerDoc: 50 },
+  // The Publish button's ▾ → Schedule queues the publish; the scheduler runs it (src/payload/jobs/scheduled-publish.ts).
+  versions: { drafts: { autosave: true, schedulePublish: { timeFormat: "HH:mm", timeIntervals: 15 } }, maxPerDoc: 50 },
   access: {
     // Everyone sees published Events; drafts only with the Permission.
     read: allowOrPublished("events.read"),
@@ -174,17 +222,41 @@ export const Events: CollectionConfig = {
     },
 
     // Side panel: kind, Qubit-IL's part, registration, invitation only.
-    {
-      name: "slug",
-      label: "Web address",
-      type: "text",
-      required: true,
-      unique: true,
-      index: true,
-      validate: (value: string | null | undefined) =>
-        !value || /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value) || "Use lowercase letters, numbers and dashes, such as golden-qubit-2026.",
-      admin: { position: "sidebar", description: "The page is at /events/<web address>. Changing it breaks shared links." },
-    },
+    // Payload's slug field: made from the title until the Event is first published, then left alone so shared
+    // links keep working. One typed by hand always wins.
+    slugField({
+      slugify: ({ valueToSlugify }) => toWebAddress(String(valueToSlugify ?? "")) || undefined,
+      overrides: (row) => {
+        // After Payload makes the address from the title, move it to the first free one (-2, -3…). Only one
+        // made from the title is moved: one typed by hand that's taken is refused, so nobody's link changes silently.
+        const generate = row.fields.find((f) => "name" in f && f.name === "generateSlug") as CheckboxField;
+        const [makeFromTitle] = generate.hooks?.beforeChange ?? [];
+        const makeFree: FieldHook = async (args) => {
+          const result = await makeFromTitle(args);
+          const { data, originalDoc, req } = args;
+          const made = data?.slug;
+          if (data && typeof made === "string" && made && made !== originalDoc?.slug && made === toWebAddress(String(data.title ?? ""))) {
+            data.slug = await freeWebAddress(req, made, originalDoc?.id);
+          }
+          return result;
+        };
+        generate.hooks = { ...generate.hooks, beforeChange: [makeFree] };
+
+        const slug = row.fields.find((f) => "name" in f && f.name === "slug") as TextField;
+        slug.label = "Web address";
+        // Our own rule replaces Payload's "required" check, so it must refuse an empty address itself. (Drafts
+        // aren't validated, so autosave never trips it.)
+        slug.validate = (value: string | null | undefined) =>
+          !value
+            ? "Add a web address: lowercase letters, numbers and dashes, such as golden-qubit-2026."
+            : /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value) || "Use lowercase letters, numbers and dashes, such as golden-qubit-2026.";
+        slug.admin = {
+          ...slug.admin,
+          description: "The page is at /events/<web address>. Made from the title until the first publish; changing it later breaks shared links.",
+        };
+        return row;
+      },
+    }),
     { name: "kind", type: "select", options: options(eventKinds), admin: { position: "sidebar" } },
     { name: "role", label: "Qubit-IL's part", type: "select", options: options(eventRoles), admin: { position: "sidebar" } },
     { name: "organizer", type: "text", admin: { position: "sidebar", description: "Who runs it, when it isn't Qubit-IL." } },

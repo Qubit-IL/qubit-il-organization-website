@@ -14,7 +14,11 @@ export function revalidateOnChange(...tags: string[]) {
     if (context.disableRevalidate) return;
     for (const tag of tags) revalidateTag(tag, { expire: 0 });
   };
-  const afterChange: CollectionAfterChangeHook = ({ doc, context }) => {
+  const afterChange: CollectionAfterChangeHook = ({ doc, operation, context }) => {
+    // A new draft can't be on any public page. Skipping it matters: /admin's create screen saves a new draft while
+    // it renders (for collections with autosave), and Next refuses revalidation during a render. Updates always
+    // revalidate, because a draft save's previous record may itself be a draft even while a published one exists.
+    if (operation === "create" && (doc as { _status?: string })._status === "draft") return doc;
     revalidate(context);
     return doc;
   };

@@ -25,9 +25,9 @@ export function isScheduler(req: Pick<PayloadRequest, "headers">): boolean {
 }
 
 /**
- * Does nothing. Payload builds its queue only once at least one task exists, and until the tickets with real
- * tasks land (scheduled publish, Job auto-close, orphan file cleanup) this one keeps the queue, and the
- * scheduler's refusal of calls without the secret, in place. Tests queue it to check the runner.
+ * Does nothing. Tests queue it to check the runner and the scheduler's call without depending on any real task.
+ * The real tasks: scheduled publish (`./scheduled-publish.ts`, added by Payload), with Job auto-close and orphan
+ * file cleanup to come.
  */
 const heartbeat: TaskConfig<{ input: Record<string, never>; output: Record<string, never> }> = {
   slug: "heartbeat",

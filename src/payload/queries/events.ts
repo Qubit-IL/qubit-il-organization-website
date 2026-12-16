@@ -1,6 +1,9 @@
 import type { Payload } from "payload";
 import type { Event, Media } from "@/payload-types";
 import { israelDay, isUpcoming, type EventImage, type EventView } from "@/lib/events";
+import { actAs, type ActingUser } from "../access/act-as";
+import type { Person } from "../access/can";
+import { canPreview } from "../collections/Events";
 
 /** Null when the image is gone (its Media was deleted). */
 function toImage(media: Event["image"] | undefined, fallbackAlt: string): EventImage | null {
@@ -72,4 +75,24 @@ export async function findPublishedEvents(payload: Payload, now = new Date()): P
     ...upcoming.filter((e) => !dated(e)),
     ...views.filter((e) => !e.upcoming).sort(byDateDesc),
   ];
+}
+
+/** What Preview shows: the draft as its page would look, or what it still lacks before it can have a page. */
+export type EventPreview = { event: EventView } | { missing: "image" };
+
+/**
+ * The Event's latest draft, as its page would show it, for Preview. Null unless the person can edit this Event,
+ * so the preview page shows nothing to anyone else, and no link to it works on its own.
+ */
+export async function findEventPreview(payload: Payload, user: ActingUser | null, id: number | string): Promise<EventPreview | null> {
+  if (!user) return null;
+  // Event ids are numbers; anything else names no Event.
+  const eventId = Number(id);
+  if (!Number.isInteger(eventId)) return null;
+  const doc = await actAs(payload, user)
+    .findByID({ collection: "events", id: eventId, draft: true, depth: 1, disableErrors: true })
+    .catch(() => null);
+  if (!doc || !canPreview(user as Person, doc as unknown as Record<string, unknown>)) return null;
+  const event = toView(doc, new Date());
+  return event ? { event } : { missing: "image" };
 }

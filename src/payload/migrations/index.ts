@@ -3,6 +3,8 @@ import * as migration_20261209_062554_permissions from './20261209_062554_permis
 import * as migration_20261210_162949_accounts from './20261210_162949_accounts';
 import * as migration_20261214_200055_scheduler from './20261214_200055_scheduler';
 import * as migration_20261214_202816_events from './20261214_202816_events';
+import * as migration_20261216_064136_scheduled_publish from './20261216_064136_scheduled_publish';
+import * as migration_20261216_173059_event_web_address from './20261216_173059_event_web_address';
 
 export const migrations = [
   {
@@ -28,6 +30,16 @@ export const migrations = [
   {
     up: migration_20261214_202816_events.up,
     down: migration_20261214_202816_events.down,
-    name: '20261214_202816_events'
+    name: '20261214_202816_events',
+  },
+  {
+    up: migration_20261216_064136_scheduled_publish.up,
+    down: migration_20261216_064136_scheduled_publish.down,
+    name: '20261216_064136_scheduled_publish',
+  },
+  {
+    up: migration_20261216_173059_event_web_address.up,
+    down: migration_20261216_173059_event_web_address.down,
+    name: '20261216_173059_event_web_address'
   },
 ];

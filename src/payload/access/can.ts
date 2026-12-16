@@ -28,12 +28,19 @@ export function needsMfa(person: Person): boolean {
 }
 
 /**
+ * Marks a person a queued task acts as, such as a scheduled publish (`src/payload/jobs/scheduled-publish.ts`).
+ * Only that code sets it: Payload sets `_strategy` from the login method, and no login method has this name.
+ */
+export const SCHEDULED_TASK_STRATEGY = "scheduled-task";
+
+/**
  * What the person still owes before they can act on this login: `setup` (their Role needs an authenticator
  * app and they have none yet), `code` (they set one up but haven't entered a code this session), or nothing.
- * API keys skip codes, as payload-totp does.
+ * API keys skip codes, as payload-totp does. So does a task the person queued, because they entered their
+ * code to queue it.
  */
 export function owedCode(person: Person): "setup" | "code" | null {
-  if (person._strategy === "totp" || person._strategy === "api-key") return null;
+  if (person._strategy === "totp" || person._strategy === "api-key" || person._strategy === SCHEDULED_TASK_STRATEGY) return null;
   if (person.hasTotp) return "code";
   return needsMfa(person) ? "setup" : null;
 }
