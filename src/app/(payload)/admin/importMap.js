@@ -14,6 +14,7 @@ import { HeadingFeatureClient as HeadingFeatureClient_e70f5e05f09f93e00b997edb1e
 import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { GalleryUpload as GalleryUpload_e6acde04315d94c081c365c5716815b7 } from '../../../payload/admin/GalleryUpload'
 import { GalleryRowLabel as GalleryRowLabel_bad5e4a17b04e28dfb26b98fdbc5b857 } from '../../../payload/admin/GalleryRowLabel'
+import { SlugField as SlugField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { PublishMenu as PublishMenu_e92c812e65bd3f9d0a07780c1aeb42ca } from '../../../payload/admin/PublishMenu'
 import { NoUnpublishButton as NoUnpublishButton_e92c812e65bd3f9d0a07780c1aeb42ca } from '../../../payload/admin/PublishMenu'
 import { AdminIcon as AdminIcon_5a7677049bffc15cb0bb8cd55f4b061a } from '../../../payload/admin/graphics'
@@ -45,6 +46,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ParagraphFeatureClient": ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/payload/admin/GalleryUpload#GalleryUpload": GalleryUpload_e6acde04315d94c081c365c5716815b7,
   "/payload/admin/GalleryRowLabel#GalleryRowLabel": GalleryRowLabel_bad5e4a17b04e28dfb26b98fdbc5b857,
+  "@payloadcms/next/client#SlugField": SlugField_2b8867833a34864a02ddf429b0728a40,
   "/payload/admin/PublishMenu#PublishMenu": PublishMenu_e92c812e65bd3f9d0a07780c1aeb42ca,
   "/payload/admin/PublishMenu#NoUnpublishButton": NoUnpublishButton_e92c812e65bd3f9d0a07780c1aeb42ca,
   "/payload/admin/graphics#AdminIcon": AdminIcon_5a7677049bffc15cb0bb8cd55f4b061a,

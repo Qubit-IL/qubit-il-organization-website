@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "payload";
+import { slugField, type CollectionConfig, type TextField } from "payload";
 import {
   BoldFeature,
   FixedToolbarFeature,
@@ -46,6 +46,13 @@ export const eventKinds = [
 export const eventRoles = ["Organizer", "Co-host", "Partner", "Community partner", "Speaker", "Moderator"] as const;
 
 const options = (labels: readonly string[]) => labels.map((label) => ({ label, value: label }));
+
+/** A title as a web address: lowercase letters and digits, each run of anything else one dash ("Q2B — Tel Aviv" → "q2b-tel-aviv"). */
+export const toWebAddress = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 
 const publishing = auditPublishing("title");
 const revalidate = revalidateOnChange(EVENTS_TAG);
@@ -195,17 +202,26 @@ export const Events: CollectionConfig = {
     },
 
     // Side panel: kind, Qubit-IL's part, registration, invitation only.
-    {
-      name: "slug",
-      label: "Web address",
-      type: "text",
-      required: true,
-      unique: true,
-      index: true,
-      validate: (value: string | null | undefined) =>
-        !value || /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value) || "Use lowercase letters, numbers and dashes, such as golden-qubit-2026.",
-      admin: { position: "sidebar", description: "The page is at /events/<web address>. Changing it breaks shared links." },
-    },
+    // Payload's slug field: made from the title until the Event is first published, then left alone so shared
+    // links keep working. One typed by hand always wins.
+    slugField({
+      slugify: ({ valueToSlugify }) => toWebAddress(String(valueToSlugify ?? "")) || undefined,
+      overrides: (row) => {
+        const slug = row.fields.find((f) => "name" in f && f.name === "slug") as TextField;
+        slug.label = "Web address";
+        // Our own rule replaces Payload's "required" check, so it must refuse an empty address itself. (Drafts
+        // aren't validated, so autosave never trips it.)
+        slug.validate = (value: string | null | undefined) =>
+          !value
+            ? "Add a web address: lowercase letters, numbers and dashes, such as golden-qubit-2026."
+            : /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value) || "Use lowercase letters, numbers and dashes, such as golden-qubit-2026.";
+        slug.admin = {
+          ...slug.admin,
+          description: "The page is at /events/<web address>. Made from the title until the first publish; changing it later breaks shared links.",
+        };
+        return row;
+      },
+    }),
     { name: "kind", type: "select", options: options(eventKinds), admin: { position: "sidebar" } },
     { name: "role", label: "Qubit-IL's part", type: "select", options: options(eventRoles), admin: { position: "sidebar" } },
     { name: "organizer", type: "text", admin: { position: "sidebar", description: "Who runs it, when it isn't Qubit-IL." } },

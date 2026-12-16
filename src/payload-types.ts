@@ -338,7 +338,11 @@ export interface Event {
       }[]
     | null;
   /**
-   * The page is at /events/<web address>. Changing it breaks shared links.
+   * When enabled, the slug will auto-generate from the title field on save and autosave.
+   */
+  generateSlug?: boolean | null;
+  /**
+   * The page is at /events/<web address>. Made from the title until the first publish; changing it later breaks shared links.
    */
   slug: string;
   kind?:
@@ -728,6 +732,7 @@ export interface EventsSelect<T extends boolean = true> {
         caption?: T;
         id?: T;
       };
+  generateSlug?: T;
   slug?: T;
   kind?: T;
   role?: T;
