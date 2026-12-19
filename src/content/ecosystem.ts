@@ -30,7 +30,7 @@ export const companies: Org[] = [
   { name: "Quantum Machines", logo: logo("quantum-machines.png"), href: "https://www.quantum-machines.co", tags: ["hardware", "software"] },
   { name: "Quantum Source", logo: logo("quantum-source.png"), href: "https://www.qs-labs.com/", member: true, tags: ["hardware"] },
   { name: "Quantum Art", logo: logo("quantum-art.png"), href: "https://www.quantum-art.tech/", member: true, tags: ["hardware"] },
-  { name: "Qedma", logo: logo("qedma.png"), href: "https://www.qedma.com", tags: ["software", "error mitigation"] },
+  { name: "Qedma", logo: logo("qedma.png"), href: "https://www.qedma.com", member: true, tags: ["software", "error mitigation"] },
   { name: "QuamCore", logo: logo("quamcore.png"), href: "https://www.quamcore.com/", member: true, tags: ["hardware"] },
   { name: "Q-Factor", logo: logo("q-factor.png"), href: "https://q-factor.com/", member: true, tags: ["hardware"] },
   { name: "Qarakal", logo: logo("qarakal.png"), href: "https://qarakal.ai/", member: true },
