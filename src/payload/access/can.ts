@@ -9,7 +9,7 @@ export type Person = {
   email?: string | null;
   roles?: readonly string[] | null;
   permissions?: readonly string[] | null;
-  /** Ids (or loaded records) of the Companies a Company Rep is linked to. Arrives with the Companies ticket. */
+  /** Ids (or loaded records) of the Companies a Company Rep is linked to. Arrives with the Company Reps ticket. */
   companies?: readonly (number | string | { id: number | string })[] | null;
   turnedOff?: boolean | null;
   /** Whether the person has set up an authenticator app (payload-totp's `hasTotp`, read with their account). */

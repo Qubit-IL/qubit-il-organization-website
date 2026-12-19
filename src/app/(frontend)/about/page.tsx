@@ -5,9 +5,8 @@ import { LogoGrid } from "@/components/ui/LogoGrid";
 import { Button, ExternalIcon, LinkLabel, Section, cx, externalProps, type } from "@/components/ui/primitives";
 import { MediaPanel, SubSection, cardRoles } from "@/components/ui/blocks";
 import { join, mission } from "@/content/about";
-import { getTeam } from "@/payload/queries/cached";
+import { getDirectory, getTeam } from "@/payload/queries/cached";
 import type { TeamCard as Person } from "@/payload/queries/team-members";
-import { companies, partners } from "@/content/ecosystem";
 
 export const metadata: Metadata = {
   title: "About us",
@@ -81,7 +80,7 @@ function PersonCard({ person, sizes }: { person: Person; sizes: string }) {
 }
 
 export default async function AboutPage() {
-  const { leadership, board, team } = await getTeam();
+  const [{ leadership, board, team }, { partners, members }] = await Promise.all([getTeam(), getDirectory()]);
   return (
     <>
       <PageHeader
@@ -136,7 +135,7 @@ export default async function AboutPage() {
         <LogoGrid
           groups={[
             { title: "Partners", orgs: partners },
-            { title: "Members", orgs: companies.filter((c) => c.member) },
+            { title: "Members", orgs: members },
           ]}
         />
       </Section>

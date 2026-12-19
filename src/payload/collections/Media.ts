@@ -8,12 +8,13 @@ import { auditDelete } from "../hooks/audit";
 import { revalidateOnChange } from "../hooks/revalidate";
 import { TEAM_MEMBERS_TAG } from "./TeamMembers";
 import { EVENTS_TAG } from "./Events";
+import { COMPANIES_TAG } from "./Companies";
 import { MAX_IMAGE_BYTES, MAX_IMAGE_WIDTH, PHOTO_TYPES } from "../media-limits";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
 
-const revalidate = revalidateOnChange(TEAM_MEMBERS_TAG, EVENTS_TAG);
+const revalidate = revalidateOnChange(TEAM_MEMBERS_TAG, EVENTS_TAG, COMPANIES_TAG);
 
 /**
  * Whether a file is an SVG, by its type or its content. Payload already replaces a declared type with the

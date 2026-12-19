@@ -20,7 +20,7 @@ const sameList = (a: unknown, b: unknown) =>
  *
  * Nobody signs up: the Admin creates each account, and the person gets an invite to set their own password.
  * Codes from an authenticator app (payload-totp, set up in payload.config.ts) are required by Role: see
- * `mfa` in `access/permissions.ts`. Company links arrive with the Companies ticket.
+ * `mfa` in `access/permissions.ts`. Company links arrive with the Company Reps ticket.
  */
 export const Users: CollectionConfig = {
   slug: "users",

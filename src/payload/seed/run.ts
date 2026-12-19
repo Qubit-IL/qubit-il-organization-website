@@ -8,8 +8,9 @@ import { getPayload } from "payload";
 import config from "@payload-config";
 import { seedTeamMembers } from "./team-members";
 import { seedEvents } from "./events";
+import { seedCompanies } from "./companies";
 
-// On Vercel, photos must go to the Blob store: the build machine's disk is thrown away.
+// On Vercel, photos and logos must go to the Blob store: the build machine's disk is thrown away.
 if (process.env.VERCEL && !process.env.BLOB_READ_WRITE_TOKEN) {
   throw new Error("BLOB_READ_WRITE_TOKEN is missing: refusing to seed photos onto the build machine's disk.");
 }
@@ -22,5 +23,6 @@ const report = (name: string, result: { created: number; updated: number; skippe
   );
 report("Team Members", await seedTeamMembers(payload, options));
 report("Events", await seedEvents(payload, options));
+report("Companies", await seedCompanies(payload, options));
 await payload.destroy();
 process.exit(0);
