@@ -71,6 +71,7 @@ export interface Config {
     media: Media;
     'team-members': TeamMember;
     events: Event;
+    companies: Company;
     'audit-log': AuditLog;
     'totp-attempts': TotpAttempt;
     'payload-kv': PayloadKv;
@@ -85,6 +86,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     'team-members': TeamMembersSelect<false> | TeamMembersSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
+    companies: CompaniesSelect<false> | CompaniesSelect<true>;
     'audit-log': AuditLogSelect<false> | AuditLogSelect<true>;
     'totp-attempts': TotpAttemptsSelect<false> | TotpAttemptsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -158,6 +160,10 @@ export interface User {
         | 'events.create:all'
         | 'events.update:all'
         | 'events.delete:all'
+        | 'companies.read:all'
+        | 'companies.create:all'
+        | 'companies.update:all'
+        | 'companies.delete:all'
         | 'media.create:all'
         | 'media.update:all'
         | 'media.delete:all'
@@ -389,6 +395,44 @@ export interface Event {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "companies".
+ */
+export interface Company {
+  id: number;
+  name: string;
+  /**
+   * White on a transparent background, best as SVG or PNG; the site darkens it in light mode.
+   */
+  logo: number | Media;
+  website?: string | null;
+  /**
+   * One or two sentences. Optional.
+   */
+  description?: string | null;
+  tags?: ('hardware' | 'software' | 'communication' | 'cryptography' | 'error-mitigation' | 'sensing')[] | null;
+  kind: 'business' | 'academia';
+  /**
+   * A member of Qubit-IL.
+   */
+  member?: boolean | null;
+  /**
+   * Works with Qubit-IL on its programs or supports it. A Partner that isn't a Member is listed only under Partners.
+   */
+  partner?: boolean | null;
+  /**
+   * Lower comes first in each list of logos.
+   */
+  order: number;
+  /**
+   * Set by the import from the old site.
+   */
+  legacyId?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "audit-log".
  */
 export interface AuditLog {
@@ -559,6 +603,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'events';
         value: number | Event;
+      } | null)
+    | ({
+        relationTo: 'companies';
+        value: number | Company;
       } | null)
     | ({
         relationTo: 'audit-log';
@@ -741,6 +789,25 @@ export interface EventsSelect<T extends boolean = true> {
   registrationNote?: T;
   registrationCode?: T;
   invitationOnly?: T;
+  legacyId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "companies_select".
+ */
+export interface CompaniesSelect<T extends boolean = true> {
+  name?: T;
+  logo?: T;
+  website?: T;
+  description?: T;
+  tags?: T;
+  kind?: T;
+  member?: T;
+  partner?: T;
+  order?: T;
   legacyId?: T;
   updatedAt?: T;
   createdAt?: T;

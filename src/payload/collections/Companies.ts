@@ -1,0 +1,120 @@
+import type { CollectionConfig } from "payload";
+import { allow, allowOrPublished, hiddenUnless } from "../access/collection-access";
+import { auditDelete, auditPublishing } from "../hooks/audit";
+import { revalidateOnChange } from "../hooks/revalidate";
+
+export const COMPANIES_TAG = "companies";
+
+export const companyKinds = [
+  { label: "Business", value: "business" },
+  { label: "Academia", value: "academia" },
+] as const;
+
+/** The ecosystem directory's technology tags, in display order. */
+export const companyTags = [
+  { label: "Hardware", value: "hardware" },
+  { label: "Software", value: "software" },
+  { label: "Communication", value: "communication" },
+  { label: "Cryptography", value: "cryptography" },
+  { label: "Error mitigation", value: "error-mitigation" },
+  { label: "Sensing", value: "sensing" },
+] as const;
+
+const publishing = auditPublishing("name");
+const revalidate = revalidateOnChange(COMPANIES_TAG);
+
+/** An organization in the ecosystem directory: a business or an academic institution. */
+export const Companies: CollectionConfig = {
+  slug: "companies",
+  labels: { singular: "Company", plural: "Companies" },
+  admin: {
+    useAsTitle: "name",
+    defaultColumns: ["name", "kind", "member", "partner", "order", "_status"],
+    hidden: hiddenUnless("companies.update"),
+  },
+  defaultSort: "order",
+  // Draft / Published. No autosave: Publish puts changes live.
+  versions: { drafts: true, maxPerDoc: 50 },
+  access: {
+    // Everyone sees published Companies; drafts only with the Permission.
+    read: allowOrPublished("companies.read"),
+    // Version history holds drafts, so it needs the Permission (Payload would let any logged-in person in).
+    readVersions: allow("companies.read"),
+    create: allow("companies.create"),
+    update: allow("companies.update"),
+    delete: allow("companies.delete"),
+  },
+  fields: [
+    { name: "name", type: "text", required: true },
+    {
+      name: "logo",
+      type: "upload",
+      relationTo: "media",
+      required: true,
+      admin: { description: "White on a transparent background, best as SVG or PNG; the site darkens it in light mode." },
+    },
+    {
+      name: "website",
+      type: "text",
+      validate: (value: string | null | undefined) =>
+        !value || /^https?:\/\/\S+\.\S+/.test(value) || "Use a full web address, starting with https://",
+    },
+    {
+      name: "description",
+      label: "Short description",
+      type: "textarea",
+      maxLength: 300,
+      admin: { description: "One or two sentences. Optional." },
+    },
+    {
+      name: "tags",
+      label: "Technology tags",
+      type: "select",
+      hasMany: true,
+      options: [...companyTags],
+    },
+    {
+      name: "kind",
+      type: "select",
+      required: true,
+      defaultValue: "business",
+      options: [...companyKinds],
+      admin: { position: "sidebar" },
+    },
+    {
+      name: "member",
+      type: "checkbox",
+      defaultValue: false,
+      admin: { position: "sidebar", description: "A member of Qubit-IL." },
+    },
+    {
+      name: "partner",
+      type: "checkbox",
+      defaultValue: false,
+      admin: {
+        position: "sidebar",
+        description: "Works with Qubit-IL on its programs or supports it. A Partner that isn't a Member is listed only under Partners.",
+      },
+    },
+    {
+      name: "order",
+      label: "Display order",
+      type: "number",
+      required: true,
+      defaultValue: 0,
+      admin: { position: "sidebar", description: "Lower comes first in each list of logos." },
+    },
+    {
+      name: "legacyId",
+      label: "Old site id",
+      type: "text",
+      index: true,
+      admin: { position: "sidebar", readOnly: true, description: "Set by the import from the old site." },
+    },
+  ],
+  hooks: {
+    beforeChange: [...publishing.beforeChange],
+    afterChange: [...publishing.afterChange, ...revalidate.afterChange],
+    afterDelete: [auditDelete("name"), ...revalidate.afterDelete],
+  },
+};
