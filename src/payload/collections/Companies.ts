@@ -20,6 +20,12 @@ export const companyTags = [
   { label: "Sensing", value: "sensing" },
 ] as const;
 
+/** Early-stage startups that aren't Members yet, shown in their own panel on the ecosystem page. */
+export const startupTiers = [
+  { label: "LEAP graduate", value: "leap-graduate" },
+  { label: "Emerging startup", value: "emerging-startup" },
+] as const;
+
 const publishing = auditPublishing("name");
 const revalidate = revalidateOnChange(COMPANIES_TAG);
 
@@ -94,6 +100,32 @@ export const Companies: CollectionConfig = {
       admin: {
         position: "sidebar",
         description: "Works with Qubit-IL on its programs or supports it. A Partner that isn't a Member is listed only under Partners.",
+      },
+    },
+    {
+      name: "startupTier",
+      label: "LEAP graduate or emerging startup",
+      type: "select",
+      options: [...startupTiers],
+      admin: {
+        position: "sidebar",
+        description:
+          "Lists the Company under LEAP Graduates & Emerging Startups instead of Ecosystem companies. A Member is listed as a Member either way.",
+      },
+    },
+    {
+      name: "leapCohort",
+      label: "LEAP cohort",
+      type: "number",
+      min: 1,
+      admin: {
+        position: "sidebar",
+        description: "The number of the cohort, such as 1.",
+        condition: (data) => data?.startupTier === "leap-graduate",
+      },
+      validate: (value: number | null | undefined, { siblingData }: { siblingData: { startupTier?: string | null } }) => {
+        if (siblingData?.startupTier !== "leap-graduate") return true;
+        return (Number.isInteger(value) && value! >= 1) || "Enter the cohort's number, such as 1";
       },
     },
     {

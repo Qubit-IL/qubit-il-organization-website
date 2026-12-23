@@ -6,6 +6,8 @@ import * as migration_20261214_202816_events from './20261214_202816_events';
 import * as migration_20261216_064136_scheduled_publish from './20261216_064136_scheduled_publish';
 import * as migration_20261216_173059_event_web_address from './20261216_173059_event_web_address';
 import * as migration_20261216_182205_companies from './20261216_182205_companies';
+import * as migration_20261223_154809_leap_graduates from './20261223_154809_leap_graduates';
+import * as migration_20261223_160000_add_members_and_leap_graduates from './20261223_160000_add_members_and_leap_graduates';
 
 export const migrations = [
   {
@@ -46,6 +48,16 @@ export const migrations = [
   {
     up: migration_20261216_182205_companies.up,
     down: migration_20261216_182205_companies.down,
-    name: '20261216_182205_companies'
+    name: '20261216_182205_companies',
+  },
+  {
+    up: migration_20261223_154809_leap_graduates.up,
+    down: migration_20261223_154809_leap_graduates.down,
+    name: '20261223_154809_leap_graduates',
+  },
+  {
+    up: migration_20261223_160000_add_members_and_leap_graduates.up,
+    down: migration_20261223_160000_add_members_and_leap_graduates.down,
+    name: '20261223_160000_add_members_and_leap_graduates',
   },
 ];

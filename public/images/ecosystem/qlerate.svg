@@ -1,0 +1,132 @@
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="300 340 1360 370" role="img" aria-label="Qlerate">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #E6E6E6;
+      }
+
+      .cls-2 {
+        fill: #E6E6E6;
+      }
+    </style>
+  </defs>
+  <g>
+    <path class="cls-2" d="M933.94,595.51v17h-22.37c-1.87,0-7.650-1.56-9.78-2.2-6.76-2.03-12.59-5.750-17.32-10.92-9.5,6.62-21.04,11.26-32.44,13.45-59.42,11.43-111.99-18.77-115.990-81.89-4.12-65.11,31.52-110.28,99.25-106.72,41.92,2.2,73.63,26.58,82.58,67.99,7.05,32.62,2.16,69-19.18,95.33.16.91,6.43,4.99,7.71,5.55,2.17.95,8.03,2.4,10.21,2.4h17.33ZM829,546.39h-16.07v-16.69c.55-.9,1.26-.87,2.17-.98,7.06-.83,23.26.64,30.11,2.73,17.97,5.5,25.88,23.77,37.7,36.64.53.57,2.28,2.8,3.12,2.22,13.34-21.48,15.67-51.16,10.43-75.58-9.46-44.09-52.73-60.39-93.61-48.15-56.23,16.830-60.13,113.29-13.82,140.37,22.73,13.29,61.22,13,82.49-3.17-6.8-8.54-13.43-18.89-20.79-26.99-6.35-6.99-12.18-9.66-21.73-10.41Z"></path>
+    <path class="cls-2" d="M1365.03,611.88h-17.96c-5.16,0-13.03-5.88-15.26-10.57-.75-1.59-2.02-7.61-2.41-7.71-2.7-.72-3.33,2.56-4.72,4.1-24.8,27.33-93.66,25.6-90.1-23.27,3.31-45.43,63.21-37.44,94.57-44.79-.78-9.86,2.65-21.1-5.15-28.82-10.44-10.34-41.01-9.66-53.3-3.02-8.9,4.8-11.97,12.97-12.17,22.78h-20.8c-.72-25.85,17.64-39.69,41.47-43.27,25.78-3.87,65.7-1.16,70.66,31.05,3.8,24.7-1.39,55.22.68,80.55-.45,1.67,2.94,5.34,4.11,5.34h9.45l.95.94v16.69ZM1329.74,544.51l-54.21,7.24c-14.65,3.5-23.33,15.37-19.25,30.57,6.02,22.41,47.62,17.87,62.06,6.53,4.51-3.54,11.4-12.3,11.4-18.21v-26.13Z"></path>
+    <path class="cls-2" d="M1128.06,550.8h-110.3c-.81,21.02,10.04,40.04,31.12,45.42,18.06,4.61,44.22,1.97,54.47-15.64,1.51-2.59,2.06-5.27,3.59-7.74h19.22c-7.6,45.14-73.01,53.01-104.57,29.23-31.8-23.96-31.74-85.91-1.61-111.07,22.23-18.57,64.08-19.95,86.94-1.89,18.13,14.32,23.34,39.6,21.13,61.69ZM1018.71,535.06h88.87c1.27,0,.4-5.9.24-7.17-3.46-27.14-24.22-36.18-49.43-34.42-21.3,1.48-36.7,15.23-39.81,36.42-.17,1.13-1.06,4.88.13,5.17Z"></path>
+    <path class="cls-2" d="M1600.12,550.8h-110.93c.86,21.55,9.56,39.82,31.75,45.42,22.13,5.59,49.84.55,58.07-23.38h19.22c-7.64,44.07-70.04,52.5-102.04,31.11-34.88-23.3-35.12-87.01-3.85-113.3,22.05-18.54,64.98-19.37,87.28-.92,17.99,14.88,21.96,38.8,20.5,61.06ZM1490.77,535.06h88.87c.59-.45.8-.65.82-1.42.08-2.930-1.4-9.86-2.23-12.91-6.25-23-27.25-29.09-49-27.22-20.52,1.77-35.39,15.41-38.6,35.74-.2,1.3-1.17,5.45.14,5.81Z"></path>
+    <path class="cls-2" d="M1416.72,433.05v45.97h35.61l.95.94v16.06h-35.61l-.98,2.17c1.4,27.44-1.76,56.53.04,83.78.15,2.33.61,7.21,1.74,8.96.68,1.07,3.81,3.32,4.87,3.32h33.4l.95.94v16.69h-41.28c-2.92,0-11.3-3.83-13.57-5.96-2.46-2.3-6.28-10.07-6.28-13.25v-96.66h-30.88v-17h30.88v-45.97h20.17Z"></path>
+    <rect class="cls-2" x="951.58" y="427.38" width="20.17" height="184.5"></rect>
+    <path class="cls-2" d="M1171.23,479.02l.95,1.57c.36,7.14.73,14.29,1.26,21.42.07.95-.49,1.81.95,1.57,1.58-.27,4.56-6.86,5.84-8.65,11.26-15.86,28.09-16.45,46.16-15.91v18.89c-14.65-.29-31.09-.12-41.29,11.96-9.04,10.7-10.05,25.36-11.05,38.71l.03,63.31h-20.17v-132.87h17.33Z"></path>
+  </g>
+  <g>
+    <g id="_Radial_Repeat_" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="342.44" y="595.98" width="35.89" height="5.54" transform="translate(-337.8 568.43) rotate(-56.47)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-2" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="330.09" y="572.89" width="37.65" height="5.81" transform="translate(-308.85 432.2) rotate(-46.47)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-3" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="321.9" y="548.15" width="39.42" height="6.08" transform="translate(-260.74 311) rotate(-36.47)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-4" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="318.09" y="522.53" width="41.18" height="6.36" transform="translate(-198.82 206.08) rotate(-26.47)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-5" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="318.76" y="496.78" width="42.95" height="6.63" transform="translate(-127.83 116.98) rotate(-16.47)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-6" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="323.85" y="471.69" width="44.71" height="6.9" transform="translate(-51.34 42.04) rotate(-6.47)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-7" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="333.18" y="448.01" width="46.47" height="7.17" transform="translate(28.48 -21.08) rotate(3.53)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-8" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="346.45" y="426.47" width="48.24" height="7.45" transform="translate(110.92 -74.75) rotate(13.53)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-9" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="363.21" y="407.71" width="50" height="7.72" transform="translate(196.58 -120.76) rotate(23.53)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-10" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="382.95" y="392.29" width="51.77" height="7.99" transform="translate(286.92 -159.88) rotate(33.53)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-11" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="405.02" y="380.69" width="53.53" height="8.26" transform="translate(383.77 -191.56) rotate(43.53)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-12" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="428.73" y="373.25" width="55.3" height="8.54" transform="translate(488.69 -213.89) rotate(53.53)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-13" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="453.34" y="370.19" width="57.06" height="8.81" transform="translate(602.41 -223.73) rotate(63.53)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-14" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="478.07" y="371.6" width="58.83" height="9.08" transform="translate(724.31 -217.16) rotate(73.53)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-15" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="502.14" y="377.44" width="60.59" height="9.35" transform="translate(852.12 -190) rotate(83.53)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-16" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="524.8" y="387.52" width="62.36" height="9.63" transform="translate(981.79 -138.44) rotate(93.53)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-17" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="545.32" y="401.53" width="64.12" height="9.9" transform="translate(1107.66 -59.79) rotate(103.53)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-18" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="563.07" y="419.04" width="65.89" height="10.17" transform="translate(1222.81 46.99) rotate(113.53)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-19" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="577.46" y="439.52" width="67.65" height="10.44" transform="translate(1319.68 180.83) rotate(123.53)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-20" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="588.04" y="462.34" width="69.42" height="10.71" transform="translate(1390.75 338.3) rotate(133.53)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-21" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="594.47" y="486.8" width="71.18" height="10.99" transform="translate(1429.35 513.66) rotate(143.53)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-22" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="596.51" y="512.15" width="72.95" height="11.26" transform="translate(1430.4 699.14) rotate(153.53)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-23" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="594.08" y="537.63" width="74.71" height="11.53" transform="translate(1391.02 885.47) rotate(163.53)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-24" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="587.22" y="562.45" width="76.48" height="11.8" transform="translate(1310.99 1062.6) rotate(173.53)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-25" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="576.13" y="585.85" width="78.24" height="12.08" transform="translate(1192.89 1220.53) rotate(-176.47)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-26" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="562.55" y="607.29" width="78.54" height="12.35" transform="translate(1043.42 1350.7) rotate(-166.47)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-27" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="539.88" y="625.05" width="84.58" height="12.62" transform="translate(863.88 1442.64) rotate(-156.47)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-28" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="512.25" y="638.1" width="93.15" height="12.89" transform="translate(668.65 1490.52) rotate(-146.47)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-29" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <polygon class="cls-1" points="498.45 609.29 575.34 683.27 566.27 692.81 489.38 618.84 498.45 609.29"></polygon>
+    </g>
+    <g id="_Radial_Repeat_-30" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="503.52" y="664.15" width="23.53" height="3.63" transform="translate(286.03 1476.2) rotate(-126.47)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-31" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="477.14" y="666.94" width="25.3" height="3.9" transform="translate(109.34 1405.49) rotate(-116.47)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-32" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="450.65" y="665.26" width="27.06" height="4.18" transform="translate(-44.17 1301.69) rotate(-106.47)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-33" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="424.81" y="659.15" width="28.83" height="4.45" transform="translate(-168.44 1172.33) rotate(-96.47)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-34" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="400.39" y="648.8" width="30.59" height="4.72" transform="translate(-259.83 1025.97) rotate(-86.47)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-35" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="378.1" y="634.52" width="32.36" height="4.99" transform="translate(-317.29 871.33) rotate(-76.47)"></rect>
+    </g>
+    <g id="_Radial_Repeat_-36" data-name="&amp;lt;Radial Repeat&amp;gt;">
+      <rect class="cls-1" x="358.6" y="616.73" width="34.12" height="5.27" transform="translate(-342.18 716.52) rotate(-66.47)"></rect>
+    </g>
+  </g>
+</svg>

@@ -10,6 +10,8 @@ export type Org = {
   href?: string;
   /** Qubit-IL member (shown under "Members" on the About and Ecosystem pages). */
   member?: boolean;
+  /** Set for early-stage startups that aren't Members: LEAP graduates (with their cohort) and emerging startups. */
+  startup?: { tier: "leap-graduate"; cohort: number } | { tier: "emerging-startup" };
   /** Technology areas, used to filter the company directory. */
   tags?: Tag[];
 };
@@ -41,12 +43,25 @@ export const companies: Org[] = [
   { name: "Dream Security", logo: logo("dream-security.svg"), href: "https://www.dreamgroup.com/", member: true },
   { name: "ROSH Electroptics", logo: logo("rosh.png"), href: "https://roshelop.co.il/", member: true },
   { name: "QOMBAT", logo: logo("qombat.png"), href: "https://www.qombat.ltd/", tags: ["cryptography"] },
-  { name: "QuantumXLabs", logo: logo("quantumxlabs.png"), href: "https://quantumxlabs.xyz/" },
+  { name: "QuantumXLabs", logo: logo("quantumxlabs.png"), href: "https://quantumxlabs.xyz/", member: true },
   { name: "QDM Tech", logo: logo("qdm.png"), href: "https://www.qdm-tech.com/", tags: ["hardware"] },
   { name: "Raicol Crystals", logo: logo("raicol-crystals.png"), href: "https://raicol.com/", tags: ["hardware"] },
   { name: "TQS (Tabor Quantum Solutions)", logo: logo("tqs.png"), tags: ["hardware"] },
   { name: "SpinFlex", logo: logo("spinflex.png"), href: "https://spin-flex.com/", tags: ["hardware", "sensing"] },
   { name: "QuantumPulse Technologies", logo: logo("quantumpulse-technologies.png"), href: "https://quantumpulse.ltd/", tags: ["hardware"] },
+  { name: "IonQ", logo: logo("ionq.svg"), href: "https://ionq.com", member: true, tags: ["hardware"] },
+  { name: "Qlerate", logo: logo("qlerate.svg"), href: "https://qlerate.com", member: true },
+  { name: "Q.security", logo: logo("q-security.svg"), href: "https://www.q.security", member: true, tags: ["cryptography"] },
+  { name: "Qryptonite", logo: logo("qryptonite.svg"), href: "https://qryptonite.ai", member: true, tags: ["cryptography"] },
+];
+
+/** Early-stage startups, shown in their own panel and left out of the Members and the company directory. */
+export const startups: Org[] = [
+  { name: "Qubicalz", logo: logo("qubicalz.png"), href: "https://qubicalz.com", startup: { tier: "leap-graduate", cohort: 1 } },
+  { name: "Queen", logo: logo("queen.png"), startup: { tier: "leap-graduate", cohort: 1 } },
+  { name: "QSphera", logo: logo("qsphera.png"), startup: { tier: "leap-graduate", cohort: 1 } },
+  { name: "PhotoniQx", logo: logo("photoniqx.png"), startup: { tier: "leap-graduate", cohort: 1 } },
+  { name: "TrafixCT", logo: logo("trafixct.png"), href: "https://trafixct.com", startup: { tier: "leap-graduate", cohort: 1 } },
 ];
 
 export const academia: Org[] = [

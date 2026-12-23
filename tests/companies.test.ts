@@ -2,12 +2,13 @@ import path from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { revalidateTag } from "next/cache";
 import sharp from "sharp";
-import type { Payload } from "payload";
+import { createLocalReq, type Payload } from "payload";
+import { up as addMembersAndGraduates } from "@/payload/migrations/20261223_160000_add_members_and_leap_graduates";
 import { actAs } from "@/payload/access/act-as";
-import { seedCompanies } from "@/payload/seed/companies";
+import { addCompanies, seedCompanies } from "@/payload/seed/companies";
 import { findPublishedDirectory } from "@/payload/queries/companies";
 import { COMPANIES_TAG } from "@/payload/collections/Companies";
-import { academia, companies, partners } from "@/content/ecosystem";
+import { academia, companies, partners, startups } from "@/content/ecosystem";
 import type { User } from "@/payload-types";
 import { getTestPayload } from "./helpers/payload";
 import { createPerson, load } from "./helpers/people";
@@ -74,11 +75,11 @@ describe("Who may change Companies", () => {
 });
 
 describe("Companies seed", () => {
-  it("copies the 30 Companies from src/content, published, with their logos, and a rerun makes no duplicates", async () => {
+  it("copies the 39 Companies from src/content, published, with their logos, and a rerun makes no duplicates", async () => {
     const mediaBefore = (await payload.count({ collection: "media" })).totalDocs;
 
-    const total = partners.length + companies.length + academia.length;
-    expect(total).toBe(30);
+    const total = partners.length + companies.length + startups.length + academia.length;
+    expect(total).toBe(39);
     expect(await seedCompanies(payload, { publicDir })).toEqual({ created: total, updated: 0, skipped: false });
     expect(await seedCompanies(payload, { publicDir })).toEqual({ created: 0, updated: total, skipped: false });
 
@@ -135,6 +136,70 @@ describe("Companies on the ecosystem and About pages", () => {
 
     const shown = await findPublishedDirectory(payload);
     expect(names(shown.businesses)).not.toContain("QOMBAT");
+  });
+});
+
+describe("LEAP graduates and emerging startups", () => {
+  const names = (orgs: { name: string }[]) => orgs.map((o) => o.name);
+
+  it("shows LEAP graduates by cohort, and not among the ecosystem companies or Members", async () => {
+    const later = await payload.create({
+      collection: "companies",
+      data: { ...company("Second Cohort"), startupTier: "leap-graduate", leapCohort: 2, _status: "published" },
+    });
+    const emerging = await payload.create({
+      collection: "companies",
+      data: { ...company("Just Starting"), startupTier: "emerging-startup", _status: "published" },
+    });
+
+    const shown = await findPublishedDirectory(payload);
+    expect(shown.leapCohorts.map((c) => [c.cohort, names(c.orgs)])).toEqual([
+      [1, ["Qubicalz", "Queen", "QSphera", "PhotoniQx", "TrafixCT"]],
+      [2, ["Second Cohort"]],
+    ]);
+    expect(names(shown.emergingStartups)).toEqual(["Just Starting"]);
+    for (const name of ["Qubicalz", "Second Cohort", "Just Starting"]) {
+      expect(names(shown.businesses)).not.toContain(name);
+      expect(names(shown.members)).not.toContain(name);
+    }
+
+    // Once it joins, it's a Member like any other.
+    await payload.update({ collection: "companies", id: later.id, data: { member: true } });
+    const joined = await findPublishedDirectory(payload);
+    expect(names(joined.members)).toContain("Second Cohort");
+    expect(names(joined.businesses)).toContain("Second Cohort");
+    expect(joined.leapCohorts.map((c) => c.cohort)).toEqual([1]);
+    for (const { id } of [later, emerging]) await payload.delete({ collection: "companies", id });
+  });
+
+  it("asks for the cohort's number for a LEAP graduate", async () => {
+    await expect(
+      payload.create({ collection: "companies", data: { ...company("No Cohort"), startupTier: "leap-graduate", _status: "published" } }),
+    ).rejects.toThrow(/cohort/i);
+  });
+
+  it("is added once to a database seeded before it, with the new Members, keeping what Editors changed", async () => {
+    const added = ["IonQ", "Qlerate", "Q.security", "Qryptonite", ...names(startups)];
+    await payload.delete({ collection: "companies", where: { name: { in: added } } });
+    await payload.update({ collection: "companies", where: { name: { equals: "QuantumXLabs" } }, data: { member: false } });
+    await payload.update({ collection: "companies", where: { name: { equals: "Classiq" } }, data: { website: "https://edited.example" } });
+    const migrate = async () =>
+      addMembersAndGraduates({
+        db: (payload.db as unknown as { drizzle: never }).drizzle,
+        payload,
+        req: await createLocalReq({}, payload),
+      });
+
+    await migrate();
+    await migrate();
+
+    const shown = await findPublishedDirectory(payload);
+    expect(names(shown.members)).toEqual(names(companies.filter((c) => c.member)));
+    expect(names(shown.leapCohorts[0].orgs)).toEqual(names(startups));
+    expect((await payload.count({ collection: "companies", where: { name: { in: added } } })).totalDocs).toBe(added.length);
+    expect(shown.members.find((m) => m.name === "Classiq")?.href).toBe("https://edited.example");
+    expect(await addCompanies(payload, await createLocalReq({}, payload), { publicDir, names: added })).toEqual([]);
+    await payload.update({ collection: "companies", where: { name: { equals: "Classiq" } }, data: { website: "https://www.classiq.io" } });
   });
 });
 
