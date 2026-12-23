@@ -33,7 +33,11 @@ const areas: { id: string; title: string; body: string; media: MediaSpec }[] = [
 ];
 
 export default async function EcosystemPage() {
-  const { members, partners, businesses, academia } = await getDirectory();
+  const { members, partners, businesses, academia, leapCohorts, emergingStartups } = await getDirectory();
+  const startupGroups = [
+    ...leapCohorts.map(({ cohort, orgs }) => ({ title: `LEAP graduates · Cohort ${cohort}`, orgs })),
+    ...(emergingStartups.length ? [{ title: "Emerging startups", orgs: emergingStartups }] : []),
+  ];
   return (
     <>
       <PageHeader
@@ -61,7 +65,7 @@ export default async function EcosystemPage() {
       <Section
         id="members"
         tone="surface"
-        title="Members & partners"
+        title="Official Qubit-IL Members & Partners"
         intro="Companies and organizations investing in Israel's quantum ecosystem: co-building programs, opening doors, and supporting the community."
       >
         <LogoGrid
@@ -70,6 +74,20 @@ export default async function EcosystemPage() {
             { title: "Partners", orgs: partners },
           ]}
         />
+
+        {startupGroups.length > 0 && (
+          <Card id="startups" role="panel" tone="canvas" className="mt-16 border-l-4 border-accent">
+            <h3 className={type.h3}>LEAP Graduates & Emerging Startups</h3>
+            <p className={cx("mt-2 max-w-3xl", type.body)}>
+              Meet the graduates of LEAP, the quantum startup launchpad of Qubit-IL and Harel GUTS, and early-stage startups
+              taking their first steps with Qubit-IL.
+            </p>
+            <p className={cx("mt-2", type.small)}>
+              This introductory tier offers a starting point toward full Qubit-IL membership and its benefits.
+            </p>
+            <LogoGrid className="mt-8" size="mark" groups={startupGroups} />
+          </Card>
+        )}
       </Section>
 
       <Section

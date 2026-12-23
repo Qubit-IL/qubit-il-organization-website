@@ -420,6 +420,14 @@ export interface Company {
    */
   partner?: boolean | null;
   /**
+   * Lists the Company under LEAP Graduates & Emerging Startups instead of Ecosystem companies. A Member is listed as a Member either way.
+   */
+  startupTier?: ('leap-graduate' | 'emerging-startup') | null;
+  /**
+   * The number of the cohort, such as 1.
+   */
+  leapCohort?: number | null;
+  /**
    * Lower comes first in each list of logos.
    */
   order: number;
@@ -807,6 +815,8 @@ export interface CompaniesSelect<T extends boolean = true> {
   kind?: T;
   member?: T;
   partner?: T;
+  startupTier?: T;
+  leapCohort?: T;
   order?: T;
   legacyId?: T;
   updatedAt?: T;

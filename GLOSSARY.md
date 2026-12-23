@@ -64,6 +64,14 @@ A Company that is a member of Qubit-IL.
 A Company that works with Qubit-IL on its programs or supports it, such as Harel GUTS or Deloitte. A Company can be both a Member and a Partner.
 _Avoid_: Sponsor, partner company
 
+**LEAP graduate**:
+A Company that finished a cohort of LEAP, the startup launchpad of Qubit-IL and Harel GUTS, and isn't a Member.
+_Avoid_: Alumni, alum
+
+**Emerging startup**:
+An early-stage Company taking its first steps with Qubit-IL, before membership.
+_Avoid_: Junior member, free member
+
 **Job**:
 An open position at a Company, listed on the site.
 _Avoid_: Job posting, opening, vacancy

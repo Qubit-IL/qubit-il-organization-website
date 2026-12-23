@@ -34,10 +34,11 @@ export function LogoGrid({
   );
 }
 
-/** "md" for wordmarks (6 across); "lg" for detailed crests such as university logos (4 across, taller). */
-type LogoSize = "md" | "lg";
+/** "md" for wordmarks (6 across); "mark" for a mix of wordmarks and round marks (5 across); "lg" for detailed crests such as university logos (4 across, taller). */
+type LogoSize = "md" | "mark" | "lg";
 const sizes: Record<LogoSize, { grid: string; box: string; img: string }> = {
   md: { grid: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6", box: "h-24", img: "h-9" },
+  mark: { grid: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5", box: "h-24", img: "h-12" },
   lg: { grid: "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4", box: "h-32", img: "h-16" },
 };
 
