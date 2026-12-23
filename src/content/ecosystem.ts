@@ -50,7 +50,6 @@ export const companies: Org[] = [
   { name: "SpinFlex", logo: logo("spinflex.png"), href: "https://spin-flex.com/", tags: ["hardware", "sensing"] },
   { name: "QuantumPulse Technologies", logo: logo("quantumpulse-technologies.png"), href: "https://quantumpulse.ltd/", tags: ["hardware"] },
   { name: "IonQ", logo: logo("ionq.svg"), href: "https://ionq.com", member: true, tags: ["hardware"] },
-  { name: "Qlerate", logo: logo("qlerate.svg"), href: "https://qlerate.com", member: true },
   { name: "Q.security", logo: logo("q-security.svg"), href: "https://www.q.security", member: true, tags: ["cryptography"] },
   { name: "Qryptonite", logo: logo("qryptonite.svg"), href: "https://qryptonite.ai", member: true, tags: ["cryptography"] },
 ];

@@ -4,7 +4,7 @@ import { SKIP_REVALIDATE } from '../hooks/revalidate'
 import { addCompanies } from '../seed/companies'
 
 /**
- * Data only: adds four Members and the first LEAP cohort, and marks QuantumXLabs as a Member, where the Companies
+ * Data only: adds three Members and the first LEAP cohort, and marks QuantumXLabs as a Member, where the Companies
  * were already seeded (the build's seed skips a collection that isn't empty). An empty database gets everyone from the seed.
  */
 export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
@@ -19,7 +19,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   req.context = { ...req.context, ...SKIP_REVALIDATE }
   await addCompanies(payload, req, {
     publicDir: path.resolve(process.cwd(), 'public'),
-    names: ['IonQ', 'Qlerate', 'Q.security', 'Qryptonite', 'Qubicalz', 'Queen', 'QSphera', 'PhotoniQx', 'TrafixCT'],
+    names: ['IonQ', 'Q.security', 'Qryptonite', 'Qubicalz', 'Queen', 'QSphera', 'PhotoniQx', 'TrafixCT'],
   })
   await payload.update({
     collection: 'companies',
