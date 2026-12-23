@@ -75,11 +75,11 @@ describe("Who may change Companies", () => {
 });
 
 describe("Companies seed", () => {
-  it("copies the 38 Companies from src/content, published, with their logos, and a rerun makes no duplicates", async () => {
+  it("copies the 39 Companies from src/content, published, with their logos, and a rerun makes no duplicates", async () => {
     const mediaBefore = (await payload.count({ collection: "media" })).totalDocs;
 
     const total = partners.length + companies.length + startups.length + academia.length;
-    expect(total).toBe(38);
+    expect(total).toBe(39);
     expect(await seedCompanies(payload, { publicDir })).toEqual({ created: total, updated: 0, skipped: false });
     expect(await seedCompanies(payload, { publicDir })).toEqual({ created: 0, updated: total, skipped: false });
 
@@ -179,7 +179,7 @@ describe("LEAP graduates and emerging startups", () => {
   });
 
   it("is added once to a database seeded before it, with the new Members, keeping what Editors changed", async () => {
-    const added = ["IonQ", "Q.security", "Qryptonite", ...names(startups)];
+    const added = ["IonQ", "Qlerate", "Q.security", "Qryptonite", ...names(startups)];
     await payload.delete({ collection: "companies", where: { name: { in: added } } });
     await payload.update({ collection: "companies", where: { name: { equals: "QuantumXLabs" } }, data: { member: false } });
     await payload.update({ collection: "companies", where: { name: { equals: "Classiq" } }, data: { website: "https://edited.example" } });
