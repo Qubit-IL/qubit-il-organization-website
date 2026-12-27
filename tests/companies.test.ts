@@ -105,6 +105,9 @@ describe("Companies on the ecosystem and About pages", () => {
     expect(names(shown.businesses)).toEqual(names(companies));
     expect(names(shown.academia)).toEqual(names(academia));
     expect(shown.businesses.map((c) => c.href)).toEqual(companies.map((c) => c.href));
+    // The technology filter works from these.
+    expect(shown.businesses.find((c) => c.name === "Qedma")?.tags).toEqual(["software", "error-mitigation"]);
+    expect(shown.businesses.find((c) => c.name === "Dream Security")?.tags).toEqual([]);
     expect(shown.partners.every((p) => p.href === undefined)).toBe(true);
     for (const org of [...shown.partners, ...shown.businesses, ...shown.academia]) expect(org.logo).toMatch(/\.(png|svg)$/);
   });

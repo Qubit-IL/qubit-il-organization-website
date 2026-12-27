@@ -10,6 +10,7 @@ import * as migration_20261223_154809_leap_graduates from './20261223_154809_lea
 import * as migration_20261223_160000_add_members_and_leap_graduates from './20261223_160000_add_members_and_leap_graduates';
 import * as migration_20261227_204006_jobs from './20261227_204006_jobs';
 import * as migration_20261227_210000_quantum_pulse from './20261227_210000_quantum_pulse';
+import * as migration_20261227_213000_qlerate_technology from './20261227_213000_qlerate_technology';
 
 export const migrations = [
   {
@@ -71,5 +72,10 @@ export const migrations = [
     up: migration_20261227_210000_quantum_pulse.up,
     down: migration_20261227_210000_quantum_pulse.down,
     name: '20261227_210000_quantum_pulse',
+  },
+  {
+    up: migration_20261227_213000_qlerate_technology.up,
+    down: migration_20261227_213000_qlerate_technology.down,
+    name: '20261227_213000_qlerate_technology',
   },
 ];
