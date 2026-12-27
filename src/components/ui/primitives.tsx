@@ -222,14 +222,15 @@ export function Section({
   intro?: string;
   action?: ReactNode;
   align?: "left" | "center";
-  tone?: "canvas" | "surface";
+  /** "dark" is a navy band that stays dark in light mode, for the one section that should stand out. */
+  tone?: "canvas" | "surface" | "dark";
   children?: ReactNode;
 }) {
   return (
     <section
       id={id}
       aria-labelledby={title ? `${id}-title` : undefined}
-      className={cx("scroll-mt-20", layout.section, tone === "surface" && "bg-surface")}
+      className={cx("scroll-mt-20", layout.section, tone === "surface" && "bg-surface", tone === "dark" && "theme-dark bg-panel")}
     >
       <Container>
         {title ? (

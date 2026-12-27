@@ -64,7 +64,7 @@ export default async function EcosystemPage() {
 
       <Section
         id="members"
-        tone="surface"
+        tone="dark"
         title="Official Qubit-IL Members & Partners"
         intro="Companies and organizations investing in Israel's quantum ecosystem: co-building programs, opening doors, and supporting the community."
       >

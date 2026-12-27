@@ -4,6 +4,7 @@ import { revalidateTag } from "next/cache";
 import sharp from "sharp";
 import { createLocalReq, type Payload } from "payload";
 import { up as addMembersAndGraduates } from "@/payload/migrations/20261223_160000_add_members_and_leap_graduates";
+import { up as correctQuantumPulse } from "@/payload/migrations/20261227_210000_quantum_pulse";
 import { actAs } from "@/payload/access/act-as";
 import { addCompanies, seedCompanies } from "@/payload/seed/companies";
 import { findPublishedDirectory } from "@/payload/queries/companies";
@@ -200,6 +201,32 @@ describe("LEAP graduates and emerging startups", () => {
     expect(shown.members.find((m) => m.name === "Classiq")?.href).toBe("https://edited.example");
     expect(await addCompanies(payload, await createLocalReq({}, payload), { publicDir, names: added })).toEqual([]);
     await payload.update({ collection: "companies", where: { name: { equals: "Classiq" } }, data: { website: "https://www.classiq.io" } });
+  });
+});
+
+describe("correcting Quantum Pulse", () => {
+  const migrate = async () =>
+    correctQuantumPulse({ db: (payload.db as unknown as { drizzle: never }).drizzle, payload, req: await createLocalReq({}, payload) });
+
+  it("replaces the unrelated company's name, logo and website, and makes it a Member, once", async () => {
+    const { docs } = await payload.find({ collection: "companies", where: { name: { equals: "Quantum Pulse" } }, depth: 0 });
+    await payload.update({
+      collection: "companies",
+      id: docs[0].id,
+      data: { name: "QuantumPulse Technologies", website: "https://wrong.example", member: false, logo, tags: ["hardware"] },
+    });
+
+    await migrate();
+    const media = (await payload.count({ collection: "media" })).totalDocs;
+    await migrate();
+
+    expect((await payload.count({ collection: "media" })).totalDocs).toBe(media);
+    const fixed = await payload.findByID({ collection: "companies", id: docs[0].id, depth: 1 });
+    expect(fixed).toMatchObject({ name: "Quantum Pulse", website: "https://quantumpulse.ventures/", member: true, tags: [], _status: "published" });
+    expect((fixed.logo as { filename?: string }).filename).toMatch(/^quantum-pulse.*\.svg$/);
+    const shown = await findPublishedDirectory(payload);
+    expect(shown.members.map((m) => m.name)).toContain("Quantum Pulse");
+    expect(shown.businesses.map((m) => m.name)).toContain("Quantum Pulse");
   });
 });
 
