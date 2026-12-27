@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import type { PayloadRequest, TaskConfig } from "payload";
+import { closeJobs } from "./close-jobs";
 
 /**
  * Payload's jobs queue: tasks queued now to run later. The spec calls them *queued tasks*, never "jobs",
@@ -26,8 +27,8 @@ export function isScheduler(req: Pick<PayloadRequest, "headers">): boolean {
 
 /**
  * Does nothing. Tests queue it to check the runner and the scheduler's call without depending on any real task.
- * The real tasks: scheduled publish (`./scheduled-publish.ts`, added by Payload), with Job auto-close and orphan
- * file cleanup to come.
+ * The real tasks: scheduled publish (`./scheduled-publish.ts`, added by Payload) and closing Jobs past their
+ * closing date (`./close-jobs.ts`), with orphan file cleanup to come.
  */
 const heartbeat: TaskConfig<{ input: Record<string, never>; output: Record<string, never> }> = {
   slug: "heartbeat",
@@ -36,5 +37,5 @@ const heartbeat: TaskConfig<{ input: Record<string, never>; output: Record<strin
 
 export const jobs = {
   access: { run: ({ req }: { req: PayloadRequest }) => isScheduler(req) },
-  tasks: [heartbeat],
+  tasks: [heartbeat, closeJobs],
 };

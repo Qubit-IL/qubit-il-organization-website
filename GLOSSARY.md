@@ -73,7 +73,7 @@ An early-stage Company taking its first steps with Qubit-IL, before membership.
 _Avoid_: Junior member, free member
 
 **Job**:
-An open position at a Company, listed on the site.
+An open position at a Company, listed on the site while it is Open. It becomes Closed by hand or after its closing date.
 _Avoid_: Job posting, opening, vacancy
 
 **Taken down**:

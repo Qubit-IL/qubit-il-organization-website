@@ -13,6 +13,7 @@ import { Media } from "./payload/collections/Media";
 import { TeamMembers } from "./payload/collections/TeamMembers";
 import { Events } from "./payload/collections/Events";
 import { Companies } from "./payload/collections/Companies";
+import { Jobs } from "./payload/collections/Jobs";
 import { AuditLog } from "./payload/collections/AuditLog";
 import { jobs } from "./payload/jobs";
 import { withScheduledPublish } from "./payload/jobs/scheduled-publish";
@@ -60,7 +61,7 @@ export default withScheduledPublish(buildConfig({
       },
     },
   },
-  collections: [Users, Media, TeamMembers, Events, Companies, AuditLog],
+  collections: [Users, Media, TeamMembers, Events, Companies, Jobs, AuditLog],
   // Rich text (Payload's Lexical editor). Each rich-text field narrows the tools it offers.
   editor: lexicalEditor(),
   // Queued tasks, run every 15 minutes by a Vercel Schedule carrying CRON_SECRET (see src/payload/jobs).

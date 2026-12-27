@@ -72,6 +72,7 @@ export interface Config {
     'team-members': TeamMember;
     events: Event;
     companies: Company;
+    jobs: Job;
     'audit-log': AuditLog;
     'totp-attempts': TotpAttempt;
     'payload-kv': PayloadKv;
@@ -87,6 +88,7 @@ export interface Config {
     'team-members': TeamMembersSelect<false> | TeamMembersSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
     companies: CompaniesSelect<false> | CompaniesSelect<true>;
+    jobs: JobsSelect<false> | JobsSelect<true>;
     'audit-log': AuditLogSelect<false> | AuditLogSelect<true>;
     'totp-attempts': TotpAttemptsSelect<false> | TotpAttemptsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -99,8 +101,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'payload-jobs-stats': PayloadJobsStat;
+  };
+  globalsSelect: {
+    'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -109,6 +115,7 @@ export interface Config {
   jobs: {
     tasks: {
       heartbeat: TaskHeartbeat;
+      closeJobs: TaskCloseJobs;
       schedulePublish: TaskSchedulePublish;
       inline: {
         input: unknown;
@@ -164,6 +171,11 @@ export interface User {
         | 'companies.create:all'
         | 'companies.update:all'
         | 'companies.delete:all'
+        | 'jobs.read:all'
+        | 'jobs.create:all'
+        | 'jobs.update:all'
+        | 'jobs.takeDown:all'
+        | 'jobs.delete:all'
         | 'media.create:all'
         | 'media.update:all'
         | 'media.delete:all'
@@ -441,11 +453,73 @@ export interface Company {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jobs".
+ */
+export interface Job {
+  id: number;
+  title: string;
+  company: number | Company;
+  description: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  requirements?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  applyLink?: string | null;
+  applyEmail?: string | null;
+  /**
+   * Only Open Jobs show on the site. Taken down is an Editor's decision: only an Editor or the Admin can undo it.
+   */
+  state: 'open' | 'closed' | 'taken-down';
+  /**
+   * City, or Remote.
+   */
+  location?: string | null;
+  type: 'full-time' | 'part-time' | 'internship';
+  tags?: ('hardware' | 'software' | 'communication' | 'cryptography' | 'error-mitigation' | 'sensing')[] | null;
+  /**
+   * The last day to apply. The Job closes by itself after it. To reopen the Job later, move or clear this date.
+   */
+  closingDate?: string | null;
+  postedAt?: string | null;
+  /**
+   * Set by the import from the old site.
+   */
+  legacyId?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "audit-log".
  */
 export interface AuditLog {
   id: number;
-  action: 'published' | 'unpublished' | 'deleted' | 'accessChanged';
+  action: 'published' | 'unpublished' | 'takenDown' | 'restored' | 'deleted' | 'accessChanged';
   summary: string;
   collection: string;
   recordId: string;
@@ -549,7 +623,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'heartbeat' | 'schedulePublish';
+        taskSlug: 'inline' | 'heartbeat' | 'closeJobs' | 'schedulePublish';
         taskID: string;
         input?:
           | {
@@ -582,10 +656,19 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'heartbeat' | 'schedulePublish') | null;
+  taskSlug?: ('inline' | 'heartbeat' | 'closeJobs' | 'schedulePublish') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
+  meta?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -615,6 +698,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'companies';
         value: number | Company;
+      } | null)
+    | ({
+        relationTo: 'jobs';
+        value: number | Job;
       } | null)
     | ({
         relationTo: 'audit-log';
@@ -825,6 +912,27 @@ export interface CompaniesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "jobs_select".
+ */
+export interface JobsSelect<T extends boolean = true> {
+  title?: T;
+  company?: T;
+  description?: T;
+  requirements?: T;
+  applyLink?: T;
+  applyEmail?: T;
+  state?: T;
+  location?: T;
+  type?: T;
+  tags?: T;
+  closingDate?: T;
+  postedAt?: T;
+  legacyId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "audit-log_select".
  */
 export interface AuditLogSelect<T extends boolean = true> {
@@ -885,6 +993,7 @@ export interface PayloadJobsSelect<T extends boolean = true> {
   queue?: T;
   waitUntil?: T;
   processing?: T;
+  meta?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -922,6 +1031,34 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats".
+ */
+export interface PayloadJobsStat {
+  id: number;
+  stats?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs-stats_select".
+ */
+export interface PayloadJobsStatsSelect<T extends boolean = true> {
+  stats?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
 export interface CollectionsWidget {
@@ -937,6 +1074,16 @@ export interface CollectionsWidget {
 export interface TaskHeartbeat {
   input?: unknown;
   output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskCloseJobs".
+ */
+export interface TaskCloseJobs {
+  input?: unknown;
+  output: {
+    closed: number;
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -20,7 +20,7 @@ npm run build      # production build check
 | Logo | `src/components/layout/Logo.tsx` (files in `public/brand/`: dark lettering for light mode, white for dark mode) |
 | Ecosystem / partner / member logos | `src/content/ecosystem.ts` (white artwork in `public/images/ecosystem/`) |
 | Old-site URL redirects | `next.config.ts` → `redirects()` |
-| Inner pages (About, Ecosystem, Programs, Events) | `src/app/<page>/page.tsx` |
+| Inner pages (About, Ecosystem, Jobs, Programs, Events) | `src/app/<page>/page.tsx` |
 | Privacy policy (template — get it reviewed) | `src/app/privacy/page.tsx` |
 
 ### Light / dark mode

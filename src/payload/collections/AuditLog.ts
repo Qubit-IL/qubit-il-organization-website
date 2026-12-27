@@ -4,6 +4,8 @@ import { allow } from "../access/collection-access";
 export const auditActions = [
   { label: "Published", value: "published" },
   { label: "Unpublished", value: "unpublished" },
+  { label: "Taken down", value: "takenDown" },
+  { label: "Restored", value: "restored" },
   { label: "Deleted", value: "deleted" },
   { label: "Access changed", value: "accessChanged" },
 ] as const;

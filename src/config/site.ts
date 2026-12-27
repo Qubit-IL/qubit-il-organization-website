@@ -59,6 +59,7 @@ export const mainNav: NavItem[] = [
         links: [
           { label: "Ecosystem companies", href: "/ecosystem#companies" },
           { label: "Academic institutions", href: "/ecosystem#academia" },
+          { label: "Jobs", href: "/jobs" },
         ],
       },
     ],
@@ -128,6 +129,7 @@ export const footerColumns: { title: string; links: NavLink[] }[] = [
     links: [
       { label: "Companies", href: "/ecosystem#companies" },
       { label: "Academic institutions", href: "/ecosystem#academia" },
+      { label: "Jobs", href: "/jobs" },
       { label: "News", href: "/news" },
     ],
   },
