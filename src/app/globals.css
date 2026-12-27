@@ -39,6 +39,8 @@
   :root:not([data-theme="dark"]) .logo-mono { filter: brightness(0); }
 }
 :root[data-theme="light"] .logo-mono { filter: brightness(0); }
+/* On an always-dark surface the artwork stays white in both themes. */
+:root .theme-dark .logo-mono { filter: none; }
 
 html {
   background: var(--color-canvas);
