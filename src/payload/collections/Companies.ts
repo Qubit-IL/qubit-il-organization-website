@@ -1,5 +1,6 @@
-import { APIError, type CollectionConfig } from "payload";
-import { allow, allowOrPublished, hiddenUnless } from "../access/collection-access";
+import { APIError, type CollectionBeforeChangeHook, type CollectionConfig } from "payload";
+import { can, type Person } from "../access/can";
+import { allow, allowAllOnly, allowField, allowOrPublished, hiddenUnless, listOnlyReachable } from "../access/collection-access";
 import { auditDelete, auditPublishing } from "../hooks/audit";
 import { revalidateOnChange } from "../hooks/revalidate";
 
@@ -29,6 +30,31 @@ export const startupTiers = [
 const publishing = auditPublishing("name");
 const revalidate = revalidateOnChange(COMPANIES_TAG);
 
+/** How the Company is listed is up to staff: a Company Rep can't change these on their linked Companies. */
+const staffOnly = { update: allowField("companies.update") };
+
+/**
+ * A Company Rep's changes go live at once and never change whether the Company is Published. They also can't save over
+ * changes an Editor saved but hasn't published, because saving would publish those too.
+ */
+const guardState: CollectionBeforeChangeHook = async ({ data, originalDoc, req }) => {
+  if (!req.user || can(req.user as unknown as Person, "companies.update") === true) return data;
+  const live = (await req.payload.db.findOne({ collection: "companies", where: { id: { equals: originalDoc?.id } }, req })) as {
+    _status?: string;
+  } | null;
+  if (live?._status !== "published") {
+    throw new APIError("This Company isn't published yet. Ask Qubit-IL to publish it first.", 403, null, true);
+  }
+  if (originalDoc?._status !== "published") {
+    throw new APIError("Qubit-IL has unpublished changes to this Company. Ask them to publish those first.", 403, null, true);
+  }
+  if (req.context.isRestoringVersion) throw new APIError("Only Qubit-IL can restore an earlier version.", 403, null, true);
+  if ((data._status ?? "published") !== "published") {
+    throw new APIError("Changes to your Company go live at once: use Publish changes. Only Qubit-IL can unpublish it.", 403, null, true);
+  }
+  return data;
+};
+
 /** An organization in the ecosystem directory: a business or an academic institution. */
 export const Companies: CollectionConfig = {
   slug: "companies",
@@ -37,6 +63,7 @@ export const Companies: CollectionConfig = {
     useAsTitle: "name",
     defaultColumns: ["name", "kind", "member", "partner", "order", "_status"],
     hidden: hiddenUnless("companies.update"),
+    baseFilter: listOnlyReachable("companies.update"),
   },
   defaultSort: "order",
   // Draft / Published. No autosave: Publish puts changes live.
@@ -45,13 +72,13 @@ export const Companies: CollectionConfig = {
     // Everyone sees published Companies; drafts only with the Permission.
     read: allowOrPublished("companies.read"),
     // Version history holds drafts, so it needs the Permission (Payload would let any logged-in person in).
-    readVersions: allow("companies.read"),
+    readVersions: allowAllOnly("companies.read"),
     create: allow("companies.create"),
     update: allow("companies.update"),
     delete: allow("companies.delete"),
   },
   fields: [
-    { name: "name", type: "text", required: true },
+    { name: "name", type: "text", required: true, access: staffOnly },
     {
       name: "logo",
       type: "upload",
@@ -81,6 +108,7 @@ export const Companies: CollectionConfig = {
     },
     {
       name: "kind",
+      access: staffOnly,
       type: "select",
       required: true,
       defaultValue: "business",
@@ -89,12 +117,14 @@ export const Companies: CollectionConfig = {
     },
     {
       name: "member",
+      access: staffOnly,
       type: "checkbox",
       defaultValue: false,
       admin: { position: "sidebar", description: "A member of Qubit-IL." },
     },
     {
       name: "partner",
+      access: staffOnly,
       type: "checkbox",
       defaultValue: false,
       admin: {
@@ -104,6 +134,7 @@ export const Companies: CollectionConfig = {
     },
     {
       name: "startupTier",
+      access: staffOnly,
       label: "LEAP graduate or emerging startup",
       type: "select",
       options: [...startupTiers],
@@ -115,6 +146,7 @@ export const Companies: CollectionConfig = {
     },
     {
       name: "leapCohort",
+      access: staffOnly,
       label: "LEAP cohort",
       type: "number",
       min: 1,
@@ -130,6 +162,7 @@ export const Companies: CollectionConfig = {
     },
     {
       name: "order",
+      access: staffOnly,
       label: "Display order",
       type: "number",
       required: true,
@@ -138,6 +171,7 @@ export const Companies: CollectionConfig = {
     },
     {
       name: "legacyId",
+      access: staffOnly,
       label: "Old site id",
       type: "text",
       index: true,
@@ -145,7 +179,7 @@ export const Companies: CollectionConfig = {
     },
   ],
   hooks: {
-    beforeChange: [...publishing.beforeChange],
+    beforeChange: [guardState, ...publishing.beforeChange],
     afterChange: [...publishing.afterChange, ...revalidate.afterChange],
     // A Job needs its Company, so the database would refuse with an unreadable error.
     beforeDelete: [
