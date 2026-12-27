@@ -52,13 +52,13 @@ beforeAll(async () => {
 });
 
 describe("copying the old site's Jobs", () => {
-  it("brings all nine across, each at its Company, and creates no duplicates on a second run", async () => {
-    expect(await seedJobs(payload)).toEqual({ created: 9, updated: 0, skipped: false });
-    expect(await seedJobs(payload)).toEqual({ created: 0, updated: 9, skipped: false });
+  it("brings all ten across, each at its Company, and creates no duplicates on a second run", async () => {
+    expect(await seedJobs(payload)).toEqual({ created: 10, updated: 0, skipped: false });
+    expect(await seedJobs(payload)).toEqual({ created: 0, updated: 10, skipped: false });
     expect(await seedJobs(payload, { onlyIfEmpty: true })).toMatchObject({ skipped: true });
 
     const { docs } = await payload.find({ collection: "jobs", limit: 0, depth: 1 });
-    expect(docs).toHaveLength(9);
+    expect(docs).toHaveLength(10);
     for (const old of oldJobs) {
       const doc = docs.find((d) => d.legacyId === old.legacyId)!;
       expect(doc.company).toMatchObject({ name: old.company });
