@@ -68,6 +68,50 @@ export const jobs: JobItem[] = [
     ],
   },
   {
+    title: "Quantum Noise Researcher",
+    company: "Qarakal",
+    location: "Tel Aviv",
+    type: "full-time",
+    tags: ["software", "error mitigation"],
+    state: "open",
+    applyLink: "https://qarakal.ai/careers/noisy-quantum-algorithm-developer/",
+    applyEmail: "careers.4@qarakal.ai",
+    posted: "2026-12-27",
+    legacyId: "qarakal-quantum-noise-researcher",
+    description: [
+      "Qarakal Quantum builds modular, scalable quantum computers based on superconducting qubits, and designs the hardware, algorithms, and applications together.",
+      { heading: "What you'll do" },
+      {
+        list: [
+          "Develop novel algorithms for quantum noise suppression, mitigation, and characterization",
+          "Design and build scalable software infrastructure to support the quantum operating system",
+          "Model and simulate many-body open quantum systems to understand and improve device performance",
+          "Implement, benchmark, and extend state-of-the-art methods from the quantum computing literature",
+          "Research new methods and contribute to scientific publications, patents, and technical reports",
+        ],
+      },
+      { heading: "General" },
+      "Qarakal operates from Tel Aviv and Jerusalem. This role is on-site, primarily in Tel Aviv.",
+    ],
+    requirements: [
+      {
+        list: [
+          "MSc in physics, electrical engineering, computer science, or equivalent",
+          "Strong programming skills (Python or a similar high-level OOP language)",
+          "Self-motivated in learning new topics and works well within a team",
+        ],
+      },
+      "Nice to have:",
+      {
+        list: [
+          "PhD in physics, electrical engineering, computer science, or equivalent",
+          "Track record of research in quantum information science (publications, conference presentations, or equivalent)",
+          "Experience developing scalable scientific software packages, frameworks, or tools",
+        ],
+      },
+    ],
+  },
+  {
     title: "Senior Photonics Researcher",
     company: "Quantum Source",
     location: "Nes Ziona",
