@@ -31,7 +31,7 @@ const lists: [Org[], Pick<Company, "kind" | "partner">][] = [
   [academia, { kind: "academia", partner: false }],
 ];
 
-async function uploadLogo(payload: Payload, req: PayloadRequest, publicDir: string, src: string, alt: string) {
+export async function uploadLogo(payload: Payload, req: PayloadRequest, publicDir: string, src: string, alt: string) {
   const data = await readFile(path.join(publicDir, src));
   const mimetype = mimeTypes[path.extname(src).toLowerCase()];
   if (!mimetype) throw new Error(`Unsupported logo type: ${src}`);

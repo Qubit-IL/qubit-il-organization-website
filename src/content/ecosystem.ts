@@ -48,7 +48,7 @@ export const companies: Org[] = [
   { name: "Raicol Crystals", logo: logo("raicol-crystals.png"), href: "https://raicol.com/", tags: ["hardware"] },
   { name: "TQS (Tabor Quantum Solutions)", logo: logo("tqs.png"), tags: ["hardware"] },
   { name: "SpinFlex", logo: logo("spinflex.png"), href: "https://spin-flex.com/", tags: ["hardware", "sensing"] },
-  { name: "QuantumPulse Technologies", logo: logo("quantumpulse-technologies.png"), href: "https://quantumpulse.ltd/", tags: ["hardware"] },
+  { name: "Quantum Pulse", logo: logo("quantum-pulse.svg"), href: "https://quantumpulse.ventures/", member: true },
   { name: "IonQ", logo: logo("ionq.svg"), href: "https://ionq.com", member: true, tags: ["hardware"] },
   { name: "Qlerate", logo: logo("qlerate.svg"), href: "https://qlerate.com", member: true },
   { name: "Q.security", logo: logo("q-security.svg"), href: "https://www.q.security", member: true, tags: ["cryptography"] },
