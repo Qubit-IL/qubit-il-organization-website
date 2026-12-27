@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { columns } from "@/content/columns";
 import { formatDate, getAllPosts } from "@/content/news";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { MediaCard } from "@/components/ui/MediaCard";
@@ -63,6 +64,27 @@ export default function NewsPage() {
               Our curated newsletter covering the latest in quantum technology, research and innovation.
             </p>
           </Card>
+        </div>
+      </Section>
+
+      <Section
+        id="columns"
+        tone="surface"
+        title="Our community in Geektime"
+        intro="Columns by people from Israel's quantum community, in Hebrew."
+      >
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {columns.map((column) => (
+            <Card key={column.href} tone="canvas" href={column.href} cta="Read on Geektime">
+              <p className={type.label}>{formatDate(column.date)}</p>
+              <h3 lang="he" dir="rtl" className={cx("mt-3 text-right", type.h3)}>
+                {column.title}
+              </h3>
+              <p className={cx("mt-3", type.small)}>{column.summary}</p>
+              <p className={cx("mt-4", type.label)}>{column.author}</p>
+              <p className={type.small}>{column.role}</p>
+            </Card>
+          ))}
         </div>
       </Section>
     </>
