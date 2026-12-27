@@ -1,4 +1,4 @@
-import type { CollectionConfig } from "payload";
+import { APIError, type CollectionConfig } from "payload";
 import { allow, allowOrPublished, hiddenUnless } from "../access/collection-access";
 import { auditDelete, auditPublishing } from "../hooks/audit";
 import { revalidateOnChange } from "../hooks/revalidate";
@@ -147,6 +147,13 @@ export const Companies: CollectionConfig = {
   hooks: {
     beforeChange: [...publishing.beforeChange],
     afterChange: [...publishing.afterChange, ...revalidate.afterChange],
+    // A Job needs its Company, so the database would refuse with an unreadable error.
+    beforeDelete: [
+      async ({ id, req }) => {
+        const { totalDocs } = await req.payload.count({ collection: "jobs", where: { company: { equals: id } }, req });
+        if (totalDocs) throw new APIError("This Company has Jobs, so it can't be deleted. Delete its Jobs first, or unpublish the Company.", 400, null, true);
+      },
+    ],
     afterDelete: [auditDelete("name"), ...revalidate.afterDelete],
   },
 };

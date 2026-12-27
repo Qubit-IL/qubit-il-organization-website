@@ -1,18 +1,7 @@
 import { slugField, type CheckboxField, type CollectionConfig, type FieldHook, type PayloadRequest, type TextField } from "payload";
-import {
-  BoldFeature,
-  FixedToolbarFeature,
-  HeadingFeature,
-  InlineToolbarFeature,
-  ItalicFeature,
-  LinkFeature,
-  OrderedListFeature,
-  ParagraphFeature,
-  UnorderedListFeature,
-  lexicalEditor,
-} from "@payloadcms/richtext-lexical";
 import { allow, allowOrPublished, hiddenUnless } from "../access/collection-access";
 import { can, type Person } from "../access/can";
+import { textEditor } from "../fields/text-editor";
 
 /**
  * Who sees an Event's draft in Preview: people who can edit it. Reading drafts takes `events.read` too: without
@@ -173,20 +162,7 @@ export const Events: CollectionConfig = {
       name: "about",
       label: "About",
       type: "richText",
-      editor: lexicalEditor({
-        features: [
-          ParagraphFeature(),
-          HeadingFeature({ enabledHeadingSizes: ["h3"] }),
-          BoldFeature(),
-          ItalicFeature(),
-          UnorderedListFeature(),
-          OrderedListFeature(),
-          // Web addresses only; no links to other records.
-          LinkFeature({ enabledCollections: [] }),
-          FixedToolbarFeature(),
-          InlineToolbarFeature(),
-        ],
-      }),
+      editor: textEditor(),
     },
     {
       name: "links",

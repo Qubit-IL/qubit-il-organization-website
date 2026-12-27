@@ -31,7 +31,8 @@ const nextConfig: NextConfig = {
       ["/courses", "/programs#education"],
       ["/team", "/about#team"],
       ["/join", "/contact"],
-      ["/jobs/:path*", "/ecosystem#companies"],
+      // Each Company's own board on the old site.
+      ["/jobs/:company", "/jobs"],
       ["/blog/:path*", "/news"],
       ["/insights", "/news"],
       ["/knowledge/:path*", "/news"],

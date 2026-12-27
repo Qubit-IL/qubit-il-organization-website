@@ -8,6 +8,7 @@ import * as migration_20261216_173059_event_web_address from './20261216_173059_
 import * as migration_20261216_182205_companies from './20261216_182205_companies';
 import * as migration_20261223_154809_leap_graduates from './20261223_154809_leap_graduates';
 import * as migration_20261223_160000_add_members_and_leap_graduates from './20261223_160000_add_members_and_leap_graduates';
+import * as migration_20261227_204006_jobs from './20261227_204006_jobs';
 import * as migration_20261227_210000_quantum_pulse from './20261227_210000_quantum_pulse';
 
 export const migrations = [
@@ -60,6 +61,11 @@ export const migrations = [
     up: migration_20261223_160000_add_members_and_leap_graduates.up,
     down: migration_20261223_160000_add_members_and_leap_graduates.down,
     name: '20261223_160000_add_members_and_leap_graduates',
+  },
+  {
+    up: migration_20261227_204006_jobs.up,
+    down: migration_20261227_204006_jobs.down,
+    name: '20261227_204006_jobs',
   },
   {
     up: migration_20261227_210000_quantum_pulse.up,

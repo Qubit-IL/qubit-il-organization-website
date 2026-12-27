@@ -20,7 +20,14 @@ type Entry = {
 export async function writeAudit(req: PayloadRequest, { action, collection, doc, titleField, changes }: Entry) {
   const user = req.user as { id: number; email?: string; collection?: string } | null;
   const recordTitle = titleField && typeof doc[titleField] === "string" ? (doc[titleField] as string) : undefined;
-  const label = { published: "Published", unpublished: "Unpublished", deleted: "Deleted", accessChanged: "Changed access of" }[action];
+  const label = {
+    published: "Published",
+    unpublished: "Unpublished",
+    takenDown: "Took down",
+    restored: "Restored",
+    deleted: "Deleted",
+    accessChanged: "Changed access of",
+  }[action];
   await req.payload.create({
     collection: "audit-log",
     data: {

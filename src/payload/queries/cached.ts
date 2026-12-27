@@ -7,6 +7,8 @@ import { EVENTS_TAG } from "../collections/Events";
 import { findPublishedEvents } from "./events";
 import { COMPANIES_TAG } from "../collections/Companies";
 import { findPublishedDirectory } from "./companies";
+import { JOBS_TAG } from "../collections/Jobs";
+import { findOpenJobs } from "./jobs";
 
 /** Public reads, cached until a save or delete in /admin marks their tag stale. */
 
@@ -37,4 +39,11 @@ export async function getEvents() {
 /** One published Event by its web address, or undefined. */
 export async function getEvent(slug: string) {
   return (await getEvents()).find((e) => e.slug === slug);
+}
+
+/** Every Open Job. Refreshed when a Job or a Company (its name, logo) is saved. */
+export async function getJobs() {
+  "use cache";
+  cacheTag(JOBS_TAG, COMPANIES_TAG);
+  return findOpenJobs(await getPayload({ config }));
 }
