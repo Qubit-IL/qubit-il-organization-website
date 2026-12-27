@@ -73,7 +73,7 @@ export default function NewsPage() {
         title="Our community in Geektime"
         intro="Columns by people from Israel's quantum community, in Hebrew."
       >
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2">
           {columns.map((column) => (
             <Card key={column.href} tone="canvas" href={column.href} cta="Read on Geektime">
               <p className={type.label}>{formatDate(column.date)}</p>
