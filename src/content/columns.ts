@@ -29,6 +29,14 @@ export const columns: Column[] = [
     href: "https://www.geektime.co.il/quamcore-quantum-computer-inside-fridge-cables/",
   },
   {
+    title: "מישהו צריך להגיד את זה: ההצפנה שאמורה להגן על המידע בעולם מפריצה של מחשב קוונטי היא הימור",
+    author: "Dr. Ira Wolfson",
+    role: "Quantum security expert, Quantum X Labs, and lecturer, Braude College of Engineering",
+    summary: "Post-quantum encryption rests on math problems nobody has proven hard, so organizations should migrate now and stay ready to replace it.",
+    date: "2026-10-26",
+    href: "https://www.geektime.co.il/post-quantum-encryption-risks/",
+  },
+  {
     title: "בלי ששמנו לב, ישראל הפכה למעצמת מחשוב קוונטי",
     author: "Tami Shachar",
     role: "CEO, Qubit-IL",
