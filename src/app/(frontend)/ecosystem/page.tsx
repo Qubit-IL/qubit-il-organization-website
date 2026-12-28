@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import type { MediaSpec } from "@/components/ui/Media";
 import { LogoGrid } from "@/components/ui/LogoGrid";
+import { TechnologyFilter } from "@/components/ecosystem/TechnologyFilter";
 import { Button, Section, cx, type } from "@/components/ui/primitives";
 import { Card } from "@/components/ui/blocks";
+import { companyTags } from "@/payload/collections/Companies";
 import { getDirectory } from "@/payload/queries/cached";
 
 export const metadata: Metadata = {
@@ -95,7 +97,7 @@ export default async function EcosystemPage() {
         title="Ecosystem companies"
         intro="Startups and companies developing quantum hardware, software, security and enabling technologies in Israel."
       >
-        <LogoGrid orgs={businesses} />
+        <TechnologyFilter orgs={businesses} technologies={companyTags.filter(({ value }) => businesses.some((org) => org.tags.includes(value)))} />
       </Section>
 
       <Section

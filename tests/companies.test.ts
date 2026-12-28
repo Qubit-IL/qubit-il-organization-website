@@ -5,12 +5,13 @@ import sharp from "sharp";
 import { createLocalReq, type Payload } from "payload";
 import { up as addMembersAndGraduates } from "@/payload/migrations/20261223_160000_add_members_and_leap_graduates";
 import { up as correctQuantumPulse } from "@/payload/migrations/20261227_210000_quantum_pulse";
+import { up as addTechnologies } from "@/payload/migrations/20261227_213000_company_technologies";
 import { actAs } from "@/payload/access/act-as";
 import { addCompanies, seedCompanies } from "@/payload/seed/companies";
 import { findPublishedDirectory } from "@/payload/queries/companies";
 import { COMPANIES_TAG } from "@/payload/collections/Companies";
 import { academia, companies, partners, startups } from "@/content/ecosystem";
-import type { User } from "@/payload-types";
+import type { Company, User } from "@/payload-types";
 import { getTestPayload } from "./helpers/payload";
 import { createPerson, load } from "./helpers/people";
 
@@ -105,6 +106,9 @@ describe("Companies on the ecosystem and About pages", () => {
     expect(names(shown.businesses)).toEqual(names(companies));
     expect(names(shown.academia)).toEqual(names(academia));
     expect(shown.businesses.map((c) => c.href)).toEqual(companies.map((c) => c.href));
+    // The technology filter works from these.
+    expect(shown.businesses.find((c) => c.name === "Qedma")?.tags).toEqual(["software", "error-mitigation"]);
+    expect(shown.businesses.find((c) => c.name === "Dream Security")?.tags).toEqual([]);
     expect(shown.partners.every((p) => p.href === undefined)).toBe(true);
     for (const org of [...shown.partners, ...shown.businesses, ...shown.academia]) expect(org.logo).toMatch(/\.(png|svg)$/);
   });
@@ -244,5 +248,23 @@ describe("refreshing the ecosystem and About pages", () => {
     vi.mocked(revalidateTag).mockClear();
     await as.update({ collection: "media", id: docs[0].logo as number, data: { alt: "Classiq logo" } });
     expect(refreshed()).toBe(true);
+  });
+});
+
+describe("giving Companies their technologies", () => {
+  it("fills in the ones that had none and keeps what an Editor chose", async () => {
+    const find = async (name: string) =>
+      (await payload.find({ collection: "companies", where: { name: { equals: name } }, limit: 1, depth: 0 })).docs[0];
+    const set = async (name: string, tags: Company["tags"]) =>
+      payload.update({ collection: "companies", id: (await find(name)).id, data: { tags } });
+    await set("Qarakal", []);
+    await set("ROSH Electroptics", ["sensing"]);
+
+    await addTechnologies({ db: (payload.db as unknown as { drizzle: never }).drizzle, payload, req: await createLocalReq({}, payload) });
+
+    expect((await find("Qarakal")).tags).toEqual(["hardware", "software"]);
+    expect((await find("ROSH Electroptics")).tags).toEqual(["sensing"]);
+    for (const { name, tags } of companies.filter((c) => c.name === "Quantum Pulse" || c.name === "QuantumXLabs"))
+      expect((await find(name)).tags).toEqual(tags);
   });
 });

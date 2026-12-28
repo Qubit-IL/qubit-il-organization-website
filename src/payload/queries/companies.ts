@@ -8,7 +8,11 @@ export type LogoCard = {
   logo: string;
   /** The Company's website, when it has one. */
   href?: string;
+  /** Its technology tags, for the filter over the ecosystem companies. */
+  tags: Technology[];
 };
+
+export type Technology = NonNullable<Company["tags"]>[number];
 
 /** The logo grids of the ecosystem and About pages, each in display order. */
 export type Directory = {
@@ -27,7 +31,7 @@ export type Directory = {
 function toLogoCard(company: Company): LogoCard | null {
   const logo = company.logo as Media | null;
   if (!logo?.url) return null;
-  return { name: company.name, logo: logo.url, href: company.website || undefined };
+  return { name: company.name, logo: logo.url, href: company.website || undefined, tags: company.tags ?? [] };
 }
 
 /**
