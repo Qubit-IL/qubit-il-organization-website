@@ -2,8 +2,8 @@ import type { Tag } from "./ecosystem";
 import type { Block } from "./events";
 
 /**
- * The Jobs copied from the old site's board on 27 December 2026: the source the Jobs seed copies into Payload
- * (src/payload/seed/jobs.ts). The site reads Jobs from Payload; edit them in /admin, not here.
+ * The Jobs copied from the old site's board on 27 December 2026, and one Qarakal sent since: the source the Jobs
+ * seed copies into Payload (src/payload/seed/jobs.ts). The site reads Jobs from Payload; edit them in /admin, not here.
  * The wording is the Companies' own; only spacing, bullets and headings were tidied.
  */
 export type JobItem = {
@@ -17,14 +17,100 @@ export type JobItem = {
   state: "open" | "closed";
   applyLink?: string;
   applyEmail?: string;
-  /** ISO date it was posted on the old site. */
+  /** ISO date it was posted. */
   posted: string;
+  /** The old site's id, which the seed finds a Job by. A Job that was never there has a name of its own instead. */
   legacyId: string;
   description: Block[];
   requirements: Block[];
 };
 
 export const jobs: JobItem[] = [
+  {
+    title: "Quantum Device Engineer",
+    company: "Qarakal",
+    location: "Tel Aviv",
+    type: "full-time",
+    tags: ["hardware"],
+    state: "open",
+    applyLink: "https://qarakal.ai/careers/quantum-device-engineer/",
+    applyEmail: "careers.6@qarakal.ai",
+    posted: "2026-12-27",
+    legacyId: "qarakal-quantum-device-engineer",
+    description: [
+      "Qarakal Quantum is a full-stack quantum computing company developing state-of-the-art systems based on superconducting qubits. We build quantum processing units (QPUs), design innovative circuits, and are focused on advancing algorithms to solve complex computational tasks beyond the limits of classical computing. Join us as we push the boundaries of quantum technology and contribute to shaping the future of quantum computing.",
+      { heading: "Job description" },
+      "We are seeking a talented Quantum Device Engineer. You will work on the design & simulation of our quantum devices, and collaborate closely with other teams to prepare multi-dimensional superconducting quantum circuits. Your work feeds directly into Qarakal's core technology: next-generation QPUs tailored to run tomorrow's quantum algorithms. Together with the rest of the team, your results will feature scalable, high-coherence architectures, developed in coordination with the Application and Measurement teams to improve Qarakal's QPUs.",
+      { heading: "Responsibilities include, but are not limited to" },
+      {
+        list: [
+          "CAD preparation and simulation",
+          "Development across teams",
+          "Expansion of infrastructure for hierarchical design, optimized simulations, and supporting software",
+        ],
+      },
+      { heading: "General" },
+      "Our offices are in Tel Aviv, and our Measurement Facility is located at the Hebrew University of Jerusalem (Givat Ram). For the foreseeable future you will mostly work in Tel Aviv (on-site).",
+    ],
+    requirements: [
+      {
+        list: [
+          "PhD in physics, EE, or a related field",
+          "At least three years' experience in HFSS simulations",
+          "Expertise in electrical engineering (microwave/RF circuits)",
+          "Ability to thrive in a dynamic environment",
+          "Ability to adapt to evolving priorities",
+          "Proven successful delivery of complex, long-term R&D projects, including planning, execution, and milestone tracking",
+          "Fluent in English and Python",
+          "Background in superconductivity and/or solid state: strong advantage",
+        ],
+      },
+    ],
+  },
+  {
+    title: "Quantum Noise Researcher",
+    company: "Qarakal",
+    location: "Tel Aviv",
+    type: "full-time",
+    tags: ["software", "error mitigation"],
+    state: "open",
+    applyLink: "https://qarakal.ai/careers/noisy-quantum-algorithm-developer/",
+    applyEmail: "careers.4@qarakal.ai",
+    posted: "2026-12-27",
+    legacyId: "qarakal-quantum-noise-researcher",
+    description: [
+      "Qarakal Quantum builds modular, scalable quantum computers based on superconducting qubits, and designs the hardware, algorithms, and applications together.",
+      { heading: "What you'll do" },
+      {
+        list: [
+          "Develop novel algorithms for quantum noise suppression, mitigation, and characterization",
+          "Design and build scalable software infrastructure to support the quantum operating system",
+          "Model and simulate many-body open quantum systems to understand and improve device performance",
+          "Implement, benchmark, and extend state-of-the-art methods from the quantum computing literature",
+          "Research new methods and contribute to scientific publications, patents, and technical reports",
+        ],
+      },
+      { heading: "General" },
+      "Qarakal operates from Tel Aviv and Jerusalem. This role is on-site, primarily in Tel Aviv.",
+    ],
+    requirements: [
+      {
+        list: [
+          "MSc in physics, electrical engineering, computer science, or equivalent",
+          "Strong programming skills (Python or a similar high-level OOP language)",
+          "Self-motivated in learning new topics and works well within a team",
+        ],
+      },
+      "Nice to have:",
+      {
+        list: [
+          "PhD in physics, electrical engineering, computer science, or equivalent",
+          "Track record of research in quantum information science (publications, conference presentations, or equivalent)",
+          "Experience developing scalable scientific software packages, frameworks, or tools",
+        ],
+      },
+    ],
+  },
   {
     title: "Senior Photonics Researcher",
     company: "Quantum Source",

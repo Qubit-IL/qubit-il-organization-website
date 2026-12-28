@@ -11,6 +11,7 @@ import * as migration_20261223_160000_add_members_and_leap_graduates from './202
 import * as migration_20261227_204006_jobs from './20261227_204006_jobs';
 import * as migration_20261227_210000_quantum_pulse from './20261227_210000_quantum_pulse';
 import * as migration_20261227_213000_company_technologies from './20261227_213000_company_technologies';
+import * as migration_20261227_220000_qarakal_jobs from './20261227_220000_qarakal_jobs';
 
 export const migrations = [
   {
@@ -77,5 +78,10 @@ export const migrations = [
     up: migration_20261227_213000_company_technologies.up,
     down: migration_20261227_213000_company_technologies.down,
     name: '20261227_213000_company_technologies',
+  },
+  {
+    up: migration_20261227_220000_qarakal_jobs.up,
+    down: migration_20261227_220000_qarakal_jobs.down,
+    name: '20261227_220000_qarakal_jobs',
   },
 ];

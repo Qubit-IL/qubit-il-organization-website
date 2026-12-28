@@ -1,6 +1,7 @@
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import type { Payload } from "payload";
+import { createLocalReq, type Payload } from "payload";
+import { up as addQarakalJobs } from "@/payload/migrations/20261227_220000_qarakal_jobs";
 import { jobs as oldJobs } from "@/content/jobs";
 import { actAs } from "@/payload/access/act-as";
 import type { Job, User } from "@/payload-types";
@@ -52,13 +53,13 @@ beforeAll(async () => {
 });
 
 describe("copying the old site's Jobs", () => {
-  it("brings all nine across, each at its Company, and creates no duplicates on a second run", async () => {
-    expect(await seedJobs(payload)).toEqual({ created: 9, updated: 0, skipped: false });
-    expect(await seedJobs(payload)).toEqual({ created: 0, updated: 9, skipped: false });
+  it("brings all eleven across, each at its Company, and creates no duplicates on a second run", async () => {
+    expect(await seedJobs(payload)).toEqual({ created: 11, updated: 0, skipped: false });
+    expect(await seedJobs(payload)).toEqual({ created: 0, updated: 11, skipped: false });
     expect(await seedJobs(payload, { onlyIfEmpty: true })).toMatchObject({ skipped: true });
 
     const { docs } = await payload.find({ collection: "jobs", limit: 0, depth: 1 });
-    expect(docs).toHaveLength(9);
+    expect(docs).toHaveLength(11);
     for (const old of oldJobs) {
       const doc = docs.find((d) => d.legacyId === old.legacyId)!;
       expect(doc.company).toMatchObject({ name: old.company });
@@ -71,6 +72,21 @@ describe("copying the old site's Jobs", () => {
     for (const { id } of (await payload.find({ collection: "jobs", limit: 0 })).docs) await as.delete({ collection: "jobs", id });
     expect(await seedJobs(payload, { onlyIfEmpty: true })).toMatchObject({ created: 0, skipped: true });
     expect((await payload.count({ collection: "jobs" })).totalDocs).toBe(0);
+  });
+
+  it("adds Qarakal's newer Jobs once to a board copied before them", async () => {
+    const newer = ["qarakal-quantum-device-engineer", "qarakal-quantum-noise-researcher"];
+    await payload.delete({ collection: "jobs", where: { legacyId: { in: newer } } });
+    const migrate = async () =>
+      addQarakalJobs({ db: (payload.db as unknown as { drizzle: never }).drizzle, payload, req: await createLocalReq({}, payload) });
+
+    await migrate();
+    await migrate();
+
+    const { docs } = await payload.find({ collection: "jobs", where: { legacyId: { in: newer } }, depth: 1 });
+    expect(docs.map((d) => d.title).sort()).toEqual(["Quantum Device Engineer", "Quantum Noise Researcher"]);
+    for (const doc of docs) expect(doc).toMatchObject({ company: { name: "Qarakal" }, state: "open" });
+    await payload.delete({ collection: "jobs", where: { legacyId: { in: newer } } });
   });
 });
 
