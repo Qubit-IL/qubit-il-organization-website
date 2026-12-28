@@ -9,7 +9,7 @@ export type Person = {
   email?: string | null;
   roles?: readonly string[] | null;
   permissions?: readonly string[] | null;
-  /** Ids (or loaded records) of the Companies a Company Rep is linked to. Arrives with the Company Reps ticket. */
+  /** Ids (or loaded records) of the Companies a Company Rep is linked to. */
   companies?: readonly (number | string | { id: number | string })[] | null;
   turnedOff?: boolean | null;
   /** Whether the person has set up an authenticator app (payload-totp's `hasTotp`, read with their account). */
@@ -59,10 +59,17 @@ function reachesFor(person: Person, action: Action): string[] {
   }
   const prefix = `${action}:`;
   // Only Permissions defined in code count: a stale value left in the database grants nothing.
-  return [...held].filter((p) => p.startsWith(prefix) && p in permissions).map((p) => p.slice(prefix.length));
+  return (
+    [...held]
+      .filter((p) => p.startsWith(prefix) && p in permissions)
+      .map((p) => p.slice(prefix.length))
+      // With no linked Companies, this reach covers nothing.
+      .filter((reach) => reach !== "linkedCompanies" || linkedIds(person).length > 0)
+  );
 }
 
-function idOf(value: unknown): unknown {
+/** The id of a relationship's value, whether it holds the id or the loaded record. */
+export function idOf(value: unknown): unknown {
   return value && typeof value === "object" && "id" in value ? (value as { id: unknown }).id : value;
 }
 

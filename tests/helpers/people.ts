@@ -8,10 +8,10 @@ export const PASSWORD = "correct horse battery staple";
 
 let n = 0;
 
-/** Creates an account with these Roles and direct Permissions, as the system (no access checks). */
+/** Creates an account with these Roles, direct Permissions and Company links, as the system (no access checks). */
 export async function createPerson(
   payload: Payload,
-  access: { roles?: User["roles"]; permissions?: User["permissions"] } = {},
+  access: { roles?: User["roles"]; permissions?: User["permissions"]; companies?: number[] } = {},
 ): Promise<User> {
   n += 1;
   return payload.create({

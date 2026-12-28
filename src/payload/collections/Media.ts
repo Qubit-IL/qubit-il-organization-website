@@ -25,6 +25,9 @@ function isSvg(file: { mimetype?: string; data?: Buffer }) {
   return Boolean(file.data && /<svg[\s>]/i.test(file.data.subarray(0, 4096).toString("utf8")));
 }
 
+/** Whether the person edits some Companies but not all: a Company Rep, who uploads logos for them. */
+const editsLinkedCompanies = (user: unknown) => typeof can(user as Person | null, "companies.update") === "object";
+
 /**
  * Site images, stored in the public Blob store. SVG can carry scripts, so only people with the
  * "upload SVG" Permission (the Admin and Editors) may upload one.
@@ -35,7 +38,7 @@ export const Media: CollectionConfig = {
   access: {
     // Site images are public.
     read: () => true,
-    create: allow("media.create"),
+    create: ({ req }) => can(req.user as Person | null, "media.create") || editsLinkedCompanies(req.user),
     update: allow("media.update"),
     delete: allow("media.delete"),
   },

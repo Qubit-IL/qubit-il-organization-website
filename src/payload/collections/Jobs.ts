@@ -1,6 +1,6 @@
 import { APIError, type CollectionAfterChangeHook, type CollectionBeforeChangeHook, type CollectionConfig, type Where } from "payload";
 import { can, type Person } from "../access/can";
-import { allow, hiddenUnless } from "../access/collection-access";
+import { allow, allowAllOnly, guardReach, hiddenUnless, listOnlyReachable } from "../access/collection-access";
 import { textEditor } from "../fields/text-editor";
 import { auditDelete, writeAudit } from "../hooks/audit";
 import { revalidateOnChange } from "../hooks/revalidate";
@@ -53,6 +53,7 @@ export const Jobs: CollectionConfig = {
     useAsTitle: "title",
     defaultColumns: ["title", "company", "state", "closingDate", "postedAt"],
     hidden: hiddenUnless("jobs.update"),
+    baseFilter: listOnlyReachable("jobs.update"),
   },
   defaultSort: "-postedAt",
   // Saved straight to live, with no drafts. Versions keep the history.
@@ -65,14 +66,26 @@ export const Jobs: CollectionConfig = {
       const open: Where = { state: { equals: "open" } };
       return result === false ? open : { or: [open, result] };
     },
-    readVersions: allow("jobs.read"),
+    // A Company Rep sees their Jobs, not their history.
+    readVersions: allowAllOnly("jobs.read"),
     create: allow("jobs.create"),
     update: allow("jobs.update"),
     delete: allow("jobs.delete"),
   },
   fields: [
     { name: "title", type: "text", required: true },
-    { name: "company", type: "relationship", relationTo: "companies", required: true, index: true },
+    {
+      name: "company",
+      type: "relationship",
+      relationTo: "companies",
+      required: true,
+      index: true,
+      // A Company Rep picks from their linked Companies.
+      filterOptions: ({ req }) => {
+        const reach = can(req.user as unknown as Person | null, "companies.update");
+        return typeof reach === "object" ? reach : true;
+      },
+    },
     { name: "description", type: "richText", required: true, editor: textEditor() },
     { name: "requirements", type: "richText", editor: textEditor() },
     {
@@ -140,7 +153,7 @@ export const Jobs: CollectionConfig = {
     },
   ],
   hooks: {
-    beforeChange: [guardTakeDown],
+    beforeChange: [guardReach("jobs", "You can only post and edit Jobs of the Companies linked to your account."), guardTakeDown],
     afterChange: [auditTakeDown, ...revalidate.afterChange],
     afterDelete: [auditDelete("title"), ...revalidate.afterDelete],
   },

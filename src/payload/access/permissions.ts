@@ -69,6 +69,11 @@ export const permissions = {
   "jobs.update:all": "Jobs: edit and close",
   "jobs.takeDown:all": "Jobs: take down and restore",
   "jobs.delete:all": "Jobs: delete",
+  "companies.read:linkedCompanies": "Companies: see drafts of linked Companies",
+  "companies.update:linkedCompanies": "Companies: edit logo, website, description and tags of linked Companies",
+  "jobs.read:linkedCompanies": "Jobs: see linked Companies' Closed and Taken down",
+  "jobs.create:linkedCompanies": "Jobs: create for linked Companies",
+  "jobs.update:linkedCompanies": "Jobs: edit and close linked Companies' Jobs",
   "media.create:all": "Images: upload",
   "media.update:all": "Images: edit any",
   "media.delete:all": "Images: delete any",
@@ -79,7 +84,7 @@ export const permissions = {
   "users.create:all": "Accounts: create",
   "users.update:all": "Accounts: edit any",
   "users.delete:all": "Accounts: delete",
-  "users.manageAccess:all": "Accounts: change Roles, direct Permissions and Turned off",
+  "users.manageAccess:all": "Accounts: change Roles, direct Permissions, Company links and Turned off",
   "audit-log.read:all": "Audit log: read",
 } as const satisfies Partial<Record<Permission, string>>;
 export type DefinedPermission = keyof typeof permissions;
@@ -122,7 +127,19 @@ export const roles = {
       "media.uploadSvg:all",
     ],
   },
-  companyRep: { label: "Company Rep", mfa: false, permissions: [...ownAccount] },
+  // Reaches only the Companies on the person's account (`companies` in collections/Users.ts).
+  companyRep: {
+    label: "Company Rep",
+    mfa: false,
+    permissions: [
+      ...ownAccount,
+      "companies.read:linkedCompanies",
+      "companies.update:linkedCompanies",
+      "jobs.read:linkedCompanies",
+      "jobs.create:linkedCompanies",
+      "jobs.update:linkedCompanies",
+    ],
+  },
   author: { label: "Author", mfa: false, permissions: [...ownAccount] },
 } as const satisfies Record<string, { label: string; mfa: boolean; permissions: readonly DefinedPermission[] }>;
 export type RoleId = keyof typeof roles;
@@ -134,6 +151,8 @@ export type RoleId = keyof typeof roles;
  */
 export const reachFields: Partial<Record<string, Partial<Record<"own" | "linkedCompanies" | "program", string>>>> = {
   users: { own: "id" },
+  companies: { linkedCompanies: "id" },
+  jobs: { linkedCompanies: "company" },
 };
 
 export const roleOptions = Object.entries(roles).map(([value, r]) => ({ value, label: r.label }));

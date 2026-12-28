@@ -176,6 +176,11 @@ export interface User {
         | 'jobs.update:all'
         | 'jobs.takeDown:all'
         | 'jobs.delete:all'
+        | 'companies.read:linkedCompanies'
+        | 'companies.update:linkedCompanies'
+        | 'jobs.read:linkedCompanies'
+        | 'jobs.create:linkedCompanies'
+        | 'jobs.update:linkedCompanies'
         | 'media.create:all'
         | 'media.update:all'
         | 'media.delete:all'
@@ -190,6 +195,10 @@ export interface User {
         | 'audit-log.read:all'
       )[]
     | null;
+  /**
+   * The Companies a Company Rep manages. Removing one leaves its Jobs on the site.
+   */
+  companies?: (number | Company)[] | null;
   /**
    * Logs the person out at once and stops them logging in. Their content stays on the site.
    */
@@ -213,6 +222,52 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "companies".
+ */
+export interface Company {
+  id: number;
+  name: string;
+  /**
+   * White on a transparent background, best as SVG or PNG; the site darkens it in light mode.
+   */
+  logo: number | Media;
+  website?: string | null;
+  /**
+   * One or two sentences. Optional.
+   */
+  description?: string | null;
+  tags?: ('hardware' | 'software' | 'communication' | 'cryptography' | 'error-mitigation' | 'sensing')[] | null;
+  kind: 'business' | 'academia';
+  /**
+   * A member of Qubit-IL.
+   */
+  member?: boolean | null;
+  /**
+   * Works with Qubit-IL on its programs or supports it. A Partner that isn't a Member is listed only under Partners.
+   */
+  partner?: boolean | null;
+  /**
+   * Lists the Company under LEAP Graduates & Emerging Startups instead of Ecosystem companies. A Member is listed as a Member either way.
+   */
+  startupTier?: ('leap-graduate' | 'emerging-startup') | null;
+  /**
+   * The number of the cohort, such as 1.
+   */
+  leapCohort?: number | null;
+  /**
+   * Lower comes first in each list of logos.
+   */
+  order: number;
+  /**
+   * Set by the import from the old site.
+   */
+  legacyId?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -399,52 +454,6 @@ export interface Event {
   invitationOnly?: boolean | null;
   /**
    * Links to the old site's page redirect here.
-   */
-  legacyId?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "companies".
- */
-export interface Company {
-  id: number;
-  name: string;
-  /**
-   * White on a transparent background, best as SVG or PNG; the site darkens it in light mode.
-   */
-  logo: number | Media;
-  website?: string | null;
-  /**
-   * One or two sentences. Optional.
-   */
-  description?: string | null;
-  tags?: ('hardware' | 'software' | 'communication' | 'cryptography' | 'error-mitigation' | 'sensing')[] | null;
-  kind: 'business' | 'academia';
-  /**
-   * A member of Qubit-IL.
-   */
-  member?: boolean | null;
-  /**
-   * Works with Qubit-IL on its programs or supports it. A Partner that isn't a Member is listed only under Partners.
-   */
-  partner?: boolean | null;
-  /**
-   * Lists the Company under LEAP Graduates & Emerging Startups instead of Ecosystem companies. A Member is listed as a Member either way.
-   */
-  startupTier?: ('leap-graduate' | 'emerging-startup') | null;
-  /**
-   * The number of the cohort, such as 1.
-   */
-  leapCohort?: number | null;
-  /**
-   * Lower comes first in each list of logos.
-   */
-  order: number;
-  /**
-   * Set by the import from the old site.
    */
   legacyId?: string | null;
   updatedAt: string;
@@ -757,6 +766,7 @@ export interface UsersSelect<T extends boolean = true> {
   name?: T;
   roles?: T;
   permissions?: T;
+  companies?: T;
   turnedOff?: T;
   totpSecret?: T;
   hasTotp?: T;

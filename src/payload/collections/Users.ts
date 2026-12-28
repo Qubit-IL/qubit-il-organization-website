@@ -1,15 +1,16 @@
 import { APIError, type CollectionConfig } from "payload";
 import { allow, allowField } from "../access/collection-access";
 import { adminOpenTo } from "../access/allowlist";
-import { can, canUseAdmin, type Person } from "../access/can";
+import { can, canUseAdmin, idOf, type Person } from "../access/can";
 import { resetEmail, sendInvite, unusablePassword } from "../accounts/emails";
 import { permissionOptions, roleOptions } from "../access/permissions";
 import { auditDelete, writeAudit } from "../hooks/audit";
 
-const accessFields = ["roles", "permissions", "turnedOff"] as const;
+const accessFields = ["roles", "permissions", "companies", "turnedOff"] as const;
 
-const sameList = (a: unknown, b: unknown) =>
-  JSON.stringify([...((a as string[]) ?? [])].sort()) === JSON.stringify([...((b as string[]) ?? [])].sort());
+/** A list field's plain values: Company links may arrive as loaded records. */
+const plain = (list: unknown) => ((list as unknown[] | null | undefined) ?? []).map(idOf);
+const sameList = (a: unknown, b: unknown) => JSON.stringify(plain(a).sort()) === JSON.stringify(plain(b).sort());
 
 /**
  * Accounts for everyone who uses /admin, all Roles in one collection. Who holds which Roles and direct
@@ -20,7 +21,7 @@ const sameList = (a: unknown, b: unknown) =>
  *
  * Nobody signs up: the Admin creates each account, and the person gets an invite to set their own password.
  * Codes from an authenticator app (payload-totp, set up in payload.config.ts) are required by Role: see
- * `mfa` in `access/permissions.ts`. Company links arrive with the Company Reps ticket.
+ * `mfa` in `access/permissions.ts`.
  */
 export const Users: CollectionConfig = {
   slug: "users",
@@ -98,6 +99,20 @@ export const Users: CollectionConfig = {
       admin: { position: "sidebar", description: "One-off Permissions on top of the Roles." },
     },
     {
+      name: "companies",
+      label: "Linked Companies",
+      type: "relationship",
+      relationTo: "companies",
+      hasMany: true,
+      access: { create: allowField("users.manageAccess"), update: allowField("users.manageAccess") },
+      admin: {
+        position: "sidebar",
+        allowCreate: false,
+        allowEdit: false,
+        description: "The Companies a Company Rep manages. Removing one leaves its Jobs on the site.",
+      },
+    },
+    {
       name: "turnedOff",
       label: "Turned off",
       type: "checkbox",
@@ -158,7 +173,7 @@ export const Users: CollectionConfig = {
         );
         if (changed.length > 0) {
           const pick = (d: Record<string, unknown> | undefined) =>
-            Object.fromEntries(changed.map((f) => [f, d?.[f] ?? (f === "turnedOff" ? false : [])]));
+            Object.fromEntries(changed.map((f) => [f, f === "turnedOff" ? Boolean(d?.[f]) : plain(d?.[f])]));
           await writeAudit(req, {
             action: "accessChanged",
             collection: "users",
