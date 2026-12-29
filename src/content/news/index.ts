@@ -30,11 +30,11 @@ const posts: Post[] = [
   },
   {
     slug: "leap-cycle-2-open",
-    title: "Leap Cycle 2 is open. Apply by 30.11.2026.",
+    title: "Leap Cycle 2: applications are closed",
     date: "2026-10-20",
     category: "Announcement",
     excerpt:
-      "Applications for the second cycle of Leap, the quantum startup launchpad of Qubit-IL and Harel GUTS, are open until 30.11.2026. Leap is free and takes no equity.",
+      "Applications for the second cycle of Leap, the quantum startup launchpad of Qubit-IL and Harel GUTS, closed on 30.11.2026. Leap is free and takes no equity.",
     author: "Qubit-IL",
     media: { src: "/images/launchpad/whiteboard-session.jpg", alt: "A founder working through the value case on a whiteboard in front of the cohort", position: "center 35%" },
   },

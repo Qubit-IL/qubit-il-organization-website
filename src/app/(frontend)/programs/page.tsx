@@ -31,7 +31,7 @@ export default function ProgramsPage() {
         tone="surface"
         title={leap.title}
         intro={leap.intro}
-        action={<Button href="/contact">Apply to Leap</Button>}
+        action={leap.applicationsOpen && <Button href="/contact">Apply to Leap</Button>}
       >
         <Facts layout="row" items={leap.facts} />
 
@@ -72,25 +72,27 @@ export default function ProgramsPage() {
           </Button>
         </SubSection>
 
-        <Card role="feature" tone="dark" className="mt-16">
-          <div className="grid gap-10 lg:grid-cols-[5fr_7fr]">
-            <div>
-              <h3 className={type.h2}>How to apply</h3>
-              <p className={cx("mt-4", type.body)}>{leap.note}</p>
-              <Button href="/contact" className="mt-8">
-                Apply to Leap
-              </Button>
+        {leap.applicationsOpen && (
+          <Card role="feature" tone="dark" className="mt-16">
+            <div className="grid gap-10 lg:grid-cols-[5fr_7fr]">
+              <div>
+                <h3 className={type.h2}>How to apply</h3>
+                <p className={cx("mt-4", type.body)}>{leap.note}</p>
+                <Button href="/contact" className="mt-8">
+                  Apply to Leap
+                </Button>
+              </div>
+              <ol className="space-y-5">
+                {leap.apply.map((a, i) => (
+                  <li key={a} className="grid grid-cols-[2.5rem_1fr] gap-2">
+                    <span className={type.mono}>{pad(i + 1)}</span>
+                    <span className={type.body}>{a}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
-            <ol className="space-y-5">
-              {leap.apply.map((a, i) => (
-                <li key={a} className="grid grid-cols-[2.5rem_1fr] gap-2">
-                  <span className={type.mono}>{pad(i + 1)}</span>
-                  <span className={type.body}>{a}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </Card>
+          </Card>
+        )}
       </Section>
 
       {/* Quantum Fellows */}
