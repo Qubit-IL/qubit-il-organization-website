@@ -16,9 +16,10 @@ export const hero = {
   video: "/video/hero.mp4" as string | undefined,
   poster: "/video/hero-poster.jpg" as string | undefined,
   feature: {
-    title: "Leap Cycle 2 is open. Apply by 30.11.2026.",
-    body: "Leap is the quantum startup launchpad of Qubit-IL and Harel GUTS: mentorship, exposure and strategic connections for early-stage Israeli quantum ventures. It is free and takes no equity.",
-    link: { label: "See the program", href: "/programs#launchpad" },
+    title: "QuantumNOW 2027: January 25, Expo Tel Aviv",
+    body: "A one-day international quantum conference, in collaboration with Qubit-IL. Attendance is free and subject to approval. Register with the Qubit-IL code, so the organizers know you came through us.",
+    // The event page has the conference's form and the Qubit-IL code that goes with it.
+    link: { label: "Register", href: "/events/quantumnow-2027" },
   },
 };
 
