@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { hero } from "@/content/home";
 import { Button, Container, cx, type } from "@/components/ui/primitives";
+import { Card } from "@/components/ui/blocks";
 import { FieldBackdrop } from "./FieldBackdrop";
 
 /**
  * Full-viewport hero: background video (or an animated placeholder), huge title bottom-left,
- * feature blurb bottom-right, and a pause/play control. Motion starts paused when the
+ * feature panel bottom-right, and a pause/play control. Motion starts paused when the
  * visitor prefers reduced motion.
  */
 export function Hero() {
@@ -89,13 +90,14 @@ export function Hero() {
         <h1 id="hero-title" className={type.display}>
           {hero.title}
         </h1>
-        <div className="max-w-sm lg:justify-self-end lg:pb-2">
-          <h2 className={type.h3}>{hero.feature.title}</h2>
-          <p className={cx("mt-3", type.small, "text-ink/85")}>{hero.feature.body}</p>
-          <Button href={hero.feature.link.href} className="mt-6">
+        <Card role="panel" tone="dark" className="max-w-md lg:justify-self-end">
+          <p className="text-sm font-semibold text-accent">{hero.feature.label}</p>
+          <h2 className={cx("mt-3", type.h2)}>{hero.feature.title}</h2>
+          <p className={cx("mt-4", type.body)}>{hero.feature.body}</p>
+          <Button href={hero.feature.link.href} className="mt-6 self-start">
             {hero.feature.link.label}
           </Button>
-        </div>
+        </Card>
       </Container>
     </section>
   );

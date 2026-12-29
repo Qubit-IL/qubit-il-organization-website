@@ -23,7 +23,6 @@ export const programLines: ProgramLine[] = [
     audience: "founders",
     name: "Leap: Startups Launchpad",
     gates: ["Free", "No equity", "8 sessions", "~4 months"],
-    status: "Cycle 2 open until 30.11.2026",
   },
   {
     id: "fellows",
@@ -40,11 +39,13 @@ export const programLines: ProgramLine[] = [
 ];
 
 export const leap = {
+  /** Shows "Apply to Leap" and the How to apply panel. When a cycle opens, also update "Applications" below. */
+  applicationsOpen: false as boolean,
   title: "Leap: Startups Launchpad",
   intro:
     "The quantum startup launchpad of Qubit-IL and Harel GUTS, supporting early-stage quantum ventures with mentorship, exposure, and strategic connections. Leap is free and takes no equity.",
   facts: [
-    ["Applications", "Cycle 2 open until 30.11.2026"],
+    ["Applications", "Cycle 2 closed"],
     ["Format", "8 working sessions"],
     ["Duration", "~4 months"],
     ["Cost", "Free, no equity"],

@@ -16,7 +16,7 @@ export default function ContactPage() {
       <PageHeader
         eyebrow="Get involved"
         title="Get involved"
-        intro="There are many ways to be part of Israel's quantum community: join as a member, partner with us, apply to Leap or Quantum Fellows, or request a workshop. Send us a message and we'll get back to you."
+        intro="There are many ways to be part of Israel's quantum community: join as a member, partner with us, apply to Quantum Fellows, or request a workshop. Send us a message and we'll get back to you."
       />
       <Section id="contact">
         <div className="grid gap-12 lg:grid-cols-[1fr_2fr] lg:gap-20">

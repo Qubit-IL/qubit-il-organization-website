@@ -16,8 +16,9 @@ export const hero = {
   video: "/video/hero.mp4" as string | undefined,
   poster: "/video/hero-poster.jpg" as string | undefined,
   feature: {
-    title: "QuantumNOW 2027: January 25, Expo Tel Aviv",
-    body: "A one-day international quantum conference, in collaboration with Qubit-IL. Attendance is free and subject to approval. Register with the Qubit-IL code, so the organizers know you came through us.",
+    label: "January 25, 2027 · Expo Tel Aviv",
+    title: "QuantumNOW 2027",
+    body: "A one-day international quantum conference, in collaboration with Qubit-IL. Free, subject to approval. Register with the Qubit-IL code.",
     // The event page has the conference's form and the Qubit-IL code that goes with it.
     link: { label: "Register", href: "/events/quantumnow-2027" },
   },
